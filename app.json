@@ -39,6 +39,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "78b5d9f9-fcf4-4831-99be-c37da9020f2a"
+      }
+    },
+    "owner": "bht-leaflink"
   }
 }
