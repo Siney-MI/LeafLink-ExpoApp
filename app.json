@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "PlantManager",
-    "slug": "PlantManager",
+    "name": "LeafLink",
+    "slug": "LeafLink",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,6 +29,16 @@
     "plugins": [
       "@react-native-firebase/app",
       "@react-native-firebase/auth"
+    ],
+    "extra": [
+      {
+        "FIREBASE_API_KEY": "DEIN_API_KEY_HIER",
+        "FIREBASE_AUTH_DOMAIN": "DEIN_AUTH_DOMAIN",
+        "FIREBASE_PROJECT_ID": "DEIN_PROJECT_ID",
+        "FIREBASE_STORAGE_BUCKET": "DEIN_STORAGE_BUCKET",
+        "FIREBASE_MESSAGING_SENDER_ID": "DEINE_SENDER_ID",
+        "FIREBASE_APP_ID": "DEINE_APP_ID"
+      }
     ]
   }
 }
