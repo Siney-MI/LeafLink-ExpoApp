@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "40408454824",
+    "project_id": "leaflink-48470",
+    "storage_bucket": "leaflink-48470.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:40408454824:android:1ba7dcd63b005fd2a5549d",
+        "android_client_info": {
+          "package_name": "com.leaflink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXN_nW2dLZdQiC_w4M-wKguuG_raq4hr0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
