@@ -1,0 +1,22 @@
+# Definition der Phasen
+stages:
+  - test
+
+# Nutzung der exakten Node-Version aus der .nvmrc
+image: node:25.9.0
+
+# Cache für schnellere Installationen bei zukünftigen Durchläufen
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+
+# Wir kombinieren Installation und Prüfung in einem Job, 
+# um das "Artifact Too Large" Problem (413) zu umgehen.
+lint_code:
+  stage: test
+  script:
+    - npm ci # Installiert die Abhängigkeiten
+    - npm run lint # Führt die Prüfung aus
