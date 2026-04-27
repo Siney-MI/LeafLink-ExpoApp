@@ -9,7 +9,9 @@ describe('ThemedText', () => {
   });
 
   it('renders correctly with type="title"', () => {
-    const { getByText } = render(<ThemedText type="title">Title Test</ThemedText>);
+    const { getByText } = render(
+      <ThemedText type="title">Title Test</ThemedText>,
+    );
     expect(getByText('Title Test')).toBeTruthy();
   });
 });
