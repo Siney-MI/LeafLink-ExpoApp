@@ -2,10 +2,13 @@
 stages:
   - test
 
-# Nutzung der exakten Node-Version aus der .nvmrc
+# Nutzung der exakten Node-Version aus der .nvmrc für maximale Konsistenz
 image: node:25.9.0
 
-# Cache für schnellere Installationen bei zukünftigen Durchläufen
+# Wir nutzen jetzt die Variablen aus den GitLab CI/CD Settings (Settings -> CI/CD -> Variables)
+# Dadurch bleibt diese Datei sauber und sicher.
+
+# Cache für schnellere Installationen
 cache:
   key:
     files:
@@ -13,10 +16,11 @@ cache:
   paths:
     - node_modules/
 
-# Wir kombinieren Installation und Prüfung in einem Job, 
+# Wir kombinieren Installation, Linting und Testing in einem Job, 
 # um das "Artifact Too Large" Problem (413) zu umgehen.
-lint_code:
+quality_check:
   stage: test
   script:
     - npm ci # Installiert die Abhängigkeiten
     - npm run lint # Führt die Prüfung aus
+    - npm test # Führt die Unit-Tests aus
