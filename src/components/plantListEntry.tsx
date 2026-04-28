@@ -3,6 +3,9 @@ import { Plant } from '../types/Plant';
 import { Card } from './ui/card';
 import { Heading } from './ui/heading';
 import { Text } from './ui/text';
+import { Link, Stack } from 'expo-router';
+import { Button, ButtonText } from '../components/ui/button';
+
 
 
 interface PlantListEntryProp {
@@ -21,11 +24,11 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
             <Text style={styles.text} size="sm">Species: {plant.Species}</Text>
             <Text style={styles.text} size="sm">Watering in: {plant.Days_until_watering} Days</Text>
             <Text style={styles.text} size="sm">Level: {plant.Level}</Text>
-            <Text size="sm">Species: {plant.Species}</Text>
-            <Text size="sm">Species: {plant.Species}</Text>
-            <Text size="sm">Species: {plant.Species}</Text>
-            <Text size="sm">Species: {plant.Species}</Text>
-
+            <Link href={{pathname: "/(tabs)/plants/plant", params: {plantId: plant.id}}} push asChild>
+                <Button variant="solid" size="md" action="primary">
+                    <ButtonText>Click me</ButtonText>
+                </Button>
+            </Link>
 
         </Card>
     );

@@ -1,22 +1,20 @@
 import { collection, getFirestore, onSnapshot } from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
-import PlantListEntry from '../components/plantListEntry';
-import { ThemedText } from '../components/themed-text';
-import { ThemedView } from '../components/themed-view';
-import { Spinner } from '../components/ui/spinner';
-import { Plant } from '../types/Plant';
+import PlantListEntry from '../../../components/plantListEntry';
+import { ThemedText } from '../../../components/themed-text';
+import { ThemedView } from '../../../components/themed-view';
+import { Spinner } from '../../../components/ui/spinner';
+import { Plant } from '../../../types/Plant';
 
 export default function PlantsScreen() {
 
-    // const ref = firestore().collection('connection_tests');
-
-    const [plant, setPlant] = useState('');
     const [loading, setLoading] = useState(true);
     const [plants, setPlants] = useState<Plant[]>([]);
 
     const db = getFirestore();
 
+    // fetching Plants collection
     useEffect(() => {
         const colRef = collection(db, 'Plants');
 

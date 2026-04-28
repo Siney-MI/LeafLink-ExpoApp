@@ -1,24 +1,24 @@
-import { 
-    getFirestore, 
-    collection, 
-    addDoc, 
-    serverTimestamp, 
-    query, 
-    orderBy, 
-    limit, 
-    onSnapshot 
+import {
+    addDoc,
+    collection,
+    getFirestore,
+    limit,
+    onSnapshot,
+    orderBy,
+    query,
+    serverTimestamp
 } from '@react-native-firebase/firestore';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '../components/animated-icon';
-import { HintRow } from '../components/hint-row';
-import { ThemedText } from '../components/themed-text';
-import { ThemedView } from '../components/themed-view';
-import { WebBadge } from '../components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
+import { AnimatedIcon } from '../../components/animated-icon';
+import { HintRow } from '../../components/hint-row';
+import { ThemedText } from '../../components/themed-text';
+import { ThemedView } from '../../components/themed-view';
+import { WebBadge } from '../../components/web-badge';
+import { BottomTabInset, MaxContentWidth, Spacing } from '../../constants/theme';
 
 function getDevMenuHint() {
     if (Platform.OS === 'web') {
@@ -50,7 +50,7 @@ export default function HomeScreen() {
         const q = query(colRef, orderBy('timestamp', 'desc'), limit(1));
 
         // Read: Listen to the latest document in 'connection_tests'
-        const subscriber = onSnapshot(q, 
+        const subscriber = onSnapshot(q,
             (querySnapshot) => {
                 if (!querySnapshot.empty) {
                     const data = querySnapshot.docs[0].data();
@@ -74,7 +74,7 @@ export default function HomeScreen() {
         try {
             const db = getFirestore();
             const colRef = collection(db, 'connection_tests');
-            
+
             // Write: Add a new document with a timestamp
             await addDoc(colRef, {
                 message: `Test connection at ${new Date().toLocaleTimeString()}`,
