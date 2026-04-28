@@ -1,0 +1,17 @@
+import { Timestamp } from "@react-native-firebase/firestore";
+
+export type Plant = {
+    id: string; 
+    Alive: boolean;
+    Created_at: Timestamp;
+    Days_until_fertilising: number; 
+    Days_until_repotting: number;
+    Days_until_watering: number;
+    Description: string;
+    Health: number;
+    Level: number; 
+    Light_required: number;
+    Name: string;
+    Room_position: string;
+    Species: string;
+};
