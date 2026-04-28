@@ -1,12 +1,12 @@
 import {
-  getFirestore,
-  collection,
   addDoc,
-  serverTimestamp,
-  query,
-  orderBy,
+  collection,
+  getFirestore,
   limit,
   onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
 } from '@react-native-firebase/firestore';
 import * as Device from 'expo-device';
 import { useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import Tamagotchi from '../components/tamagotchi';
 import { AnimatedIcon } from '../components/animated-icon';
 import { HintRow } from '../components/hint-row';
 import { ThemedText } from '../components/themed-text';
@@ -136,9 +137,11 @@ export default function HomeScreen() {
           />
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
         </ThemedView>
+        
 
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
+      <Tamagotchi />
     </ThemedView>
   );
 }
