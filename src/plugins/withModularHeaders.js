@@ -9,26 +9,26 @@ const path = require('path');
  * AI-GENERATED
  */
 module.exports = function withModularHeaders(config) {
-  return withDangerousMod(config, [
-    'ios',
-    async (config) => {
-      const podfilePath = path.join(
-        config.modRequest.projectRoot,
+    return withDangerousMod(config, [
         'ios',
-        'Podfile',
-      );
-      let podfileContent = fs.readFileSync(podfilePath, 'utf-8');
+        async (config) => {
+            const podfilePath = path.join(
+                config.modRequest.projectRoot,
+                'ios',
+                'Podfile',
+            );
+            let podfileContent = fs.readFileSync(podfilePath, 'utf-8');
 
-      if (!podfileContent.includes('use_modular_headers!')) {
-        // Add use_modular_headers! right after the target definition
-        podfileContent = podfileContent.replace(
-          /(target\s+['"].*['"]\s+do)/,
-          `$1\n  use_modular_headers!`,
-        );
-        fs.writeFileSync(podfilePath, podfileContent);
-      }
+            if (!podfileContent.includes('use_modular_headers!')) {
+                // Add use_modular_headers! right after the target definition
+                podfileContent = podfileContent.replace(
+                    /(target\s+['"].*['"]\s+do)/,
+                    `$1\n  use_modular_headers!`,
+                );
+                fs.writeFileSync(podfilePath, podfileContent);
+            }
 
-      return config;
-    },
-  ]);
+            return config;
+        },
+    ]);
 };
