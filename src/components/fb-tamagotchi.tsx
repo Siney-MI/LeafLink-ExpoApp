@@ -200,7 +200,9 @@ export default function FBTamagotchi() {
           <View>
             <View className="flex-row justify-between mb-1">
               <Text className="text-neutral-400 font-semibold">Gesundheit</Text>
-              <Text className="text-white font-bold">{Math.round(health)}%</Text>
+              <Text className="text-white font-bold">
+                {Math.round(health)}%
+              </Text>
             </View>
             <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
               <View
@@ -239,7 +241,9 @@ export default function FBTamagotchi() {
           <View>
             <View className="flex-row justify-between mb-1">
               <Text className="text-neutral-400 font-semibold">Dünger</Text>
-              <Text className="text-white font-bold">{fertilizerDays} Tage</Text>
+              <Text className="text-white font-bold">
+                {fertilizerDays} Tage
+              </Text>
             </View>
             <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
               <View
