@@ -5,7 +5,7 @@ import {
 } from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
-import PlantListEntry from '../../../components/plantListEntry';
+import PlantListEntry from '../../../components/plant-tab/plantListEntry';
 import { ThemedText } from '../../../components/themed-text';
 import { ThemedView } from '../../../components/themed-view';
 import { Spinner } from '../../../components/ui/spinner';
