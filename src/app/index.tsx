@@ -1,15 +1,5 @@
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  serverTimestamp,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
-} from '@react-native-firebase/firestore';
 import * as Device from 'expo-device';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -24,6 +14,8 @@ import { ThemedText } from '../components/themed-text';
 import { ThemedView } from '../components/themed-view';
 import { WebBadge } from '../components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
+
+import { db } from '../database/schema';
 
 function getDevMenuHint() {
   if (Platform.OS === 'web') {
@@ -49,42 +41,13 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const db = getFirestore();
-    const colRef = collection(db, 'connection_tests');
-    const q = query(colRef, orderBy('timestamp', 'desc'), limit(1));
-
-    // Read: Listen to the latest document in 'connection_tests'
-    const subscriber = onSnapshot(
-      q,
-      (querySnapshot) => {
-        if (!querySnapshot.empty) {
-          const data = querySnapshot.docs[0].data();
-          setLastMessage(data.message || 'No message content');
-        } else {
-          setLastMessage('No documents found in collection');
-        }
-      },
-      (err) => {
-        console.error('Firestore Read Error:', err);
-        setError(`Read Error: ${err.message}`);
-      },
-    );
-
-    return () => subscriber();
-  }, []);
-
   const testAddDocument = async () => {
     setLoading(true);
     setError(null);
     try {
-      const db = getFirestore();
-      const colRef = collection(db, 'connection_tests');
-
-      // Write: Add a new document with a timestamp
-      await addDoc(colRef, {
-        message: `Test connection at ${new Date().toLocaleTimeString()}`,
-        timestamp: serverTimestamp(),
+      await db.connectionTests.add({
+        message: `Hallo Dino`,
+        timestamp: new Date(),
       });
     } catch (err: any) {
       console.error('Firestore Write Error:', err);
@@ -132,7 +95,7 @@ export default function HomeScreen() {
         <ThemedView type="backgroundElement" style={styles.stepContainer}>
           <HintRow
             title="Collection"
-            hint={<ThemedText type="code">connection_tests</ThemedText>}
+            hint={<ThemedText type="code">connectionTests</ThemedText>}
           />
           <HintRow title="Dev tools" hint={getDevMenuHint()} />
         </ThemedView>
