@@ -1,8 +1,11 @@
 {
-  "bracketSpacing": true,
-  "singleQuote": true,
-  "trailingComma": "all",
-  "semi": true,
-  "printWidth": 80,
-  "tabWidth": 2
+    "bracketSpacing": true,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "semi": true,
+    "printWidth": 80,
+    "tabWidth": 4,
+    "useTabs": false,
+    "endOfLine": "lf",
+    "plugins": ["prettier-plugin-tailwindcss"]
 }
