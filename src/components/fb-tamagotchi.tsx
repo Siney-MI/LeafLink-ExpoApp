@@ -1,3 +1,13 @@
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+  Alert,
+  StyleSheet,
+} from 'react-native';
 import {
   collection,
   doc,
@@ -8,27 +18,22 @@ import {
   query,
   serverTimestamp,
   updateDoc,
+  runTransaction,
 } from '@react-native-firebase/firestore';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
-// Hilfsfunktion, da serverTimestamp() lokal kurzzeitig null sein kann, bevor der Server antwortet
-const getMillis = (ts: any) => {
-  if (!ts) return Date.now();
-  if (typeof ts.toMillis === 'function') return ts.toMillis();
-  if (ts.seconds) return ts.seconds * 1000;
-  return Date.now();
-};
+interface FBTamagotchiProps {
+  plantId?: string;
+}
 
-export default function FBTamagotchi() {
+export default function FBTamagotchi({ plantId }: FBTamagotchiProps) {
   const [data, setData] = useState<any>(null);
   const [docId, setDocId] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState<number>(Date.now());
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const db = getFirestore();
-    // Verwenden der neuen Collection 'statemachine-test'
     const q = query(collection(db, 'statemachine-test'), limit(1));
 
     const unsubscribe = onSnapshot(
@@ -38,122 +43,112 @@ export default function FBTamagotchi() {
           const docSnap = snapshot.docs[0];
           setData(docSnap.data());
           setDocId(docSnap.id);
+          setIsLoading(false);
         } else {
           setError('Kein Tamagotchi in der Datenbank gefunden.');
+          setIsLoading(false);
         }
       },
       (err) => {
         console.error('Firestore Error:', err);
         setError(err.message);
+        setIsLoading(false);
       },
     );
+
     return () => unsubscribe();
   }, []);
 
-  // Timer für das minütliche Update im Firestore (simuliert den Zahn der Zeit)
   useEffect(() => {
     if (!docId) return;
-
     const interval = setInterval(() => {
       setNow(Date.now());
       const db = getFirestore();
       const docRef = doc(db, 'statemachine-test', docId);
-
-      // Verringere Wasser und Dünger um 1 (simulierter Tag pro Minute)
-      // Wenn die Werte schon unter 0 sind, ziehe Health ab.
       updateDoc(docRef, {
         Days_until_watering: increment(-1),
         Days_until_fertilising: increment(-1),
       }).catch(console.error);
-    }, 60000); // 60.000 ms = 1 Minute
-
+    }, 60000);
     return () => clearInterval(interval);
   }, [docId]);
 
-  if (error) {
-    return (
-      <View className="flex-1 bg-neutral-900 justify-center items-center p-4">
-        <Text className="text-red-500 font-bold">{error}</Text>
-      </View>
-    );
-  }
-
-  if (!data || !docId) {
-    return (
-      <View className="flex-1 bg-neutral-900 justify-center items-center p-4">
-        <ActivityIndicator size="large" color="#4ade80" />
-      </View>
-    );
-  }
-
-  const name = data.Name || 'Twink';
-  const description = data.Description || 'Dein kleiner Pflanzen-Begleiter';
-  const level = typeof data.Level === 'number' ? data.Level.toFixed(1) : '1.0';
-
-  // Naive Berechnung der Gesundheit:
-  // Basis-Health aus DB, reduziert sich, falls Watering/Fertilising < 0
-  let health = Number(data.Health) ?? 100;
-  if (data.Days_until_watering < 0) {
-    health += data.Days_until_watering * 2; // Zieht z.B. 2 Health pro überfälligem Tag ab
-  }
-  if (data.Days_until_fertilising < 0) {
-    health += data.Days_until_fertilising * 1;
-  }
-  health = Math.max(0, Math.min(100, health));
-
-  // Fun / Happiness aus last-playtime
-  const lastPlaytimeMillis = getMillis(data['last-playtime']);
-  const minutesSincePlay = Math.floor((now - lastPlaytimeMillis) / 60000);
-  const fun = Math.max(0, Math.min(100, 100 - minutesSincePlay * 3));
-
-  const waterDays = data.Days_until_watering ?? 0;
-  const fertilizerDays = data.Days_until_fertilising ?? 0;
-
-  // Stirbt, wenn Gesundheit auf 0 fällt oder das Alive flag false ist
-  const isDead = health <= 0 || data.Alive === false;
-  const status = isDead ? 'dead' : 'alive';
-
-  const handleWater = () => {
-    if (isDead) return;
+  const handleWater = async () => {
+    if (!docId || !data) return;
+    if (data.Days_until_watering > 0) {
+      Alert.alert('Info', 'Diese Pflanze muss noch nicht gegossen werden.');
+      return;
+    }
     const db = getFirestore();
-    updateDoc(doc(db, 'statemachine-test', docId), {
-      Days_until_watering: 14,
-      Health: increment(2), // Leichtes Heilen durch Gießen
-      Level: increment(0.1),
-    }).catch(console.error);
+    const docRef = doc(db, 'statemachine-test', docId);
+    try {
+      await runTransaction(db, async (transaction) => {
+        const plantDoc = await transaction.get(docRef);
+        if (!plantDoc.exists()) throw new Error('Pflanze nicht gefunden');
+        transaction.update(docRef, {
+          Days_until_watering: 14,
+          Health: increment(5),
+          Level: increment(0.1),
+          lastWateredAt: serverTimestamp(),
+        });
+      });
+    } catch (error: any) {
+      console.error('Gießen fehlgeschlagen:', error);
+      Alert.alert('Fehler', error.message);
+    }
   };
 
-  const handleFertilise = () => {
-    if (isDead) return;
+  const handleFertilise = async () => {
+    if (!docId || !data) return;
+    if (data.Days_until_fertilising > 0) {
+      Alert.alert('Info', 'Diese Pflanze muss noch nicht gedüngt werden.');
+      return;
+    }
     const db = getFirestore();
-    updateDoc(doc(db, 'statemachine-test', docId), {
-      Days_until_fertilising: 30,
-      Health: increment(5),
-      Level: increment(0.2),
-    }).catch(console.error);
+    const docRef = doc(db, 'statemachine-test', docId);
+    try {
+      await runTransaction(db, async (transaction) => {
+        const plantDoc = await transaction.get(docRef);
+        if (!plantDoc.exists()) throw new Error('Pflanze nicht gefunden');
+        transaction.update(docRef, {
+          Days_until_fertilising: 30,
+          Health: increment(10),
+          Level: increment(0.2),
+          lastFertilisedAt: serverTimestamp(),
+        });
+      });
+    } catch (error: any) {
+      console.error('Düngen fehlgeschlagen:', error);
+      Alert.alert('Fehler', error.message);
+    }
   };
 
-  const handlePlay = () => {
-    if (isDead) return;
+  const handlePlay = async () => {
+    if (!docId || !data) return;
     const db = getFirestore();
     updateDoc(doc(db, 'statemachine-test', docId), {
       'last-playtime': serverTimestamp(),
       Level: increment(0.1),
-    })
-      .then(() => setNow(Date.now()))
-      .catch(console.error);
+    }).catch((error) => {
+      console.error('Spielen fehlgeschlagen:', error);
+      Alert.alert('Fehler', 'Etwas ist schiefgelaufen.');
+    });
   };
 
-  const handleRepot = () => {
-    if (isDead) return;
+  const handleRepot = async () => {
+    if (!docId || !data) return;
     const db = getFirestore();
     updateDoc(doc(db, 'statemachine-test', docId), {
       Days_until_repotting: 365,
-      Level: increment(0.5), // Gibt viel XP
-    }).catch(console.error);
+      Level: increment(0.5),
+    }).catch((error) => {
+      console.error('Umtopfen fehlgeschlagen:', error);
+      Alert.alert('Fehler', 'Etwas ist schiefgelaufen.');
+    });
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
+    if (!docId) return;
     const db = getFirestore();
     updateDoc(doc(db, 'statemachine-test', docId), {
       Health: 100,
@@ -163,158 +158,480 @@ export default function FBTamagotchi() {
       Days_until_repotting: 365,
       Level: 1.0,
       'last-playtime': serverTimestamp(),
-    })
-      .then(() => setNow(Date.now()))
-      .catch(console.error);
+    }).catch((error) => {
+      console.error('Neu starten fehlgeschlagen:', error);
+      Alert.alert('Fehler', 'Etwas ist schiefgelaufen.');
+    });
   };
 
-  // Prozentwerte für Balken (auf Basis von typischen Maximaltagen)
-  const waterPercent = Math.max(0, Math.min(100, (waterDays / 14) * 100));
-  const fertPercent = Math.max(0, Math.min(100, (fertilizerDays / 30) * 100));
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#7FB069" />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
+
+  if (!data) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.errorText}>Keine Pflanzendaten verfügbar.</Text>
+      </View>
+    );
+  }
+
+  const name = data.Name || 'Lonk';
+  const level = typeof data.Level === 'number' ? data.Level.toFixed(1) : '1.0';
+
+  let health = Number(data.Health) ?? 100;
+  if (data.Days_until_watering < 0) health += data.Days_until_watering * 2;
+  if (data.Days_until_fertilising < 0)
+    health += data.Days_until_fertilising * 1;
+  health = Math.max(0, Math.min(100, health));
+
+  const isDead = health <= 0 || data.Alive === false;
+  const isThirsty = data.Days_until_watering <= 0;
+  const isHungry = data.Days_until_fertilising <= 0;
+  const isSick = health < 30;
+
+  let moodText = 'Glücklich';
+  if (isDead) moodText = 'Tot';
+  else if (isSick) moodText = 'Krank';
+  else if (isThirsty) moodText = 'Durstig';
+  else if (isHungry) moodText = 'Hungrig';
+
+  const thirstPercent = Math.max(
+    0,
+    Math.min(100, (data.Days_until_watering / 14) * 100),
+  );
+  const hungerPercent = Math.max(
+    0,
+    Math.min(100, (data.Days_until_fertilising / 30) * 100),
+  );
+  const experiencePercent = Math.min(100, (data.Level % 1) * 100);
 
   return (
-    <View className="flex-1 bg-neutral-900 justify-center items-center p-4">
-      <View className="bg-neutral-800 p-8 rounded-3xl w-full max-w-sm shadow-xl border border-neutral-700">
-        <View className="flex-row justify-between items-end mb-2">
-          <Text className="text-3xl font-bold text-white">{name}</Text>
-          <Text className="text-emerald-400 font-bold text-lg mb-1">
-            Lvl {level}
-          </Text>
-        </View>
-        <Text className="text-neutral-400 mb-6 text-sm italic">
-          {description}
-        </Text>
-
-        <View className="bg-neutral-900 p-6 rounded-2xl mb-8 items-center border border-neutral-700">
-          <Text className="text-6xl mb-4">
-            {isDead ? '💀' : fun > 50 && health > 50 ? '🌱' : '🥀'}
-          </Text>
-          <Text
-            className={`text-xl font-bold uppercase tracking-widest ${isDead ? 'text-red-500' : 'text-emerald-400'}`}
-          >
-            {status}
-          </Text>
-        </View>
-
-        <View className="flex-col gap-4 mb-8">
-          <View>
-            <View className="flex-row justify-between mb-1">
-              <Text className="text-neutral-400 font-semibold">Gesundheit</Text>
-              <Text className="text-white font-bold">
-                {Math.round(health)}%
-              </Text>
-            </View>
-            <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
-              <View
-                className="h-full bg-red-500"
-                style={{ width: `${health}%` }}
-              />
-            </View>
-          </View>
-
-          <View>
-            <View className="flex-row justify-between mb-1">
-              <Text className="text-neutral-400 font-semibold">Spaß (Fun)</Text>
-              <Text className="text-white font-bold">{fun}%</Text>
-            </View>
-            <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
-              <View
-                className="h-full bg-yellow-400"
-                style={{ width: `${fun}%` }}
-              />
-            </View>
-          </View>
-
-          <View>
-            <View className="flex-row justify-between mb-1">
-              <Text className="text-neutral-400 font-semibold">Wasser</Text>
-              <Text className="text-white font-bold">{waterDays} Tage</Text>
-            </View>
-            <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
-              <View
-                className="h-full bg-blue-400"
-                style={{ width: `${waterPercent}%` }}
-              />
-            </View>
-          </View>
-
-          <View>
-            <View className="flex-row justify-between mb-1">
-              <Text className="text-neutral-400 font-semibold">Dünger</Text>
-              <Text className="text-white font-bold">
-                {fertilizerDays} Tage
-              </Text>
-            </View>
-            <View className="h-3 w-full bg-neutral-700 rounded-full overflow-hidden">
-              <View
-                className="h-full bg-green-500"
-                style={{ width: `${fertPercent}%` }}
-              />
-            </View>
-          </View>
-        </View>
-
-        <View className="flex-row flex-wrap gap-3 justify-center">
-          <TouchableOpacity
-            className={`flex-1 min-w-[45%] py-3 px-4 rounded-xl items-center ${isDead ? 'bg-neutral-700' : 'bg-blue-500/20 border border-blue-500/50'}`}
-            onPress={handleWater}
-            disabled={isDead}
-          >
-            <Text
-              className={`font-bold ${isDead ? 'text-neutral-500' : 'text-blue-400'}`}
-            >
-              💧 Gießen
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            className={`flex-1 min-w-[45%] py-3 px-4 rounded-xl items-center ${isDead ? 'bg-neutral-700' : 'bg-green-500/20 border border-green-500/50'}`}
-            onPress={handleFertilise}
-            disabled={isDead}
-          >
-            <Text
-              className={`font-bold ${isDead ? 'text-neutral-500' : 'text-green-400'}`}
-            >
-              🍎 Düngen
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            className={`flex-1 min-w-[45%] py-3 px-4 rounded-xl items-center ${isDead ? 'bg-neutral-700' : 'bg-yellow-500/20 border border-yellow-500/50'}`}
-            onPress={handlePlay}
-            disabled={isDead}
-          >
-            <Text
-              className={`font-bold ${isDead ? 'text-neutral-500' : 'text-yellow-400'}`}
-            >
-              ⚽ Spielen
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            className={`flex-1 min-w-[45%] py-3 px-4 rounded-xl items-center ${isDead ? 'bg-neutral-700' : 'bg-amber-700/20 border border-amber-700/50'}`}
-            onPress={handleRepot}
-            disabled={isDead}
-          >
-            <Text
-              className={`font-bold ${isDead ? 'text-neutral-500' : 'text-amber-500'}`}
-            >
-              🪴 Umtopfen
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {isDead && (
-          <TouchableOpacity
-            className="w-full mt-4 py-4 rounded-xl items-center bg-white"
-            onPress={handleReset}
-          >
-            <Text className="font-bold text-neutral-900 text-lg">
-              Neues Leben einhauchen
-            </Text>
-          </TouchableOpacity>
-        )}
+    <ScrollView contentContainerStyle={styles.scrollContainer}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>LeafLink</Text>
       </View>
-    </View>
+
+      <View style={styles.plantContainer}>
+        <Text style={styles.plantEmoji}>🌿</Text>
+        <Text style={styles.plantName}>{name}</Text>
+        <Text style={styles.plantStatus}>
+          {moodText} • Lvl {level}
+        </Text>
+      </View>
+
+      <View style={styles.progressContainer}>
+        <View style={styles.progressItem}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressIcon}>💧</Text>
+            <Text style={styles.progressLabel}>Durst</Text>
+          </View>
+          <View style={styles.progressBar}>
+            <View
+              style={[styles.progressFill, { width: `${thirstPercent}%` }]}
+            />
+          </View>
+        </View>
+
+        <View style={styles.progressItem}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressIcon}>🍎</Text>
+            <Text style={styles.progressLabel}>Hunger</Text>
+          </View>
+          <View style={styles.progressBar}>
+            <View
+              style={[styles.progressFill, { width: `${hungerPercent}%` }]}
+            />
+          </View>
+        </View>
+
+        <View style={styles.progressItem}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressIcon}>⭐</Text>
+            <Text style={styles.progressLabel}>Erfahrung</Text>
+          </View>
+          <View style={styles.progressBar}>
+            <View
+              style={[styles.progressFill, { width: `${experiencePercent}%` }]}
+            />
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.actionsContainer}>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handleWater}
+          disabled={isDead}
+        >
+          <Text style={styles.actionButtonText}>❤️ Streicheln</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handlePlay}
+          disabled={isDead}
+        >
+          <Text style={styles.actionButtonText}>▶️ Spielen</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.careContainer}>
+        <TouchableOpacity style={styles.careTab}>
+          <Text style={styles.careTabText}>Pflège</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.careTab}>
+          <Text style={styles.careTabText}>Licht</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.careTab}>
+          <Text style={styles.careTabText}>Krankheiten</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.careInfoContainer}>
+        <View style={styles.careInfoHeader}>
+          <Text style={styles.careInfoIcon}>🌱</Text>
+          <Text style={styles.careInfoTitle}>Krankheiten & Schädlinge</Text>
+        </View>
+        <View style={styles.careInfoContent}>
+          <Text style={styles.careInfoCheckIcon}>✅</Text>
+          <Text style={styles.careInfoText}>Alles gesund</Text>
+          <Text style={styles.careInfoSubtext}>
+            Keine Krankheiten erfasst. Über "Hinzufügen" kannst du eine
+            eintragen.
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.careReminders}>
+        <View style={styles.reminderItem}>
+          <Text style={styles.reminderIcon}>📅</Text>
+          <View style={styles.reminderTextContainer}>
+            <Text style={styles.reminderTitle}>Alter</Text>
+            <Text style={styles.reminderSubtitle}>1 Tag</Text>
+          </View>
+        </View>
+
+        <View style={styles.reminderItem}>
+          <Text style={styles.reminderIcon}>💦</Text>
+          <View style={styles.reminderTextContainer}>
+            <Text style={styles.reminderTitle}>Gegossen</Text>
+            <Text style={styles.reminderSubtitle}>vor 9 Tagen</Text>
+          </View>
+        </View>
+
+        <View style={styles.reminderItem}>
+          <Text style={styles.reminderIcon}>🌿</Text>
+          <View style={styles.reminderTextContainer}>
+            <Text style={styles.reminderTitle}>Gedüngt</Text>
+            <Text style={styles.reminderSubtitle}>vor 1 Stunde</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.potContainer}>
+        <Text style={styles.potTitle}>Hut wählen</Text>
+        <View style={styles.potOptions}>
+          <View style={styles.potOption}>
+            <View style={styles.potOptionImage}>
+              <Text>🟩</Text>
+            </View>
+            <Text style={styles.potOptionText}>Kein Hut</Text>
+          </View>
+          <View style={styles.potOption}>
+            <View style={styles.potOptionImage}>
+              <Text>🌸</Text>
+            </View>
+            <Text style={styles.potOptionText}>Blütenblatt</Text>
+          </View>
+          <View style={styles.potOption}>
+            <View style={styles.potOptionImage}>
+              <Text>🌸</Text>
+            </View>
+            <Text style={styles.potOptionText}>Blütenblatt</Text>
+          </View>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#A8E6A3',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  scrollContainer: {
+    backgroundColor: '#A8E6A3',
+    padding: 16,
+    paddingBottom: 80,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#2D5A3D',
+  },
+  plantContainer: {
+    backgroundColor: '#7FB069',
+    borderRadius: 24,
+    padding: 24,
+    alignItems: 'center',
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  plantEmoji: {
+    fontSize: 100,
+    marginBottom: 8,
+  },
+  plantName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  plantStatus: {
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+  progressContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  progressItem: {
+    marginBottom: 12,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  progressIcon: {
+    fontSize: 16,
+    marginRight: 8,
+  },
+  progressLabel: {
+    fontSize: 16,
+    color: '#374151',
+  },
+  progressBar: {
+    height: 12,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: '#A8E6A3',
+    borderRadius: 6,
+  },
+  actionsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
+    marginBottom: 16,
+  },
+  actionButton: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  actionButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#7FB069',
+  },
+  careContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  careTab: {
+    flex: 1,
+    backgroundColor: '#A8E6A3',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    marginHorizontal: 4,
+  },
+  careTabText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  careInfoContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  careInfoHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  careInfoIcon: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  careInfoTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#2D5A3D',
+  },
+  careInfoContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  careInfoCheckIcon: {
+    fontSize: 20,
+    marginRight: 8,
+    color: '#10B981',
+  },
+  careInfoText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#2D5A3D',
+    marginRight: 8,
+  },
+  careInfoSubtext: {
+    fontSize: 14,
+    color: '#6B7280',
+    flex: 1,
+  },
+  careReminders: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  reminderItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  reminderIcon: {
+    fontSize: 20,
+    marginRight: 12,
+  },
+  reminderTextContainer: {
+    flex: 1,
+  },
+  reminderTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#2D5A3D',
+  },
+  reminderSubtitle: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  potContainer: {
+    marginBottom: 16,
+  },
+  potTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#2D5A3D',
+    marginBottom: 12,
+  },
+  potOptions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  potOption: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  potOptionImage: {
+    backgroundColor: '#7FB069',
+    borderRadius: 12,
+    width: 80,
+    height: 80,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+    fontSize: 30,
+  },
+  potOptionText: {
+    fontSize: 14,
+    color: '#2D5A3D',
+    textAlign: 'center',
+  },
+  navBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  navItem: {
+    alignItems: 'center',
+  },
+  navIcon: {
+    fontSize: 24,
+    color: '#7FB069',
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#EF4444',
+    textAlign: 'center',
+  },
+});
