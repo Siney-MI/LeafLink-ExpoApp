@@ -15,6 +15,7 @@ import { ThemedView } from '../components/themed-view';
 import { WebBadge } from '../components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
+import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import { db } from '../database/schema';
 
 function getDevMenuHint() {
@@ -38,6 +39,7 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
+    const [loggedIn, setLoggedIn] = useState(false); // Simulierter Login-Status
     const [lastMessage, setLastMessage] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -61,6 +63,13 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
+                {!loggedIn && (
+                    <HouseholdModal
+                        isVisible={!loggedIn}
+                        onClose={() => setLoggedIn(true)}
+                        userId={'exampleUserId'}
+                    />
+                )}
                 <ThemedView style={styles.heroSection}>
                     <AnimatedIcon />
                     <ThemedText type="subtitle" style={styles.title}>
