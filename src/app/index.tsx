@@ -38,25 +38,25 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
-  const [lastMessage, setLastMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+    const [lastMessage, setLastMessage] = useState<string | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  const testAddDocument = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await db.connectionTests.add({
-        message: `Hallo Dino`,
-        timestamp: new Date(),
-      });
-    } catch (err: any) {
-      console.error('Firestore Write Error:', err);
-      setError(`Write Error: ${err.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+    const testAddDocument = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            await db.connectionTests.add({
+                message: `Hallo Dino`,
+                timestamp: new Date(),
+            });
+        } catch (err: any) {
+            console.error('Firestore Write Error:', err);
+            setError(`Write Error: ${err.message}`);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <ThemedView style={styles.container}>
@@ -98,13 +98,18 @@ export default function HomeScreen() {
                     </TouchableOpacity>
                 </ThemedView>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Collection"
-            hint={<ThemedText type="code">connectionTests</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-        </ThemedView>
+                <ThemedView
+                    type="backgroundElement"
+                    style={styles.stepContainer}
+                >
+                    <HintRow
+                        title="Collection"
+                        hint={
+                            <ThemedText type="code">connectionTests</ThemedText>
+                        }
+                    />
+                    <HintRow title="Dev tools" hint={getDevMenuHint()} />
+                </ThemedView>
 
                 {Platform.OS === 'web' && <WebBadge />}
             </SafeAreaView>
