@@ -1,5 +1,38 @@
+import {
+    DarkTheme,
+    DefaultTheme,
+    ThemeProvider,
+} from '@react-navigation/native';
 import { Stack } from 'expo-router';
+import React from 'react';
+import { useColorScheme } from 'react-native';
+
+import { AnimatedSplashOverlay } from '../../components/animated-icon';
+
+import { GluestackUIProvider } from '../../components/ui/gluestack-ui-provider';
+import '../../global.css';
 
 export default function PlantsLayout() {
-    return <Stack />;
+    const colorScheme = useColorScheme();
+    return (
+        <GluestackUIProvider mode="dark">
+            <ThemeProvider
+                value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+            >
+                <AnimatedSplashOverlay />
+                <Stack
+                    screenOptions={{
+                        headerTitle: 'LeafLink',
+                        headerStyle: {
+                            backgroundColor: '#F5FAF4',
+                        },
+                        headerTintColor: '#171717',
+                        headerTitleStyle: {
+                            fontWeight: 'bold',
+                        },
+                    }}
+                />
+            </ThemeProvider>
+        </GluestackUIProvider>
+    );
 }

@@ -9,14 +9,14 @@ export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
 
 
-    if (loading) {
-        return <Spinner size="large" color="grey" />;
-    }
+    // if (loading) {
+    //     return <Spinner size="large" color="grey" />;
+    // }
 
 
     return (
         <ThemedView style={styles.container}>
-            <ThemedText style={styles.text}>Plants List</ThemedText>
+            <ThemedText style={styles.text}>Mein Garten</ThemedText>
         </ThemedView>
     );
 }
