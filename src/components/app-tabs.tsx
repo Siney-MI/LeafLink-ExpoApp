@@ -4,6 +4,7 @@ import { useColorScheme } from 'react-native';
 
 import { Colors } from '../constants/theme';
 
+
 export default function AppTabs() {
     const scheme = useColorScheme();
     const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
@@ -28,6 +29,15 @@ export default function AppTabs() {
                     src={require('@/assets/images/tabIcons/explore.png')}
                     renderingMode="template"
                 />
+            </NativeTabs.Trigger>
+
+            <NativeTabs.Trigger name="plants">
+                <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    src={require('@/assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                    renderingMode="template"
+                />
+                {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
             </NativeTabs.Trigger>
         </NativeTabs>
     );
