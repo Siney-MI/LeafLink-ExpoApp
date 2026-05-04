@@ -27,18 +27,18 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
             <Text style={styles.text} size="sm">
                 Level: {plant.Level}
             </Text>
-            {/* <Link
+            <Link
                 href={{
-                    pathname: '../../(tabs)/plants/plant',
+                    pathname: '../../plants/plantDetails',
                     params: { plantId: plant.id },
                 }}
                 push
                 asChild
             >
                 <Button variant="solid" size="md" action="primary">
-                    <ButtonText>Click me</ButtonText>
+                    <ButtonText>Details</ButtonText>
                 </Button>
-            </Link> */}
+            </Link>
         </Card>
     );
 }
