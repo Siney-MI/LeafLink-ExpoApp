@@ -1,41 +1,42 @@
+import { collection, getFirestore, onSnapshot } from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
-import { Doc } from 'typesaurus';
 import PlantListEntry from '../../components/global/plantListEntry';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
+import { Plant } from '../../database/types/Plants';
 import { Spinner } from '../../components/ui/spinner';
-import { db, Plant } from '../../database/schema';
-
-// type PlantDoc = Awaited<ReturnType<typeof db.Plants.all>>[number];
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
-    const [plants, setPlants] = useState<Doc<Plant>[]>([]);
+    const [plants, setPlants] = useState<Plant[]>([]);
 
+    const db = getFirestore();
+
+    // fetching Plants collection
     useEffect(() => {
-        const fetchAllPlants = async () => {
-            console.log('Wo is der Pfad hmm wo is er: ', db.Plants.path);
-            try {
-                const docs = await db.Plants.all();
-                console.log('Geladene Pflanzen: ', docs.length);
+        const colRef = collection(db, 'Plants');
+
+        const unsubscribe = onSnapshot(
+            colRef,
+            (snapshot) => {
+                const docs = snapshot.docs.map((doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                })) as Plant[];
+
                 setPlants(docs);
-            } catch (error) {
-                console.error('Fehler beim Laden der Pflanzen:', error);
-            } finally {
                 setLoading(false);
-            }
-        };
+            },
+            (error) => {
+                console.error('Error fetching real-time updates: ', error);
+            },
+        );
+        setLoading(false);
+        return () => unsubscribe();
+    }, [db]);
 
-        fetchAllPlants();
 
-        // const einePlant = db.Plants.query(($) =>
-        //     $.field('Name').eq('Fensterblatt'),
-        // ).on((Plants) => {
-        //     console.log(Plants[0]?.data.Name);
-        //     //=> "Alexander"
-        // });
-    }, []);
 
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -49,10 +50,10 @@ export default function PlantsScreen() {
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: 20 }}
                 data={plants}
-                keyExtractor={(item) => item.ref.id}
+                keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
                     <>
-                        <PlantListEntry plant={item.data as Plant} />
+                        <PlantListEntry plant={item} />
                     </>
                 )}
                 ListEmptyComponent={
