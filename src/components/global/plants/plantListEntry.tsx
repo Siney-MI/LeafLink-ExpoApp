@@ -5,14 +5,12 @@ import { Card } from '../../ui/card';
 import { Heading } from '../../ui/heading';
 import { Text } from '../../ui/text';
 
-
 interface PlantListEntryProp {
     plant: Plant;
     onPress?: () => void;
 }
 
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
-
     return (
         <Link
             href={{
@@ -23,22 +21,24 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
             asChild
         >
             <Pressable>
-                <Card size="md" variant="elevated" className="m-3" style={styles.card}>
+                <Card
+                    size="md"
+                    variant="elevated"
+                    className="m-3"
+                    style={styles.card}
+                >
                     <View style={styles.imagesContainer}>
-
-
                         <Image
                             source={require('../../../../assets/images/userImages/tamagotchi/testTamagotchi1.png')}
-                            alt='Your Plant'
+                            alt="Your Plant"
                             style={styles.profileImage}
                         ></Image>
 
                         <Image
                             source={require('../../../../assets/images/userImages/plants/testImage1.png')}
-                            alt='Your Plant'
+                            alt="Your Plant"
                             style={styles.rectangleImage}
                         ></Image>
-
                     </View>
 
                     <Heading size="md" className="mb-1">
@@ -55,7 +55,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                     </Text>
                 </Card>
             </Pressable>
-        </Link >
+        </Link>
     );
 }
 
@@ -71,11 +71,11 @@ const styles = StyleSheet.create({
     },
     italicText: {
         color: '#171717',
-        fontStyle: 'italic'
+        fontStyle: 'italic',
     },
     rightText: {
         color: '#171717',
-        textAlign: 'right'
+        textAlign: 'right',
     },
     imagesContainer: {
         flexDirection: 'row',
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: '#CADFC7',
         overflow: 'hidden',
-        height: 150
+        height: 150,
     },
     imageContainer: {
         justifyContent: 'flex-end',
@@ -92,12 +92,12 @@ const styles = StyleSheet.create({
     profileImage: {
         height: 100,
         width: 100,
-        borderRadius: 100
+        borderRadius: 100,
     },
     rectangleImage: {
         resizeMode: 'contain',
         // height: 100,
         width: '66%',
         borderTopRightRadius: 8,
-    }
+    },
 });

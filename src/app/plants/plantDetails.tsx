@@ -16,7 +16,6 @@ import { StyleSheet } from 'react-native';
 import { Heading } from '../../components/ui/heading';
 import { Text } from '../../components/ui/text';
 
-
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
 

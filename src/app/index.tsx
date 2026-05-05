@@ -38,7 +38,7 @@ function getDevMenuHint() {
 }
 
 export default function HomeScreen() {
-    const [lastMessage, setLastMessage] = useState<string | null>(null);
+    // const [lastMessage, setLastMessage] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +79,7 @@ export default function HomeScreen() {
                         </ThemedText>
                     ) : (
                         <ThemedText type="code" style={styles.lastMessage}>
-                            {lastMessage || 'Connecting...'}
+                            {'Connecting...'}
                         </ThemedText>
                     )}
 
@@ -98,10 +98,15 @@ export default function HomeScreen() {
                     </TouchableOpacity>
                 </ThemedView>
 
-                <ThemedView type="backgroundElement" style={styles.stepContainer}>
+                <ThemedView
+                    type="backgroundElement"
+                    style={styles.stepContainer}
+                >
                     <HintRow
                         title="Collection"
-                        hint={<ThemedText type="code">connectionTests</ThemedText>}
+                        hint={
+                            <ThemedText type="code">connectionTests</ThemedText>
+                        }
                     />
                     <HintRow title="Dev tools" hint={getDevMenuHint()} />
                 </ThemedView>

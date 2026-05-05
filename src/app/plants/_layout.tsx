@@ -1,8 +1,4 @@
-import {
-    DarkTheme,
-    DefaultTheme,
-    ThemeProvider,
-} from '@react-navigation/native';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import React from 'react';
 import { useColorScheme } from 'react-native';
@@ -30,7 +26,6 @@ export default function PlantsLayout() {
                         headerTitleStyle: {
                             fontWeight: 'bold',
                             color: '#66B584',
-                            
                         },
                         headerTitleAlign: 'center',
                     }}

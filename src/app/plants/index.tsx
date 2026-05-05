@@ -1,4 +1,8 @@
-import { collection, getFirestore, onSnapshot } from '@react-native-firebase/firestore';
+import {
+    collection,
+    getFirestore,
+    onSnapshot,
+} from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { PlantFilter } from '../../components/global/plants/plantFilter';
@@ -8,8 +12,6 @@ import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
 import { Plant } from '../../database/types/Plants';
-
-
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
@@ -46,10 +48,9 @@ export default function PlantsScreen() {
     }
 
     function handleFilterResult(data: Plant[]) {
-        console.log(data[0]?.Name)
+        console.log(data[0]?.Name);
         setPlants(data);
     }
-
 
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -58,51 +59,47 @@ export default function PlantsScreen() {
     return (
         <ThemedView style={{ flex: 1, backgroundColor: '#F5FAF4' }}>
             <View>
-
                 <ThemedText style={styles.text}>Mein Garten</ThemedText>
 
                 <View style={styles.searchbar}>
-
-                    <SearchBarPlants returnQueryResult={handleSearchBarResult} />
+                    <SearchBarPlants
+                        returnQueryResult={handleSearchBarResult}
+                    />
                 </View>
                 <ScrollView
                     horizontal={true}
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{columnGap: 10}}
+                    contentContainerStyle={{ columnGap: 10 }}
                     style={styles.scrollView}
                 >
                     <PlantFilter
-                        title='Alive'
-                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
-                        attribute='Alive'
+                        title="Alive"
+                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        attribute="Alive"
                         value={true}
                         returnQueryResult={handleFilterResult}
-                    >
-                    </PlantFilter>
+                    ></PlantFilter>
                     <PlantFilter
-                        title='Water in 7 Days'
-                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
-                        attribute='Days_until_watering'
+                        title="Water in 7 Days"
+                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        attribute="Days_until_watering"
                         value={7}
                         returnQueryResult={handleFilterResult}
-                    >
-                    </PlantFilter>
+                    ></PlantFilter>
                     <PlantFilter
-                        title='Water in 7 Days'
-                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
-                        attribute='Days_until_watering'
+                        title="Water in 7 Days"
+                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        attribute="Days_until_watering"
                         value={7}
                         returnQueryResult={handleFilterResult}
-                    >
-                    </PlantFilter>
+                    ></PlantFilter>
                     <PlantFilter
-                        title='Water in 7 Days'
-                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
-                        attribute='Days_until_watering'
+                        title="Water in 7 Days"
+                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        attribute="Days_until_watering"
                         value={7}
                         returnQueryResult={handleFilterResult}
-                    >
-                    </PlantFilter>
+                    ></PlantFilter>
                 </ScrollView>
             </View>
 
@@ -134,7 +131,7 @@ const styles = StyleSheet.create({
         color: '#171717',
         fontSize: 30,
         paddingInline: 20,
-        paddingBlock: 15
+        paddingBlock: 15,
     },
     searchbar: {
         paddingInline: 15,
@@ -142,6 +139,6 @@ const styles = StyleSheet.create({
     scrollView: {
         paddingInline: 15,
         paddingTop: 20,
-        paddingBottom: 20
-    }
+        paddingBottom: 20,
+    },
 });
