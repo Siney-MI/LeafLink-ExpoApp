@@ -1,12 +1,15 @@
 import { collection, getFirestore, onSnapshot } from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { PlantFilter } from '../../components/global/plants/plantFilter';
 import PlantListEntry from '../../components/global/plants/plantListEntry';
-import SearchBar from '../../components/global/searchbar';
+import SearchBarPlants from '../../components/global/searchBarPlants';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
 import { Plant } from '../../database/types/Plants';
+
+
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
@@ -38,6 +41,11 @@ export default function PlantsScreen() {
     }, [db]);
 
     function handleSearchBarResult(data: Plant[]) {
+        // console.log(data[0]?.Name)
+        setPlants(data);
+    }
+
+    function handleFilterResult(data: Plant[]) {
         console.log(data[0]?.Name)
         setPlants(data);
     }
@@ -49,15 +57,25 @@ export default function PlantsScreen() {
 
     return (
         <ThemedView style={{ flex: 1, backgroundColor: '#F5FAF4' }}>
-            <ThemedText style={styles.text}>Mein Garten</ThemedText>
+            <View>
 
+                <ThemedText style={styles.text}>Mein Garten</ThemedText>
 
-            <View style={styles.searchbar}>
+                <View style={styles.searchbar}>
 
-                <SearchBar returnQueryResult={handleSearchBarResult} />
+                    <SearchBarPlants returnQueryResult={handleSearchBarResult} />
+                </View>
+                <ScrollView>
+                    <PlantFilter
+                        title='Alive'
+                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
+                        attribute='Alive'
+                        value = {true}
+                        returnQueryResult={handleFilterResult}
+                    >
+                    </PlantFilter>
+                </ScrollView>
             </View>
-
-            <ThemedText >FilterFilterFilterFilterFilterFilterFilterFilterFilterFilterFilter</ThemedText>
 
             <FlatList
                 style={{ flex: 1 }}

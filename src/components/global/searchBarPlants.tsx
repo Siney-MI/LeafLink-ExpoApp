@@ -1,14 +1,14 @@
-import { Dispatch, SetStateAction, useState } from 'react';
+import { collection, getDocs, getFirestore, query, where } from '@react-native-firebase/firestore';
+import { useState } from 'react';
 import { Image } from 'react-native';
-import { Input, InputField, InputSlot } from "../ui/input";
 import { Plant } from '../../database/types/Plants';
-import { collection, getDoc, getDocs, getFirestore, query, where } from '@react-native-firebase/firestore';
+import { Input, InputField, InputSlot } from "../ui/input";
 
 interface SearchBarProps {
     returnQueryResult: any;
 }
 
-export default function SearchBar({ returnQueryResult }: SearchBarProps) {
+export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
 
     const [searchInput, setSearchInput] = useState<string>();
 
@@ -18,7 +18,7 @@ export default function SearchBar({ returnQueryResult }: SearchBarProps) {
         const db = getFirestore()
 
         // firebase version of string.Contains(searchInput) --> from: https://stackoverflow.com/questions/46568142/google-firestore-query-on-substring-of-a-property-value-text-search 
-        const q = query(collection(db, 'Plants'), where('Name', '>=', searchInput), where('Name', '<=', searchInput+ '\uf8ff', ));
+        const q = query(collection(db, 'Plants'), where('Name', '>=', searchInput), where('Name', '<=', searchInput + '\uf8ff',));
 
         const querySnapshot = await getDocs(q);
         querySnapshot.forEach((doc) => {
