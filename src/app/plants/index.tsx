@@ -65,12 +65,41 @@ export default function PlantsScreen() {
 
                     <SearchBarPlants returnQueryResult={handleSearchBarResult} />
                 </View>
-                <ScrollView>
+                <ScrollView
+                    horizontal={true}
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{columnGap: 10}}
+                    style={styles.scrollView}
+                >
                     <PlantFilter
                         title='Alive'
                         icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
                         attribute='Alive'
-                        value = {true}
+                        value={true}
+                        returnQueryResult={handleFilterResult}
+                    >
+                    </PlantFilter>
+                    <PlantFilter
+                        title='Water in 7 Days'
+                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
+                        attribute='Days_until_watering'
+                        value={7}
+                        returnQueryResult={handleFilterResult}
+                    >
+                    </PlantFilter>
+                    <PlantFilter
+                        title='Water in 7 Days'
+                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
+                        attribute='Days_until_watering'
+                        value={7}
+                        returnQueryResult={handleFilterResult}
+                    >
+                    </PlantFilter>
+                    <PlantFilter
+                        title='Water in 7 Days'
+                        icon='../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png'
+                        attribute='Days_until_watering'
+                        value={7}
                         returnQueryResult={handleFilterResult}
                     >
                     </PlantFilter>
@@ -98,7 +127,6 @@ export default function PlantsScreen() {
 const styles = StyleSheet.create({
     container: {
         backgroundColor: '#25292e',
-        padding: 16,
         borderRadius: 8,
     },
     text: {
@@ -109,6 +137,11 @@ const styles = StyleSheet.create({
         paddingBlock: 15
     },
     searchbar: {
-        paddingInline: 20,
+        paddingInline: 15,
+    },
+    scrollView: {
+        paddingInline: 15,
+        paddingTop: 20,
+        paddingBottom: 20
     }
 });

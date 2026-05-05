@@ -1,6 +1,6 @@
 import { collection, getDocs, getFirestore, query, where } from '@react-native-firebase/firestore';
 import { useState } from 'react';
-import { Image } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import { Plant } from '../../database/types/Plants';
 import { Input, InputField, InputSlot } from "../ui/input";
 
@@ -40,6 +40,7 @@ export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
             isDisabled={false}
             isInvalid={false}
             isReadOnly={false}
+            style={styles.input}
         >
             <InputSlot className="pl-3">
                 <Image
@@ -53,8 +54,15 @@ export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
                 value={searchInput}
                 onChangeText={setSearchInput}
                 onSubmitEditing={startQuery}
+                //style={styles.inputField}
             />
 
         </Input>
     )
 }
+
+const styles = StyleSheet.create({
+    input: {
+        height: 50
+    }
+})
