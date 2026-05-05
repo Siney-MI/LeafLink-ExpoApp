@@ -37,6 +37,10 @@ export default function PlantsScreen() {
         return () => unsubscribe();
     }, [db]);
 
+    function handleSearchBarResult(data: Plant[]) {
+        console.log(data[0]?.Name)
+        setPlants(data);
+    }
 
 
     if (loading) {
@@ -50,9 +54,9 @@ export default function PlantsScreen() {
 
             <View style={styles.searchbar}>
 
-                <SearchBar />
+                <SearchBar returnQueryResult={handleSearchBarResult} />
             </View>
-            
+
             <ThemedText >FilterFilterFilterFilterFilterFilterFilterFilterFilterFilterFilter</ThemedText>
 
             <FlatList
