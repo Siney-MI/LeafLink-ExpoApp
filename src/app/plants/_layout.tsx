@@ -15,9 +15,9 @@ import '../../global.css';
 export default function PlantsLayout() {
     const colorScheme = useColorScheme();
     return (
-        <GluestackUIProvider mode="dark">
+        <GluestackUIProvider mode="light">
             <ThemeProvider
-                value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+                value={colorScheme === 'light' ? DefaultTheme : DefaultTheme}
             >
                 <AnimatedSplashOverlay />
                 <Stack
@@ -29,7 +29,10 @@ export default function PlantsLayout() {
                         headerTintColor: '#171717',
                         headerTitleStyle: {
                             fontWeight: 'bold',
+                            color: '#66B584',
+                            
                         },
+                        headerTitleAlign: 'center',
                     }}
                 />
             </ThemeProvider>

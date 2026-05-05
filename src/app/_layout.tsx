@@ -15,9 +15,9 @@ import '../global.css';
 export default function TabLayout() {
     const colorScheme = useColorScheme();
     return (
-        <GluestackUIProvider mode="dark">
+        <GluestackUIProvider mode="light">
             <ThemeProvider
-                value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}
+                value={colorScheme === 'light' ? DarkTheme : DefaultTheme}
             >
                 <AnimatedSplashOverlay />
                 <AppTabs />

@@ -1,11 +1,12 @@
 import { collection, getFirestore, onSnapshot } from '@react-native-firebase/firestore';
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
-import PlantListEntry from '../../components/global/plantListEntry';
+import { FlatList, StyleSheet, View } from 'react-native';
+import PlantListEntry from '../../components/global/plants/plantListEntry';
+import SearchBar from '../../components/global/searchbar';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
-import { Plant } from '../../database/types/Plants';
 import { Spinner } from '../../components/ui/spinner';
+import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
@@ -43,8 +44,16 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView style={{ flex: 1, backgroundColor: '#25292e' }}>
+        <ThemedView style={{ flex: 1, backgroundColor: '#F5FAF4' }}>
             <ThemedText style={styles.text}>Mein Garten</ThemedText>
+
+
+            <View style={styles.searchbar}>
+
+                <SearchBar />
+            </View>
+            
+            <ThemedText >FilterFilterFilterFilterFilterFilterFilterFilterFilterFilterFilter</ThemedText>
 
             <FlatList
                 style={{ flex: 1 }}
@@ -71,6 +80,13 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     text: {
-        color: '#fff',
+        height: 60,
+        color: '#171717',
+        fontSize: 30,
+        paddingInline: 20,
+        paddingBlock: 15
     },
+    searchbar: {
+        paddingInline: 20,
+    }
 });
