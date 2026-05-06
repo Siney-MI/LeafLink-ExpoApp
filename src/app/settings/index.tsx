@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Image} from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
         color: colors.text.secondary,
         paddingHorizontal: 40,
     },
-      iconStyle: {
+    iconStyle: {
         width: 70,
         height: 70,
     },

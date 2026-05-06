@@ -14,9 +14,6 @@ export default function AppTabs() {
             indicatorColor="#E8F5E9"
             labelStyle={{ selected: { color: colors.text } }}
         >
-
-
-            
             <NativeTabs.Trigger name="settings">
                 <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
@@ -24,7 +21,7 @@ export default function AppTabs() {
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
-            
+
             <NativeTabs.Trigger name="camera">
                 <NativeTabs.Trigger.Label>Camera</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon

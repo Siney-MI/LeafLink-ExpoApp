@@ -1,12 +1,12 @@
 import {
-  AntDesign,
-  Entypo,
-  Feather,
-  FontAwesome,
-  FontAwesome5,
-  Foundation,
-  Ionicons,
-  MaterialCommunityIcons,
+    AntDesign,
+    Entypo,
+    Feather,
+    FontAwesome,
+    FontAwesome5,
+    Foundation,
+    Ionicons,
+    MaterialCommunityIcons,
 } from '@expo/vector-icons';
 
 //kleines icon dictionary

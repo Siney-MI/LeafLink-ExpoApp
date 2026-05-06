@@ -58,7 +58,9 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView style={{ flex: 1, backgroundColor: colors.background.background }}>
+        <ThemedView
+            style={{ flex: 1, backgroundColor: colors.background.background }}
+        >
             <View>
                 <ThemedText style={styles.text}>Mein Garten</ThemedText>
 
