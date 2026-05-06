@@ -1,7 +1,3 @@
-import { Card } from '../../components/ui/card';
-import { ThemedText } from '../../components/themed-text';
-import { Spinner } from '../../components/ui/spinner';
-import { Plant } from '../../database/types/Plants';
 import {
     collection,
     documentId,
@@ -13,8 +9,13 @@ import {
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
+import { ThemedText } from '../../components/themed-text';
+import { Card } from '../../components/ui/card';
 import { Heading } from '../../components/ui/heading';
+import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
+import { colors } from '../../constants/colors';
+import { Plant } from '../../database/types/Plants';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -84,6 +85,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     text: {
-        color: '#fff',
+        color: colors.background.white,
     },
 });

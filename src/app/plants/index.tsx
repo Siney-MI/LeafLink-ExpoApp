@@ -12,6 +12,7 @@ import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
 import { Plant } from '../../database/types/Plants';
+import { colors } from '../../constants/colors';
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
@@ -57,7 +58,7 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView style={{ flex: 1, backgroundColor: '#F5FAF4' }}>
+        <ThemedView style={{ flex: 1, backgroundColor: colors.background.background }}>
             <View>
                 <ThemedText style={styles.text}>Mein Garten</ThemedText>
 
@@ -123,12 +124,12 @@ export default function PlantsScreen() {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#25292e',
+        backgroundColor: colors.background.white,
         borderRadius: 8,
     },
     text: {
         height: 60,
-        color: '#171717',
+        color: colors.text.main,
         fontSize: 30,
         paddingInline: 20,
         paddingBlock: 15,
