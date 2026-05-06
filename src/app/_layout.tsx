@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Button, Text, TextInput, useColorScheme, View } from 'react-native';
+import {
+    ActivityIndicator,
+    Button,
+    Text,
+    TextInput,
+    useColorScheme,
+    View,
+} from 'react-native';
 import AppTabs from '../components/app-tabs';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
@@ -16,19 +23,48 @@ function Root() {
     const textColor = scheme === 'dark' ? '#fff' : '#000';
     const borderColor = scheme === 'dark' ? '#444' : '#ccc';
 
-    if (loading) return <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator /></View>;
-
-    if (!user) { //wenn user nicht eingeloggt ist, zeige login screen
+    if (loading)
         return (
-            <View style={{ flex: 1, justifyContent: 'center', padding: 40, gap: 15, backgroundColor: scheme === 'dark' ? '#111' : '#fff' }}>
-                <Text style={{ fontSize: 24, textAlign: 'center', marginBottom: 20, color: textColor, fontWeight: 'bold' }}>LeafLink</Text>
+            <View style={{ flex: 1, justifyContent: 'center' }}>
+                <ActivityIndicator />
+            </View>
+        );
 
+    if (!user) {
+        //wenn user nicht eingeloggt ist, zeige login screen
+        return (
+            <View
+                style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    padding: 40,
+                    gap: 15,
+                    backgroundColor: scheme === 'dark' ? '#111' : '#fff',
+                }}
+            >
+                <Text
+                    style={{
+                        fontSize: 24,
+                        textAlign: 'center',
+                        marginBottom: 20,
+                        color: textColor,
+                        fontWeight: 'bold',
+                    }}
+                >
+                    LeafLink
+                </Text>
                 <TextInput
                     placeholder="E-Mail"
                     placeholderTextColor="#888"
                     value={email}
                     onChangeText={setEmail} // speichert die eingabe in email variable
-                    style={{ borderWidth: 1, padding: 12, borderRadius: 8, color: textColor, borderColor: borderColor }}
+                    style={{
+                        borderWidth: 1,
+                        padding: 12,
+                        borderRadius: 8,
+                        color: textColor,
+                        borderColor: borderColor,
+                    }}
                 />
                 <TextInput
                     placeholder="Passwort"
@@ -36,15 +72,34 @@ function Root() {
                     value={pass}
                     onChangeText={setPass}
                     secureTextEntry
-                    style={{ borderWidth: 1, padding: 12, borderRadius: 8, color: textColor, borderColor: borderColor }}
+                    style={{
+                        borderWidth: 1,
+                        padding: 12,
+                        borderRadius: 8,
+                        color: textColor,
+                        borderColor: borderColor,
+                    }}
                 />
-
-                <Button title="Einloggen" onPress={() => login(email, pass).catch((e: any) => setError(e.message))} />
-
-                {error ? <Text style={{ color: '#ff4444', textAlign: 'center' }}>{error}</Text> : null}
-
+                <Button
+                    title="Einloggen"
+                    onPress={() =>
+                        login(email, pass).catch((e: any) =>
+                            setError(e.message),
+                        )
+                    }
+                />
+                {error ? (
+                    <Text style={{ color: '#ff4444', textAlign: 'center' }}>
+                        {error}
+                    </Text>
+                ) : null}
                 <View style={{ height: 10 }} />
-                <Button title="Als Gast fortfahren" onPress={guest} color="gray" /> // Gast-Login, keine Eingabe nötig
+                <Button
+                    title="Als Gast fortfahren"
+                    onPress={guest}
+                    color="gray"
+                />{' '}
+                // Gast-Login, keine Eingabe nötig
             </View>
         );
     }
