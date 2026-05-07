@@ -1,17 +1,19 @@
 import React from 'react';
-import { StyleSheet, View, Image } from 'react-native';
+import { StyleSheet, View} from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { Icon, SettingsIcon } from '../../components/ui/icon';
 
 export default function SettingScreen() {
     return (
         <ThemedView style={styles.container}>
             <View style={styles.content}>
                 <View style={styles.placeholderCircle}>
-                    <Image
-                        source={require('@/assets/images/tabIcons/settings.png')}
-                        style={styles.iconStyle}
+                    <Icon
+                        as={SettingsIcon}
+                        size="xl"
+                        color={colors.green.success700}
                     />
                 </View>
 
