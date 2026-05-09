@@ -98,8 +98,7 @@ function Root() {
                     title="Als Gast fortfahren"
                     onPress={guest}
                     color="gray"
-                />{' '}
-                // Gast-Login, keine Eingabe nötig
+                />
             </View>
         );
     }
