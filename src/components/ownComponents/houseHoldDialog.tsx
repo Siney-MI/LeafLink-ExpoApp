@@ -31,16 +31,13 @@ export interface Household {
 export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
     const [mode, setMode] = useState<'create' | 'join'>('create');
 
-    // States für Erstellen
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
     const [rooms, setRooms] = useState<string[]>(['Wohnzimmer']); // Initialer Raum
 
-    // States für Beitreten
     const [joinId, setJoinId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
 
-    // Dynamische Räume verwalten
     const addRoomField = () => setRooms([...rooms, '']);
     const updateRoom = (text: string, index: number) => {
         const newRooms = [...rooms];
