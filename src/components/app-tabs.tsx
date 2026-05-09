@@ -11,23 +11,40 @@ export default function AppTabs() {
     return (
         <NativeTabs
             backgroundColor={colors.background}
-            indicatorColor={colors.backgroundElement}
+            indicatorColor="#E8F5E9"
             labelStyle={{ selected: { color: colors.text } }}
         >
-            <NativeTabs.Trigger name="index">
-                <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="settings">
+                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/home.png')}
+                    src={require('@/assets/images/tabIcons/settings.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="explore">
-                <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="camera">
+                <NativeTabs.Trigger.Label>Camera</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/explore.png')}
+                    src={require('@/assets/images/tabIcons/camera.png')}
                     renderingMode="template"
                 />
+            </NativeTabs.Trigger>
+
+            <NativeTabs.Trigger name="index">
+                <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    src={require('@/assets/images/tabIcons/homeGoogle.png')}
+                    renderingMode="template"
+                />
+            </NativeTabs.Trigger>
+
+            <NativeTabs.Trigger name="plants">
+                <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    src={require('@/assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                    renderingMode="template"
+                />
+                {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
             </NativeTabs.Trigger>
         </NativeTabs>
     );

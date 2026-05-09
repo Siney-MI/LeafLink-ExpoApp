@@ -1,0 +1,38 @@
+import {
+    AntDesign,
+    Entypo,
+    Feather,
+    FontAwesome,
+    FontAwesome5,
+    Foundation,
+    Ionicons,
+    MaterialCommunityIcons,
+} from '@expo/vector-icons';
+
+//kleines icon dictionary
+//https://icons.expo.fyi/Index
+//vorne wie mans aufruft, dannach kommt die libary der es enstand und hinten muss(!!!) der name genau so angegeben werden wie er in bei expo.icons steht, also womit man ihn in der suche auch findet :)
+export const Icons = {
+    apple: { Lib: MaterialCommunityIcons, name: 'food-apple-outline' },
+    leaf: { Lib: FontAwesome5, name: 'leaf' },
+    sick: { Lib: MaterialCommunityIcons, name: 'emoticon-sick-outline' },
+    home: { Lib: Feather, name: 'home' },
+    camera: { Lib: AntDesign, name: 'camera' },
+    stethoscope: { Lib: FontAwesome, name: 'stethoscope' },
+    game: { Lib: Entypo, name: 'game-controller' },
+    waterAlert: { Lib: MaterialCommunityIcons, name: 'water-alert-outline' },
+    filter: { Lib: Feather, name: 'filter' },
+    location: { Lib: Entypo, name: 'location-pin' },
+    weather: { Lib: FontAwesome5, name: 'cloud-sun' },
+    watering: { Lib: FontAwesome5, name: 'hand-holding-water' },
+    thumbnails: { Lib: Foundation, name: 'thumbnails' },
+    smile: { Lib: AntDesign, name: 'smileo' },
+    plus: { Lib: AntDesign, name: 'pluscircleo' },
+    droplet: { Lib: Feather, name: 'droplet' },
+    play: { Lib: Feather, name: 'play' },
+    pot: { Lib: MaterialCommunityIcons, name: 'pot-outline' },
+    flower: { Lib: MaterialCommunityIcons, name: 'flower-poppy' },
+    bug: { Lib: Ionicons, name: 'bug-outline' },
+} as const;
+
+export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
