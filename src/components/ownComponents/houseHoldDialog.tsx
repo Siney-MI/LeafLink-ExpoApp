@@ -1,16 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import firestore, {
+import {
     addDoc,
     collection,
-    getDocs,
     getFirestore,
-    query,
-    where,
-    updateDoc,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
-    Alert,
     Modal,
     ScrollView,
     StyleSheet,
@@ -31,7 +25,6 @@ export interface Household {
     household_name: string;
     household_password: string;
     owner: string; // User ID
-    members: string[]; // Array von User IDs
     rooms: string[];
 }
 
@@ -52,115 +45,18 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         setRooms(newRooms);
     };
 
-    const saveHouseholdLocally = async (
-        householdId: string,
-        householdName: string,
-    ) => {
-        try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            const currentHouseholds = userHouseholds
-                ? JSON.parse(userHouseholds)
-                : [];
-            if (!currentHouseholds.includes(householdId)) {
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
-                );
-            }
-            await AsyncStorage.setItem(
-                '@currentHousehold',
-                JSON.stringify({ householdId, name: householdName }),
-            );
-        } catch (error) {
-            console.error('Fehler beim Speichern:', error);
-            Alert.alert(
-                'Fehler',
-                'Haushaltsdaten konnten nicht gespeichert werden.',
-            );
-        }
-    };
-
     const handleCreate = async () => {
-        if (!name.trim() || !password.trim()) {
-            Alert.alert('Fehler', 'Name und Passwort sind Pflichtfelder.');
-            return;
-        }
-
-        try {
-            const db = getFirestore();
-            const householdData: Household = {
-                household_id: Math.random().toString(36).substr(2, 9),
-                household_name: name,
-                household_password: password,
-                owner: userId,
-                members: [userId], // ✅ Ersteller als erstes Mitglied
-                rooms: rooms.filter((r) => r.trim() !== ''),
-            };
-
-            const docRef = await addDoc(
-                collection(db, 'houses'),
-                householdData,
-            );
-            await saveHouseholdLocally(docRef.id, name); // ✅ Speichern ohne inviteCode
-
-            Alert.alert(
-                'Erfolg!',
-                `Haushalt "${name}" erstellt!\nHaushalts-ID: ${householdData.household_id}`,
-                [{ text: 'OK', onPress: onClose }],
-            );
-        } catch (error) {
-            console.error('Fehler:', error);
-            Alert.alert('Fehler', 'Haushalt konnte nicht erstellt werden.');
-        }
-    };
-
-    const handleJoin = async () => {
-        if (!joinId.trim() || !joinPassword.trim()) {
-            Alert.alert(
-                'Fehler',
-                'Haushalts-ID und Passwort sind Pflichtfelder.',
-            );
-            return;
-        }
-
-        try {
-            const housesRef = firestore().collection('houses');
-            const querySnapshot = await housesRef
-                .where('household_id', '==', joinId)
-                .where('household_password', '==', joinPassword)
-                .get();
-
-            if (querySnapshot.empty) {
-                Alert.alert(
-                    'Fehler',
-                    'Haushalt nicht gefunden oder falsches Passwort.',
-                );
-                return;
-            }
-
-            const householdDoc = querySnapshot.docs[0];
-            const householdData = householdDoc.data() as Household;
-
-            if (!householdData.members.includes(userId)) {
-                await householdDoc.ref.update({
-                    members: firestore.FieldValue.arrayUnion(userId),
-                });
-            }
-
-            await saveHouseholdLocally(
-                householdDoc.id,
-                householdData.household_name,
-            );
-            Alert.alert(
-                'Erfolg!',
-                `Du bist dem Haushalt "${householdData.household_name}" beigetreten!`,
-                [{ text: 'OK', onPress: onClose }],
-            );
-        } catch (error) {
-            console.error('Fehler:', error);
-            Alert.alert('Fehler', 'Beitritt fehlgeschlagen.');
-        }
+        const householdData: Household = {
+            household_id: Math.random().toString(36).substr(2, 9), // Beispiel ID Generierung
+            household_name: name,
+            household_password: password,
+            owner: userId,
+            rooms: rooms.filter((r) => r.trim() !== ''),
+        };
+        console.log('Sende an Firebase:', householdData);
+        const db = getFirestore();
+        await addDoc(collection(db, 'houses'), householdData);
+        onClose();
     };
 
     return (
@@ -169,7 +65,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 <View style={styles.modalView}>
                     {/* Tab Switcher */}
                     <View style={styles.tabContainer}>
-                        {/* ✅ Tab "Erstellen": Nur Mode ändern (kein handleCreate Aufruf!) */}
                         <TouchableOpacity
                             onPress={() => setMode('create')}
                             style={[
@@ -187,8 +82,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                 Erstellen
                             </Text>
                         </TouchableOpacity>
-
-                        {/* ✅ Tab "Beitreten": Nur Mode ändern (bereits korrekt) */}
                         <TouchableOpacity
                             onPress={() => setMode('join')}
                             style={[
@@ -258,7 +151,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                     style={styles.input}
                                     value={joinId}
                                     onChangeText={setJoinId}
-                                    placeholder="Haushalts-ID eingeben"
+                                    placeholder="ID eingeben"
                                 />
 
                                 <Text style={styles.label}>Passwort</Text>
@@ -280,10 +173,11 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                         >
                             <Text>Abbrechen</Text>
                         </TouchableOpacity>
-                        {/* ✅ Submit-Button: Ruft handleCreate/handleJoin erst beim Klick auf! */}
                         <TouchableOpacity
                             onPress={
-                                mode === 'create' ? handleCreate : handleJoin
+                                mode === 'create'
+                                    ? handleCreate
+                                    : () => console.log('Join')
                             }
                             style={styles.submitButton}
                         >
