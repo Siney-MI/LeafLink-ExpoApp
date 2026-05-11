@@ -1,4 +1,5 @@
 import {
+    createUserWithEmailAndPassword,
     onAuthStateChanged,
     signInAnonymously,
     signInWithEmailAndPassword,
@@ -14,8 +15,10 @@ export const AuthProvider = ({ children }: any) => {
     const [loading, setLoading] = useState(true); //
 
     const login = (email: any, pass: any) =>
-        signInWithEmailAndPassword(auth, email, pass); // Login mit Username und Passwort
-    const guest = () => signInAnonymously(auth); // login mit Gast-Account
+        signInWithEmailAndPassword(auth, email, pass); // login mit username und passwort
+    const signUp = (email: any, pass: any) =>
+        createUserWithEmailAndPassword(auth, email, pass); // neuen user mit email und passwort erstellen
+    const guest = () => signInAnonymously(auth); // login mit gast-account
     const logout = () => signOut(auth); // logout für alle accounts
 
     useEffect(() => {
@@ -27,7 +30,7 @@ export const AuthProvider = ({ children }: any) => {
     }, [auth]);
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, guest, logout }}>
+        <AuthContext.Provider value={{ user, loading, login, signUp, guest, logout }}>
             {children}
         </AuthContext.Provider>
     );

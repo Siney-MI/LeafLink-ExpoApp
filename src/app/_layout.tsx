@@ -12,7 +12,7 @@ import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
 
 function Root() {
-    const { user, loading, login, guest, logout } = useAuth();
+    const { user, loading, login, guest,signUp, logout } = useAuth();
     const scheme = useColorScheme(); // checkt dark/light mode
 
     const [email, setEmail] = useState('');
@@ -89,7 +89,21 @@ function Root() {
                     }
                 />
                 {error ? (
-                    <Text style={{ color: '#ff4444', textAlign: 'center' }}>
+                    <Text style={{ color: 'Colors.error', textAlign: 'center' }}>
+                        {error}
+                    </Text>
+                ) : null}
+                <View style={{ height: 10 }} />
+                <Button
+                    title="Registrieren"
+                    onPress={() =>
+                        signUp(email, pass).catch((e: any) =>
+                            setError(e.message),
+                        )
+                    }
+                />
+                {error ? (
+                    <Text style={{ color: 'Colors.error', textAlign: 'center' }}>
                         {error}
                     </Text>
                 ) : null}
