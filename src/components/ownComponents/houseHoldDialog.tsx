@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import firestore, {
+import {
     addDoc,
     collection,
-    getDocs,
     getFirestore,
+    getDocs,
+    updateDoc,
     query,
     where,
-    updateDoc,
+    FieldValue,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
@@ -56,28 +57,36 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         householdId: string,
         householdName: string,
     ) => {
+        if (!householdId) {
+            // 👈 Prüfe, ob householdId existiert
+            console.error('❌ householdId ist undefined!');
+            return;
+        }
         try {
             const userHouseholds =
                 await AsyncStorage.getItem('@userHouseholds');
             const currentHouseholds = userHouseholds
                 ? JSON.parse(userHouseholds)
                 : [];
-            if (!currentHouseholds.includes(householdId)) {
+
+            const newHousehold = { householdId, name: householdName };
+            if (
+                !currentHouseholds.some(
+                    (h: any) => h.householdId === householdId,
+                )
+            ) {
                 await AsyncStorage.setItem(
                     '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
+                    JSON.stringify([...currentHouseholds, newHousehold]),
                 );
             }
+            // 👇 NEU: Speichere aktuellen Haushalt mit name!
             await AsyncStorage.setItem(
                 '@currentHousehold',
-                JSON.stringify({ householdId, name: householdName }),
+                JSON.stringify(newHousehold),
             );
         } catch (error) {
-            console.error('Fehler beim Speichern:', error);
-            Alert.alert(
-                'Fehler',
-                'Haushaltsdaten konnten nicht gespeichert werden.',
-            );
+            console.error('Fehler:', error);
         }
     };
 
@@ -102,7 +111,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 collection(db, 'houses'),
                 householdData,
             );
-            await saveHouseholdLocally(docRef.id, name); // ✅ Speichern ohne inviteCode
+            await saveHouseholdLocally(householdData.household_id, name); // ✅ Speichern ohne inviteCode
 
             Alert.alert(
                 'Erfolg!',
@@ -125,11 +134,15 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
 
         try {
-            const housesRef = firestore().collection('houses');
-            const querySnapshot = await housesRef
-                .where('household_id', '==', joinId)
-                .where('household_password', '==', joinPassword)
-                .get();
+            const db = getFirestore();
+            const housesRef = collection(db, 'houses'); // ✅ Modular API
+            const querySnapshot = await getDocs(
+                query(
+                    housesRef,
+                    where('household_id', '==', joinId),
+                    where('household_password', '==', joinPassword),
+                ),
+            );
 
             if (querySnapshot.empty) {
                 Alert.alert(
@@ -143,13 +156,13 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
             const householdData = householdDoc.data() as Household;
 
             if (!householdData.members.includes(userId)) {
-                await householdDoc.ref.update({
-                    members: firestore.FieldValue.arrayUnion(userId),
+                await updateDoc(householdDoc.ref, {
+                    members: FieldValue.arrayUnion(userId), // ✅ FieldValue direkt nutzen
                 });
             }
 
             await saveHouseholdLocally(
-                householdDoc.id,
+                householdData.household_id,
                 householdData.household_name,
             );
             Alert.alert(

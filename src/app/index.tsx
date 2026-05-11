@@ -2,6 +2,8 @@ import {
     addDoc,
     collection,
     getFirestore,
+    doc,
+    getDocs,
     limit,
     onSnapshot,
     orderBy,
@@ -28,8 +30,6 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// ✅ Füge diesen Import hinzu
-import firestore from '@react-native-firebase/firestore';
 
 function getDevMenuHint() {
     if (Platform.OS === 'web') {
@@ -98,24 +98,23 @@ export default function HomeScreen() {
                     return;
                 }
 
+                // Falls @userHouseholds existiert, prüfe alle Haushalte, ob der User Mitglied ist
                 if (userHouseholds) {
-                    const householdIds = JSON.parse(userHouseholds);
+                    const householdIds = JSON.parse(userHouseholds).filter(
+                        (id: string) => id && typeof id === 'string',
+                    );
+                    const db = getFirestore();
                     let isMemberOfAnyHousehold = false;
 
-                    for (const householdId of householdIds) {
-                        const householdDoc = await firestore()
-                            .collection('houses')
-                            .doc(householdId)
-                            .get();
-
-                        // ✅ KORREKT: exists ist eine Eigenschaft (keine Klammern!)
-                        if (householdDoc.exists()) {
-                            const householdData = householdDoc.data();
-                            // ✅ KORREKT: includes mit user?.uid aufrufen
-                            if (householdData?.members?.includes(user?.uid)) {
-                                isMemberOfAnyHousehold = true;
-                                break;
-                            }
+                    // 👇 Lade ALLE Haushalte und prüfe, ob user.uid in members ist
+                    const housesSnapshot = await getDocs(
+                        collection(db, 'houses'),
+                    );
+                    for (const houseDoc of housesSnapshot.docs) {
+                        const householdData = houseDoc.data();
+                        if (householdData?.members?.includes(user?.uid)) {
+                            isMemberOfAnyHousehold = true;
+                            break; // User ist Mitglied in mindestens einem Haushalt
                         }
                     }
 
@@ -124,11 +123,10 @@ export default function HomeScreen() {
                     setShowHouseholdModal(true);
                 }
             } catch (error) {
-                console.error('Fehler:', error);
+                console.error('Fehler in checkHouseholdStatus:', error);
                 setShowHouseholdModal(true);
             }
         };
-
         checkHouseholdStatus();
     }, [user]);
 
