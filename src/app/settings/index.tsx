@@ -1,11 +1,18 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
-import { colors } from '../../constants/colors';
 import { Icon, SettingsIcon } from '../../components/ui/icon';
+import { colors } from '../../constants/colors';
+import HouseholdsScreen from '../households';
 
 export default function SettingScreen() {
+    const [showHouseholds, setShowHouseholds] = useState(false);
+
+    if (showHouseholds) {
+        return <HouseholdsScreen onBack={() => setShowHouseholds(false)} />;
+    }
+
     return (
         <ThemedView style={styles.container}>
             <View style={styles.content}>
@@ -25,6 +32,15 @@ export default function SettingScreen() {
                     Hier kommt später die Logik für die User Settings und
                     Achievemnts hin
                 </ThemedText>
+
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => setShowHouseholds(true)}
+                >
+                    <ThemedText style={styles.buttonText}>
+                        Manage Households
+                    </ThemedText>
+                </TouchableOpacity>
             </View>
         </ThemedView>
     );
@@ -60,6 +76,18 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         color: colors.text.secondary,
         paddingHorizontal: 40,
+    },
+    button: {
+        backgroundColor: colors.green.success700,
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        borderRadius: 8,
+        marginTop: 20,
+    },
+    buttonText: {
+        color: colors.background.white,
+        fontSize: 16,
+        textAlign: 'center',
     },
     iconStyle: {
         width: 70,
