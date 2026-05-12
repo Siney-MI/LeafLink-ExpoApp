@@ -16,7 +16,8 @@ import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true); //state für loading kreis
-    const [plants, setPlants] = useState<Plant[]>([]); // state hält ein Array von Pflanzen --> Diese Pflanzen weren in der Liste / Screen angezeit
+    const [sourcePlants, setSourcePlants] = useState<Plant[]>([]); // state hält ein Array von Pflanzen --> Diese Pflanzen weren in der Liste / Screen angezeit
+    const [displayPlants, setDisplayPlants] = useState<Plant[]>([]); // state hält ein Array von Pflanzen --> Diese Pflanzen weren in der Liste / Screen angezeit
 
     const db = getFirestore();
 
@@ -33,7 +34,8 @@ export default function PlantsScreen() {
                     ...doc.data(), // alle Daten in doc.data werden der restlichen Feldern des Plant-Interface zugewiesen
                 })) as Plant[]; // zu Plant 'casten'
 
-                setPlants(docs);
+                setSourcePlants(docs);
+                setDisplayPlants(docs)
                 setLoading(false);
             },
             (error) => {
@@ -46,12 +48,12 @@ export default function PlantsScreen() {
 
     function handleSearchBarResult(data: Plant[]) {
         // console.log(data[0]?.Name)
-        setPlants(data);
+        setDisplayPlants(data);
     }
 
     function handleFilterResult(data: Plant[]) {
         //console.log(data[0]?.Name);
-        setPlants(data);
+        setDisplayPlants(data);
     }
 
     // return spinner if loading is true
@@ -71,55 +73,12 @@ export default function PlantsScreen() {
                         returnQueryResult={handleSearchBarResult}
                     />
                 </View>
-                <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ columnGap: 10 }}
-                    style={styles.scrollView}
-                >
-                    <PlantFilter
-                        title="Alive"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        data={plants}
-                        attribute="Alive"
-                        comparisonOperator='=='
-                        value={true}
-                        returnQueryResult={handleFilterResult}
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        data={plants}
-                        attribute="Days_until_watering"
-                        comparisonOperator='=='
-                        value={7}
-                        returnQueryResult={handleFilterResult}
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        data={plants}
-                        attribute="Days_until_watering"
-                        comparisonOperator='=='
-                        value={7}
-                        returnQueryResult={handleFilterResult}
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        data={plants}
-                        attribute="Days_until_watering"
-                        comparisonOperator='=='
-                        value={7}
-                        returnQueryResult={handleFilterResult}
-                    ></PlantFilter>
-                </ScrollView>
             </View>
 
             <FlatList
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: 20 }}
-                data={plants}
+                data={displayPlants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
                     <>

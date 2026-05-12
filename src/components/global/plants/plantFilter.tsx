@@ -1,11 +1,11 @@
-import { FilterConfig, useSearchFilter } from '../../../hooks/use-search-filter';
 import {
     WhereFilterOp
 } from '@react-native-firebase/firestore';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
 import { Button, ButtonIcon, ButtonText } from '../../../components/ui/button';
 import { Plant } from '../../../database/types/Plants';
+import { FilterConfig, useSearchFilter } from '../../../hooks/use-search-filter';
 
 interface PlantFilterProps {
     title: string;
@@ -18,8 +18,8 @@ interface PlantFilterProps {
 }
 
 const filterConfigs: FilterConfig<Plant>[] = [
-    { key: 'Alive', type: 'boolean', label: 'Alive' },
-    { key: 'Days_until_watering', type: 'select', label: 'Water in ... Days' }
+    { key: 'Alive', type: 'select', label: 'Alive' },
+    //{ key: 'Name', type: 'text', label: 'Name' },
 ];
 
 export function PlantFilter({
@@ -43,10 +43,24 @@ export function PlantFilter({
     } = useSearchFilter(data, ['Alive'], filterConfigs);
 
     async function startQuery() {
-        () => setActiveFilters({ value: 'Alive' })
+        if (buttonPressed) {
+            setActiveFilters({})
+            setButtonPressed(false);
+            console.log("button pressed : false")
+        } else {
 
-        returnQueryResult(filteredData);
+            setActiveFilters({ Alive: true })
+
+            setButtonPressed(true);
+            console.log("button pressed : true")
+        }
     }
+
+    useEffect(() => {
+        if (buttonPressed) {
+            returnQueryResult(filteredData);
+        }
+    }, [filteredData]);
 
     if (buttonPressed) {
         return (

@@ -1,3 +1,5 @@
+// https://medium.com/@didemsahin1789/build-powerful-search-filter-sort-implementation-in-react-native-ad1156e2ccd4
+
 import { useMemo, useState } from 'react';
 //import { useDebouncedValue } from './useDebouncedValue';
 
@@ -19,6 +21,10 @@ export function useSearchFilter<T extends Record<string, any>>(
     searchKeys: (keyof T)[],
     filterConfigs: FilterConfig<T>[] = [],
 ) {
+
+    // console.log("Im Filter")
+    // console.log("\n " + data)
+
     const [searchQuery, setSearchQuery] = useState('');
     const [activeFilters, setActiveFilters] = useState<Record<string, any>>({});
     const [sortConfig, setSortConfig] = useState<SortConfig<T> | null>(null);
@@ -40,8 +46,9 @@ export function useSearchFilter<T extends Record<string, any>>(
         }
 
         // Filters
+        //if(activeFilters.filterValue === null) return;
         Object.entries(activeFilters).forEach(([filterKey, filterValue]) => {
-            if (!filterValue) return;
+            if (filterValue === undefined || filterValue === null) return;
             const config = filterConfigs.find(
                 (c) => String(c.key) === filterKey,
             );
@@ -66,9 +73,11 @@ export function useSearchFilter<T extends Record<string, any>>(
                     : String(valB).localeCompare(String(valA));
             });
         }
-
+        // console.log("return 1 des Filters")
         return result;
     }, [data, searchQuery, activeFilters, sortConfig]);
+
+    // console.log("Ende des Filters" + filteredData)
 
     return {
         filteredData,
