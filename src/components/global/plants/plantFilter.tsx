@@ -1,9 +1,6 @@
+import { FilterConfig, useSearchFilter } from '../../../hooks/use-search-filter';
 import {
-    collection,
-    getDocs,
-    getFirestore,
-    query,
-    where,
+    WhereFilterOp
 } from '@react-native-firebase/firestore';
 import { useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
@@ -13,58 +10,42 @@ import { Plant } from '../../../database/types/Plants';
 interface PlantFilterProps {
     title: string;
     icon: string;
+    data: Plant[];
     attribute: string;
+    comparisonOperator: WhereFilterOp;
     value: any;
     returnQueryResult: any;
 }
 
+const filterConfigs: FilterConfig<Plant>[] = [
+    { key: 'Alive', type: 'boolean', label: 'Alive' },
+    { key: 'Days_until_watering', type: 'select', label: 'Water in ... Days' }
+];
+
 export function PlantFilter({
     title,
     icon,
+    data,
     attribute,
     value,
+    comparisonOperator,
     returnQueryResult,
 }: PlantFilterProps) {
     const [buttonPressed, setButtonPressed] = useState<boolean>(false);
 
+
+    const {
+        filteredData,
+        searchQuery,
+        setSearchQuery,
+        setActiveFilters,
+        setSortConfig
+    } = useSearchFilter(data, ['Alive'], filterConfigs);
+
     async function startQuery() {
-        let plants: Plant[] = [];
-        const db = getFirestore();
+        () => setActiveFilters({ value: 'Alive' })
 
-        if (buttonPressed) {
-            const querySnapshot = await getDocs(collection(db, 'Plants'));
-            querySnapshot.forEach((doc) => {
-                console.log(doc.data());
-                let plant: Plant = {
-                    id: doc.id,
-                    ...doc.data(),
-                } as Plant;
-                plants.push(plant);
-            });
-
-            setButtonPressed(false);
-
-            returnQueryResult(plants);
-        } else {
-            const q = query(
-                collection(db, 'Plants'),
-                where(attribute, '==', value),
-            );
-
-            const querySnapshot = await getDocs(q);
-            querySnapshot.forEach((doc) => {
-                console.log(doc.data());
-                let plant: Plant = {
-                    id: doc.id,
-                    ...doc.data(),
-                } as Plant;
-                plants.push(plant);
-            });
-
-            setButtonPressed(true);
-
-            returnQueryResult(plants);
-        }
+        returnQueryResult(filteredData);
     }
 
     if (buttonPressed) {

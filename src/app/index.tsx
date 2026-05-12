@@ -28,7 +28,6 @@ import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// ✅ Füge diesen Import hinzu
 import firestore from '@react-native-firebase/firestore';
 
 function getDevMenuHint() {

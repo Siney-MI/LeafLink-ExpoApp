@@ -11,26 +11,27 @@ import SearchBarPlants from '../../components/global/searchBarPlants';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
-import { Plant } from '../../database/types/Plants';
 import { colors } from '../../constants/colors';
+import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
-    const [loading, setLoading] = useState(true);
-    const [plants, setPlants] = useState<Plant[]>([]);
+    const [loading, setLoading] = useState(true); //state für loading kreis
+    const [plants, setPlants] = useState<Plant[]>([]); // state hält ein Array von Pflanzen --> Diese Pflanzen weren in der Liste / Screen angezeit
 
     const db = getFirestore();
 
     // fetching Plants collection
     useEffect(() => {
-        const colRef = collection(db, 'Plants');
+        const colRef = collection(db, 'Plants'); //Alles aus der Pflanzen Sammlung
 
+        // unsubscribe, um automatische änderungen in der Collection zu bekommen und anzuzeigen
         const unsubscribe = onSnapshot(
             colRef,
             (snapshot) => {
-                const docs = snapshot.docs.map((doc) => ({
-                    id: doc.id,
-                    ...doc.data(),
-                })) as Plant[];
+                const docs = snapshot.docs.map((doc) => ({ // in docs sind alle Dokumente der Collection 'Plant'  gespeichert
+                    id: doc.id, // die ID muss explizit zugewiesen werden, da das Interface 'Plants' keine "Metadaten" hat, wie es ein doc von Firestore hat
+                    ...doc.data(), // alle Daten in doc.data werden der restlichen Feldern des Plant-Interface zugewiesen
+                })) as Plant[]; // zu Plant 'casten'
 
                 setPlants(docs);
                 setLoading(false);
@@ -49,10 +50,11 @@ export default function PlantsScreen() {
     }
 
     function handleFilterResult(data: Plant[]) {
-        console.log(data[0]?.Name);
+        //console.log(data[0]?.Name);
         setPlants(data);
     }
 
+    // return spinner if loading is true
     if (loading) {
         return <Spinner size="large" color="grey" />;
     }
@@ -78,28 +80,36 @@ export default function PlantsScreen() {
                     <PlantFilter
                         title="Alive"
                         icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        data={plants}
                         attribute="Alive"
+                        comparisonOperator='=='
                         value={true}
                         returnQueryResult={handleFilterResult}
                     ></PlantFilter>
                     <PlantFilter
                         title="Water in 7 Days"
                         icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        data={plants}
                         attribute="Days_until_watering"
+                        comparisonOperator='=='
                         value={7}
                         returnQueryResult={handleFilterResult}
                     ></PlantFilter>
                     <PlantFilter
                         title="Water in 7 Days"
                         icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        data={plants}
                         attribute="Days_until_watering"
+                        comparisonOperator='=='
                         value={7}
                         returnQueryResult={handleFilterResult}
                     ></PlantFilter>
                     <PlantFilter
                         title="Water in 7 Days"
                         icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
+                        data={plants}
                         attribute="Days_until_watering"
+                        comparisonOperator='=='
                         value={7}
                         returnQueryResult={handleFilterResult}
                     ></PlantFilter>
