@@ -21,7 +21,7 @@ import { identifyPlant } from '../../utils/identify-plant';
 
 export default function AddPlant() {
     // get params from parent component (cameraScreen)
-    const params = useLocalSearchParams<{ uri: string }>();
+    const params = useLocalSearchParams<{ uriLeaf: string, uriFlower?: string }>();
 
     // String states
     const [inputName, setInputName] = useState<string>('');
@@ -81,7 +81,7 @@ export default function AddPlant() {
     }
 
     async function identifyPlantWithAPI() {
-        const identifiedPlantname = await identifyPlant(params.uri);
+        const identifiedPlantname = await identifyPlant(params.uriLeaf, params.uriFlower);
 
         if (identifiedPlantname === '') {
             return;
@@ -102,10 +102,18 @@ export default function AddPlant() {
             <Text>Hier Plant hinzufügen</Text>
             <ScrollView>
                 <Image
-                    source={{ uri: params.uri }}
+                    source={{ uri: params.uriLeaf }}
                     contentFit="contain"
                     style={{ width: 300, aspectRatio: 1 }}
                 ></Image>
+                {params.uriFlower &&
+
+                    <Image
+                        source={{ uri: params.uriFlower }}
+                        contentFit="contain"
+                        style={{ width: 300, aspectRatio: 1 }}
+                    ></Image>
+                }
 
                 <Button
                     title="Identify Plant"

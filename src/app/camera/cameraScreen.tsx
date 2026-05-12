@@ -103,7 +103,7 @@ export default function Camera() {
                 <Link
                     href={{
                         pathname: '../../camera/addPlant',
-                        params: { uri: uriLeaf },
+                        params: { uriLeaf: uriLeaf, uriFlower: uriFlower },
                     }}
                     push
                     asChild
