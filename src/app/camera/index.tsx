@@ -1,9 +1,7 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { ThemedText } from '../../components/themed-text';
+import { StyleSheet } from 'react-native';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons.';
 import Camera from './cameraScreen';
 
 export default function CameraScreen() {

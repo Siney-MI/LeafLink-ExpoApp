@@ -1,16 +1,13 @@
-import {
-    CameraView,
-    useCameraPermissions
-} from "expo-camera";
-import { Image } from "expo-image";
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { useRef, useState } from "react";
-import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from 'react';
+import { Button, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
     const ref = useRef<CameraView>(null);
-    const [showPicture, setShowPictures] = useState<boolean>(false)
+    const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
     const [uriFlower, setUriFlower] = useState<string | null>(null);
 
@@ -21,7 +18,7 @@ export default function Camera() {
     if (!permission.granted) {
         return (
             <View style={styles.container}>
-                <Text style={{ textAlign: "center" }}>
+                <Text style={{ textAlign: 'center' }}>
                     We need your permission to use the camera
                 </Text>
                 <Button onPress={requestPermission} title="Grant permission" />
@@ -36,15 +33,16 @@ export default function Camera() {
         if (!uriLeaf) {
             if (photo?.uri) setUriLeaf(photo.uri);
             setShowPictures(true);
-        } else { // when leaf picture was taken, save the flower picture
+        } else {
+            // when leaf picture was taken, save the flower picture
             if (photo?.uri) setUriFlower(photo.uri);
             setShowPictures(true);
         }
     };
 
     const renderPicture = (uriLeaf: string, uriFlower?: string) => {
-        console.log(uriLeaf)
-        console.log(uriFlower)
+        console.log(uriLeaf);
+        console.log(uriFlower);
         return (
             <View>
                 <Image
@@ -52,27 +50,56 @@ export default function Camera() {
                     contentFit="contain"
                     style={{ width: 300, aspectRatio: 1 }}
                 />
-                {uriFlower && // render second image when user took a picture of the flower
+
+                {/* render a second image when user took a picture of the flower */}
+                {uriFlower && (
                     <Image
                         source={uriFlower}
                         contentFit="contain"
                         style={{ width: 300, aspectRatio: 1 }}
                     />
-                }
-                {!uriFlower // reset the uri depending on which picture the user took --> leafs or flower
-                    ? <Button onPress={() => { setUriLeaf(null); setShowPictures(false) }} title="Take another picture of the leafs" />
-                    :
+                )}
+
+                {/* reset the uri depending on which picture the user took --> leafs or flower */}
+                {!uriFlower ? (
+                    // uriFlower is null so user retake a picture of the leafs
+                    <Button
+                        onPress={() => {
+                            setUriLeaf(null);
+                            setShowPictures(false);
+                        }}
+                        title="Take another picture of the leafs"
+                    />
+                ) : (
+                    // the user took a picture of the flower --> now he can retake the flower-picture or start from the beginning
                     <>
-                        <Button onPress={() => { setUriFlower(null); setShowPictures(false) }} title="Take another picture of the flower" />
-                        <Button onPress={() => { setUriLeaf(null); setUriFlower(null); setShowPictures(false) }} title="Start over" />
+                        <Button
+                            onPress={() => {
+                                setUriFlower(null);
+                                setShowPictures(false);
+                            }}
+                            title="Take another picture of the flower"
+                        />
+                        <Button
+                            onPress={() => {
+                                setUriLeaf(null);
+                                setUriFlower(null);
+                                setShowPictures(false);
+                            }}
+                            title="Start over"
+                        />
                     </>
+                )}
 
-                }
-                {!uriFlower &&
-                    <Button onPress={() => setShowPictures(false)} title="Take a picture of the flower" />
+                {/* When the user took a picture of the leaf he can now take a picture of the flower */}
+                {!uriFlower && (
+                    <Button
+                        onPress={() => setShowPictures(false)}
+                        title="Take a picture of the flower"
+                    />
+                )}
 
-                }
-
+                {/* navigate to the addPlant-Page */}
                 <Link
                     href={{
                         pathname: '../../camera/addPlant',
@@ -81,16 +108,19 @@ export default function Camera() {
                     push
                     asChild
                 >
-                    {!uriFlower ?
-
+                    {!uriFlower ? (
+                        // when the user did not take a picture of the flower he can skip this step --> uriFlower is 'null'
                         <Pressable>
-                            <Text style={styles.proceedButton}>Skip the flower Picture</Text>
+                            <Text style={styles.proceedButton}>
+                                Skip the flower Picture
+                            </Text>
                         </Pressable>
-                        :
+                    ) : (
+                        // when the user took both pictures he is done --> uriLeaf and uriFlower are not null
                         <Pressable>
                             <Text style={styles.proceedButton}>Continue</Text>
                         </Pressable>
-                    }
+                    )}
                 </Link>
             </View>
         );
@@ -99,24 +129,32 @@ export default function Camera() {
     const renderCamera = () => {
         return (
             <View style={styles.cameraContainer}>
+                {/* Viewfinder */}
                 <CameraView
                     style={styles.camera}
                     ref={ref}
                     mode={'picture'}
-                    facing={"back"}
+                    facing={'back'}
                     mute={false}
                     responsiveOrientationWhenOrientationLocked
                 />
-                {!uriLeaf
-                    ?
+
+                {/* Determine which Text should be displayed at the top */}
+                {!uriLeaf ? (
                     <View style={styles.cameraInfoContainer}>
-                        <Text style={styles.cameraInfoText}>Take a picture of the leafs</Text>
+                        <Text style={styles.cameraInfoText}>
+                            Take a picture of the leafs
+                        </Text>
                     </View>
-                    :
+                ) : (
                     <View style={styles.cameraInfoContainer}>
-                        <Text style={styles.cameraInfoText}>Take a picture of the the flower if you can</Text>
+                        <Text style={styles.cameraInfoText}>
+                            Take a picture of the the flower if you can
+                        </Text>
                     </View>
-                }
+                )}
+
+                {/* ShutterButton */}
                 <View style={styles.shutterContainer}>
                     <Pressable onPress={takePicture}>
                         {({ pressed }) => (
@@ -132,7 +170,7 @@ export default function Camera() {
                                     style={[
                                         styles.shutterBtnInner,
                                         {
-                                            backgroundColor: "white",
+                                            backgroundColor: 'white',
                                         },
                                     ]}
                                 />
@@ -147,7 +185,9 @@ export default function Camera() {
     return (
         <View style={styles.container}>
             {/* Render Pictures only if showPictures = true and the user already took a picture of the leaf */}
-            {showPicture && uriLeaf ? renderPicture(uriLeaf, uriFlower!) : renderCamera()}
+            {showPicture && uriLeaf
+                ? renderPicture(uriLeaf, uriFlower!)
+                : renderCamera()}
         </View>
     );
 }
@@ -155,31 +195,31 @@ export default function Camera() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: "#fff",
-        alignItems: "center",
-        justifyContent: "center",
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     cameraContainer: StyleSheet.absoluteFillObject,
     camera: StyleSheet.absoluteFillObject,
     shutterContainer: {
-        position: "absolute",
+        position: 'absolute',
         bottom: 44,
         left: 0,
-        width: "100%",
-        alignItems: "center",
-        flexDirection: "column",
-        justifyContent: "space-between",
+        width: '100%',
+        alignItems: 'center',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
         paddingHorizontal: 30,
     },
     shutterBtn: {
-        backgroundColor: "transparent",
+        backgroundColor: 'transparent',
         borderWidth: 5,
-        borderColor: "white",
+        borderColor: 'white',
         width: 85,
         height: 85,
         borderRadius: 45,
-        alignItems: "center",
-        justifyContent: "center",
+        alignItems: 'center',
+        justifyContent: 'center',
     },
     shutterBtnInner: {
         width: 70,
@@ -189,26 +229,26 @@ const styles = StyleSheet.create({
     proceedButton: {
         backgroundColor: '#66a342',
         marginTop: 10,
-        height: 40
+        height: 40,
     },
     cameraInfoContainer: {
-        position: "absolute",
+        position: 'absolute',
         top: 30,
         left: 0,
-        width: "100%",
-        alignItems: "center",
-        flexDirection: "column",
-        justifyContent: "space-between",
+        width: '100%',
+        alignItems: 'center',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
     },
     cameraInfoText: {
-        backgroundColor: "transparent",
+        backgroundColor: 'transparent',
         borderWidth: 3,
-        borderColor: "white",
-        color: "#ffffff",
+        borderColor: 'white',
+        color: '#ffffff',
         paddingHorizontal: 8,
         paddingVertical: 5,
         borderRadius: 45,
-        alignItems: "center",
-        justifyContent: "center",
-    }
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
 });

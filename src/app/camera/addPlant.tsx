@@ -1,30 +1,42 @@
-
-import { addDoc, collection, getFirestore, serverTimestamp } from "@react-native-firebase/firestore";
-import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { getWateringInfo } from "../../utils/gemini-api";
-import { identifyPlant } from "../../utils/identify-plant";
-
-
-
+import {
+    addDoc,
+    collection,
+    getFirestore,
+    serverTimestamp,
+} from '@react-native-firebase/firestore';
+import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import {
+    Alert,
+    Button,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { getWateringInfo } from '../../utils/gemini-api';
+import { identifyPlant } from '../../utils/identify-plant';
 
 export default function AddPlant() {
     // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{ uri: string }>();
 
     // String states
-    const [inputName, setInputName] = useState<string>("");
-    const [inputDescription, setInputDescription] = useState<string>("");
-    const [inputRoomPosition, setInputRoomPosition] = useState<string>("");
-    const [inputSpecies, setInputSpecies] = useState<string>("");
-    const [inputHouseholdId, setInputHouseholdId] = useState<string>("");
+    const [inputName, setInputName] = useState<string>('');
+    const [inputDescription, setInputDescription] = useState<string>('');
+    const [inputRoomPosition, setInputRoomPosition] = useState<string>('');
+    const [inputSpecies, setInputSpecies] = useState<string>('');
+    const [inputHouseholdId, setInputHouseholdId] = useState<string>('');
 
     // Numeric states (int64 and double)
-    const [inputDaysUntilFertilising, setInputDaysUntilFertilising] = useState<number>(0);
-    const [inputDaysUntilRepotting, setInputDaysUntilRepotting] = useState<number>(0);
-    const [inputDaysUntilWatering, setInputDaysUntilWatering] = useState<number>(0);
+    const [inputDaysUntilFertilising, setInputDaysUntilFertilising] =
+        useState<number>(0);
+    const [inputDaysUntilRepotting, setInputDaysUntilRepotting] =
+        useState<number>(0);
+    const [inputDaysUntilWatering, setInputDaysUntilWatering] =
+        useState<number>(0);
     const [inputHealth, setInputHealth] = useState<number>(10);
     const [inputLevel, setInputLevel] = useState<number>(0);
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
@@ -36,7 +48,7 @@ export default function AddPlant() {
 
     async function savePlant() {
         try {
-            await addDoc(collection(db, "Plants"), {
+            await addDoc(collection(db, 'Plants'), {
                 Name: inputName,
                 Description: inputDescription,
                 Alive: inputAlive,
@@ -52,29 +64,36 @@ export default function AddPlant() {
                 householdId: inputHouseholdId,
             });
 
-            Alert.alert("Plant added", "Yay! Your Plant has been added to your household :)", [
-                {
-                    text: "Great!",
-                    style: "cancel"
-                }
-            ]);
-            console.log("Plant added: " + inputName)
+            Alert.alert(
+                'Plant added',
+                'Yay! Your Plant has been added to your household :)',
+                [
+                    {
+                        text: 'Great!',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log('Plant added: ' + inputName);
         } catch (error) {
-            console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`)
+            console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`);
         }
     }
 
     async function identifyPlantWithAPI() {
         const identifiedPlantname = await identifyPlant(params.uri);
 
-        if (identifiedPlantname === "") {
-            return
+        if (identifiedPlantname === '') {
+            return;
         }
         try {
-            const daysUntilWatering = await getWateringInfo(identifiedPlantname)
-            setInputDaysUntilWatering(Number(daysUntilWatering))
+            const daysUntilWatering =
+                await getWateringInfo(identifiedPlantname);
+            setInputDaysUntilWatering(Number(daysUntilWatering));
         } catch (error) {
-            throw new Error(`Probably errror while casting AI-Answer to a number: ${error}`)
+            throw new Error(
+                `Probably errror while casting AI-Answer to a number: ${error}`,
+            );
         }
     }
 
@@ -85,43 +104,52 @@ export default function AddPlant() {
                 <Image
                     source={{ uri: params.uri }}
                     contentFit="contain"
-                    style={{ width: 300, aspectRatio: 1 }}></Image>
+                    style={{ width: 300, aspectRatio: 1 }}
+                ></Image>
 
-                <Button title="Identify Plant" onPress={identifyPlantWithAPI}></Button>
+                <Button
+                    title="Identify Plant"
+                    onPress={identifyPlantWithAPI}
+                ></Button>
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                     style={styles.textInput}
                     placeholder="e.g. Fensterblatt"
                     value={inputName}
-                    onChangeText={setInputName} />
+                    onChangeText={setInputName}
+                />
 
                 <Text style={styles.label}>Description</Text>
                 <TextInput
                     style={styles.textInput}
                     placeholder="e.g. Needs indirect light"
                     value={inputDescription}
-                    onChangeText={setInputDescription} />
+                    onChangeText={setInputDescription}
+                />
 
                 <Text style={styles.label}>Species</Text>
                 <TextInput
                     style={styles.textInput}
                     placeholder="e.g. Monstera Deliciosa"
                     value={inputSpecies}
-                    onChangeText={setInputSpecies} />
+                    onChangeText={setInputSpecies}
+                />
 
                 <Text style={styles.label}>Room Position</Text>
                 <TextInput
                     style={styles.textInput}
                     placeholder="e.g. Living Room North"
                     value={inputRoomPosition}
-                    onChangeText={setInputRoomPosition} />
+                    onChangeText={setInputRoomPosition}
+                />
 
                 <Text style={styles.label}>Household ID</Text>
                 <TextInput
                     style={styles.textInput}
                     placeholder="Enter Household ID"
                     value={inputHouseholdId}
-                    onChangeText={setInputHouseholdId} />
+                    onChangeText={setInputHouseholdId}
+                />
 
                 <Text style={styles.label}>Days until fertilising</Text>
                 <TextInput
@@ -129,7 +157,10 @@ export default function AddPlant() {
                     placeholder="14"
                     keyboardType="numeric"
                     value={String(inputDaysUntilFertilising)}
-                    onChangeText={(text) => setInputDaysUntilFertilising(Number(text) || 0)} />
+                    onChangeText={(text) =>
+                        setInputDaysUntilFertilising(Number(text) || 0)
+                    }
+                />
 
                 <Text style={styles.label}>Days until repotting</Text>
                 <TextInput
@@ -137,7 +168,10 @@ export default function AddPlant() {
                     placeholder="728"
                     keyboardType="numeric"
                     value={String(inputDaysUntilRepotting)}
-                    onChangeText={(text) => setInputDaysUntilRepotting(Number(text) || 0)} />
+                    onChangeText={(text) =>
+                        setInputDaysUntilRepotting(Number(text) || 0)
+                    }
+                />
 
                 <Text style={styles.label}>Days until watering</Text>
                 <TextInput
@@ -145,7 +179,10 @@ export default function AddPlant() {
                     placeholder="7"
                     keyboardType="numeric"
                     value={String(inputDaysUntilWatering)}
-                    onChangeText={(text) => setInputDaysUntilWatering(Number(text) || 0)} />
+                    onChangeText={(text) =>
+                        setInputDaysUntilWatering(Number(text) || 0)
+                    }
+                />
 
                 <Text style={styles.label}>Light Required (%)</Text>
                 <TextInput
@@ -153,15 +190,16 @@ export default function AddPlant() {
                     placeholder="65"
                     keyboardType="numeric"
                     value={String(inputLightRequired)}
-                    onChangeText={(text) => setInputLightRequired(Number(text) || 0)} />
+                    onChangeText={(text) =>
+                        setInputLightRequired(Number(text) || 0)
+                    }
+                />
                 <View style={styles.saveButton}>
-
                     <Button title="Save Plant" onPress={savePlant}></Button>
                 </View>
             </ScrollView>
         </View>
-
-    )
+    );
 }
 
 const styles = StyleSheet.create({
@@ -182,5 +220,5 @@ const styles = StyleSheet.create({
     },
     saveButton: {
         marginBottom: 30,
-    }
+    },
 });
