@@ -1,6 +1,9 @@
 import FormData from 'form-data';
 
-export async function identifyPlant(leafImage: string, flowerImage?: string) {
+export async function identifyPlant(
+    leafImage: string,
+    flowerImage?: string,
+): Promise<string> {
     const form = new FormData();
 
     form.append('organs', 'leaf');
@@ -33,9 +36,14 @@ export async function identifyPlant(leafImage: string, flowerImage?: string) {
 
         console.log('status', response.status); // should be: 200
 
-        const json = await response.json();
-        console.log('json', json);
+        const jsonPlant = await response.json();
+        console.log('json', jsonPlant);
+        console.log('json', jsonPlant.bestMatch);
+
+        return jsonPlant.bestMatch;
     } catch (error) {
         console.error('error', error);
     }
+
+    return '';
 }

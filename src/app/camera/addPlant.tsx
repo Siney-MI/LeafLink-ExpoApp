@@ -1,10 +1,11 @@
 
-import { identifyPlant } from "../../utils/identify-plant";
 import { addDoc, collection, getFirestore, serverTimestamp } from "@react-native-firebase/firestore";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { getWateringInfo } from "../../utils/gemini-api";
+import { identifyPlant } from "../../utils/identify-plant";
 
 
 
@@ -50,6 +51,13 @@ export default function AddPlant() {
                 Species: inputSpecies,
                 householdId: inputHouseholdId,
             });
+
+            Alert.alert("Plant added", "Yay! Your Plant has been added to your household :)", [
+                {
+                    text: "Great!",
+                    style: "cancel"
+                }
+            ]);
             console.log("Plant added: " + inputName)
         } catch (error) {
             console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`)
@@ -57,7 +65,17 @@ export default function AddPlant() {
     }
 
     async function identifyPlantWithAPI() {
-        await identifyPlant(params.uri)
+        const identifiedPlantname = await identifyPlant(params.uri);
+
+        if (identifiedPlantname === "") {
+            return
+        }
+        try {
+            const daysUntilWatering = await getWateringInfo(identifiedPlantname)
+            setInputDaysUntilWatering(Number(daysUntilWatering))
+        } catch (error) {
+            throw new Error(`Probably errror while casting AI-Answer to a number: ${error}`)
+        }
     }
 
     return (
