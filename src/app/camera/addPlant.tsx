@@ -21,7 +21,10 @@ import { identifyPlant } from '../../utils/identify-plant';
 
 export default function AddPlant() {
     // get params from parent component (cameraScreen)
-    const params = useLocalSearchParams<{ uriLeaf: string, uriFlower?: string }>();
+    const params = useLocalSearchParams<{
+        uriLeaf: string;
+        uriFlower?: string;
+    }>();
 
     // String states
     const [inputName, setInputName] = useState<string>('');
@@ -81,7 +84,10 @@ export default function AddPlant() {
     }
 
     async function identifyPlantWithAPI() {
-        const identifiedPlantname = await identifyPlant(params.uriLeaf, params.uriFlower);
+        const identifiedPlantname = await identifyPlant(
+            params.uriLeaf,
+            params.uriFlower,
+        );
 
         if (identifiedPlantname === '') {
             return;
@@ -99,21 +105,21 @@ export default function AddPlant() {
 
     return (
         <View>
-            <Text>Hier Plant hinzufügen</Text>
             <ScrollView>
-                <Image
-                    source={{ uri: params.uriLeaf }}
-                    contentFit="contain"
-                    style={{ width: 300, aspectRatio: 1 }}
-                ></Image>
-                {params.uriFlower &&
-
+                <View style={styles.containerTwoImages}>
                     <Image
-                        source={{ uri: params.uriFlower }}
+                        source={{ uri: params.uriLeaf }}
                         contentFit="contain"
-                        style={{ width: 300, aspectRatio: 1 }}
+                        style={{ width: 250, aspectRatio: 1 }}
                     ></Image>
-                }
+                    {params.uriFlower && (
+                        <Image
+                            source={{ uri: params.uriFlower }}
+                            contentFit="contain"
+                            style={{ width: 250, aspectRatio: 1 }}
+                        ></Image>
+                    )}
+                </View>
 
                 <Button
                     title="Identify Plant"
@@ -218,6 +224,10 @@ const styles = StyleSheet.create({
         padding: 10,
         marginBottom: 15,
         backgroundColor: '#fff',
+    },
+    containerTwoImages: {
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
     },
     label: {
         fontSize: 14,
