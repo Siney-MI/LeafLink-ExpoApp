@@ -3,7 +3,7 @@ import { addDoc, collection, getFirestore, serverTimestamp } from "@react-native
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { Button, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 
 
@@ -23,7 +23,7 @@ export default function AddPlant() {
     const [inputDaysUntilFertilising, setInputDaysUntilFertilising] = useState<number>(0);
     const [inputDaysUntilRepotting, setInputDaysUntilRepotting] = useState<number>(0);
     const [inputDaysUntilWatering, setInputDaysUntilWatering] = useState<number>(0);
-    const [inputHealth, setInputHealth] = useState<number>(0);
+    const [inputHealth, setInputHealth] = useState<number>(10);
     const [inputLevel, setInputLevel] = useState<number>(0);
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
 
@@ -55,19 +55,89 @@ export default function AddPlant() {
         }
     }
 
+
+
     return (
         <View>
             <Text>Hier Plant hinzufügen</Text>
-            <Image
-                source={{ uri: params.uri }}
-                contentFit="contain"
-                style={{ width: 300, aspectRatio: 1 }}></Image>
-            <TextInput
-                style={styles.textInput}
-                placeholder="Name"
-                value={inputName}
-                onChangeText={setInputName} />
-            <Button title="Save Plant" onPress={savePlant}></Button>
+            <ScrollView>
+                <Image
+                    source={{ uri: params.uri }}
+                    contentFit="contain"
+                    style={{ width: 300, aspectRatio: 1 }}></Image>
+
+
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Fensterblatt"
+                    value={inputName}
+                    onChangeText={setInputName} />
+
+                <Text style={styles.label}>Description</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Needs indirect light"
+                    value={inputDescription}
+                    onChangeText={setInputDescription} />
+
+                <Text style={styles.label}>Species</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Monstera Deliciosa"
+                    value={inputSpecies}
+                    onChangeText={setInputSpecies} />
+
+                <Text style={styles.label}>Room Position</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Living Room North"
+                    value={inputRoomPosition}
+                    onChangeText={setInputRoomPosition} />
+
+                <Text style={styles.label}>Household ID</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Enter Household ID"
+                    value={inputHouseholdId}
+                    onChangeText={setInputHouseholdId} />
+
+                <Text style={styles.label}>Days until fertilising</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="14"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilFertilising)}
+                    onChangeText={(text) => setInputDaysUntilFertilising(Number(text) || 0)} />
+
+                <Text style={styles.label}>Days until repotting</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="728"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilRepotting)}
+                    onChangeText={(text) => setInputDaysUntilRepotting(Number(text) || 0)} />
+
+                <Text style={styles.label}>Days until watering</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="7"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilWatering)}
+                    onChangeText={(text) => setInputDaysUntilWatering(Number(text) || 0)} />
+
+                <Text style={styles.label}>Light Required (%)</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="65"
+                    keyboardType="numeric"
+                    value={String(inputLightRequired)}
+                    onChangeText={(text) => setInputLightRequired(Number(text) || 0)} />
+                <View style={styles.saveButton}>
+
+                    <Button title="Save Plant" onPress={savePlant}></Button>
+                </View>
+            </ScrollView>
         </View>
 
     )
@@ -76,6 +146,20 @@ export default function AddPlant() {
 const styles = StyleSheet.create({
     textInput: {
         borderWidth: 1,
-        borderColor: '#171717'
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 15,
+        backgroundColor: '#fff',
+    },
+    label: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        marginBottom: 5,
+        color: '#333',
+        marginLeft: 2, // Slight indent to align with text inside input
+    },
+    saveButton: {
+        marginBottom: 30,
     }
 });
