@@ -1,4 +1,5 @@
 
+import { identifyPlant } from "../../utils/identify-plant";
 import { addDoc, collection, getFirestore, serverTimestamp } from "@react-native-firebase/firestore";
 import { Image } from "expo-image";
 import { useLocalSearchParams } from "expo-router";
@@ -55,7 +56,9 @@ export default function AddPlant() {
         }
     }
 
-
+    async function identifyPlantWithAPI() {
+        await identifyPlant(params.uri)
+    }
 
     return (
         <View>
@@ -66,7 +69,7 @@ export default function AddPlant() {
                     contentFit="contain"
                     style={{ width: 300, aspectRatio: 1 }}></Image>
 
-
+                <Button title="Identify Plant" onPress={identifyPlantWithAPI}></Button>
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                     style={styles.textInput}
