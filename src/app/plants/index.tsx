@@ -92,12 +92,13 @@ export default function PlantsScreen() {
             const current = await AsyncStorage.getItem('@currentHousehold');
             const db = getFirestore();
 
+            let loadedHouseholdsWithNames: { householdId: string, name: string }[] = [];
             if (households) {
                 const householdObjects = JSON.parse(households);
                 const householdIds = householdObjects
-                    .map((h: any) => h.householdId)
+                    .map((h: any) => typeof h === 'string' ? h : h.householdId)
                     .filter((id: string) => id && typeof id === 'string');
-                const householdsWithNames = await Promise.all(
+                const fetchedHouseholds = await Promise.all(
                     householdIds.map(async (id: string) => {
                         try {
                             const q = query(
@@ -126,26 +127,30 @@ export default function PlantsScreen() {
                             );
                             return null;
                         }
-                    }),
+                    })
                 );
-                setUserHouseholds(
-                    householdsWithNames.filter((h) => h !== null),
-                );
+                loadedHouseholdsWithNames = fetchedHouseholds.filter((h) => h !== null) as { householdId: string, name: string }[];
+                setUserHouseholds(loadedHouseholdsWithNames);
+                // Optional: Speichere normalisierte Liste zurück
+                await AsyncStorage.setItem('@userHouseholds', JSON.stringify(loadedHouseholdsWithNames));
             } else {
                 setUserHouseholds([]);
             }
 
             if (current) {
+                let parsedCurrent = null;
                 try {
-                    const parsedCurrent = JSON.parse(current);
-                    setCurrentHousehold(parsedCurrent);
+                    parsedCurrent = JSON.parse(current);
                 } catch (error) {
-                    console.error(
-                        'Fehler beim Parsen von currentHousehold:',
-                        error,
-                    );
-                    setCurrentHousehold(null);
+                    // Es ist ein unformattierter String (nur die ID)
+                    const currentId = current;
+                    parsedCurrent = loadedHouseholdsWithNames.find(h => h.householdId === currentId);
+                    if (!parsedCurrent) {
+                        parsedCurrent = { householdId: currentId, name: 'Unbenannter Haushalt' };
+                    }
                 }
+                setCurrentHousehold(parsedCurrent);
+                await AsyncStorage.setItem('@currentHousehold', JSON.stringify(parsedCurrent));
             }
         } catch (error) {
             console.error('Fehler beim Laden der Haushalte:', error);

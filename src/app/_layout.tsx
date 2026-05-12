@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { doc, getDoc, getFirestore } from '@react-native-firebase/firestore';
+import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Button,
@@ -23,7 +25,59 @@ function Root() {
     const textColor = scheme === 'dark' ? '#fff' : '#000';
     const borderColor = scheme === 'dark' ? '#444' : '#ccc';
 
-    if (loading)
+    const [isStorageSynced, setIsStorageSynced] = useState(false);
+
+    useEffect(() => {
+        const syncStorage = async () => {
+            if (!user) {
+                await AsyncStorage.clear();
+                setIsStorageSynced(false);
+                return;
+            }
+
+            setIsStorageSynced(false);
+            try {
+                const db = getFirestore();
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userDocRef);
+
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    if (userData) {
+                        const currentHousehold = userData.currentHousehold;
+                        const households = userData.households || [];
+
+                        if (currentHousehold) {
+                            await AsyncStorage.setItem('@currentHousehold', currentHousehold);
+                        } else {
+                            await AsyncStorage.removeItem('@currentHousehold');
+                        }
+
+                        if (households.length > 0) {
+                            await AsyncStorage.setItem('@userHouseholds', JSON.stringify(households));
+                        } else {
+                            await AsyncStorage.removeItem('@userHouseholds');
+                        }
+
+                        // await updateDoc(userDocRef, {
+                        //     currentHousehold: currentHousehold,
+                        //     households: households
+                        // });
+                    }
+                } else {
+                    console.log('No user data found in Firestore for uid:', user.uid);
+                }
+            } catch (err) {
+                console.error('Error fetching user data from Firestore:', err);
+            } finally {
+                setIsStorageSynced(true);
+            }
+        };
+
+        syncStorage();
+    }, [user]);
+
+    if (loading || (user && !isStorageSynced))
         return (
             <View style={{ flex: 1, justifyContent: 'center' }}>
                 <ActivityIndicator />

@@ -8,6 +8,8 @@ import {
     query,
     where,
     FieldValue,
+    doc,
+    setDoc,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
@@ -113,6 +115,15 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
             );
             await saveHouseholdLocally(householdData.household_id, name); // ✅ Speichern ohne inviteCode
 
+            await setDoc(
+                doc(db, 'users', userId),
+                {
+                    currentHousehold: householdData.household_id,
+                    households: FieldValue.arrayUnion(householdData.household_id)
+                },
+                { merge: true }
+            );
+
             Alert.alert(
                 'Erfolg!',
                 `Haushalt "${name}" erstellt!\nHaushalts-ID: ${householdData.household_id}`,
@@ -165,6 +176,16 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 householdData.household_id,
                 householdData.household_name,
             );
+
+            await setDoc(
+                doc(db, 'users', userId),
+                {
+                    currentHousehold: householdData.household_id,
+                    households: FieldValue.arrayUnion(householdData.household_id)
+                },
+                { merge: true }
+            );
+
             Alert.alert(
                 'Erfolg!',
                 `Du bist dem Haushalt "${householdData.household_name}" beigetreten!`,
