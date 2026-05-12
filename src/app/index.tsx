@@ -126,7 +126,7 @@ export default function HomeScreen() {
                         </ThemedText>
                     ) : (
                         <ThemedText type="code" style={styles.lastMessage}>
-                            {'Connecting...'}
+                            {lastMessage ?? 'Connecting...'}
                         </ThemedText>
                     )}
 

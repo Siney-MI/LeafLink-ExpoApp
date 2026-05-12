@@ -27,10 +27,12 @@ export const AuthProvider = ({ children }: any) => {
             setUser(u);
             setLoading(false);
         });
-    }, [auth]);
+    }, []);
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, signUp, guest, logout }}>
+        <AuthContext.Provider
+            value={{ user, loading, login, signUp, guest, logout }}
+        >
             {children}
         </AuthContext.Provider>
     );

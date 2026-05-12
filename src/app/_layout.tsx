@@ -19,7 +19,6 @@ function Root() {
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
     const [passConfirm, setPassConfirm] = useState('');
-    const [error, setError] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
 
@@ -172,7 +171,10 @@ function Root() {
                                     return;
                                 }
                                 signUp(email, pass).catch((e: any) => {
-                                    setError(e.message);
+                                    console.error(
+                                        'Registrierung fehlgeschlagen:',
+                                        e,
+                                    );
                                     setToast(
                                         'Registrierung fehlgeschlagen. Diese E-Mail ist möglicherweise bereits registriert.',
                                     );
