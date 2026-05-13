@@ -26,9 +26,9 @@ import { ThemedView } from '../components/themed-view';
 import { WebBadge } from '../components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
-import { useAuth } from '@/context/auth-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
+import { useAuth } from '../context/auth-context';
 
 function getDevMenuHint() {
     if (Platform.OS === 'web') {
