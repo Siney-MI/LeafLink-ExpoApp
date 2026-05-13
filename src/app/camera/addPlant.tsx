@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { getWateringInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
+import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
     // get params from parent component (cameraScreen)
@@ -84,23 +85,42 @@ export default function AddPlant() {
     }
 
     async function identifyPlantWithAPI() {
+
+        // erste API zum erkennen der Pflanze aufrufen
         const identifiedPlantname = await identifyPlant(
             params.uriLeaf,
             params.uriFlower,
         );
 
+        // Wenn keine Pflanze erkannt wurde, bricht die Methode ab
         if (identifiedPlantname === '') {
             return;
         }
+
+        // Intervall fürs gießen mit Perenual bestimmen
         try {
-            const daysUntilWatering =
-                await getWateringInfo(identifiedPlantname);
-            setInputDaysUntilWatering(Number(daysUntilWatering));
+            const daysUntilWateringPerenual = await getPerenualWateringInformation('greenstem forsythia')
+            // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
+            if (daysUntilWateringPerenual !== '') {
+                setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
+            } else {
+                // Intervall fürs gießen mit Gemini bestimmen
+                try {
+                    const daysUntilWatering =
+                        await getWateringInfo(identifiedPlantname);
+                    setInputDaysUntilWatering(Number(daysUntilWatering));
+                } catch (error) {
+                    throw new Error(
+                        `Probably errror while casting AI-Answer to a number: ${error}`,
+                    );
+                }
+            }
         } catch (error) {
             throw new Error(
-                `Probably errror while casting AI-Answer to a number: ${error}`,
+                `Error while determine days until watering: ${error}`,
             );
         }
+
     }
 
     return (
