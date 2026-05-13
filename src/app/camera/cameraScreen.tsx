@@ -1,8 +1,11 @@
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons.';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Button, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Button, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -10,6 +13,33 @@ export default function Camera() {
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
     const [uriFlower, setUriFlower] = useState<string | null>(null);
+    const [image, setImage] = useState<string | null>(null);
+
+ const pickImage = async () => {
+    // No permissions request is necessary for launching the image library.
+    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
+    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
+    // so the app users aren't surprised by a system dialog after picking a video.
+    // See "Invoke permissions for videos" sub section for more details.
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert('Permission required', 'Permission to access the media library is required.');
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
 
     if (!permission) {
         return null;
@@ -148,6 +178,11 @@ export default function Camera() {
                 {!uriLeaf ? (
                     <View style={styles.cameraInfoContainer}>
                         <Text style={styles.cameraInfoTextLeaf}>
+                            <Icons.camera.Lib
+                                name={Icons.camera.name}
+                                size={25}
+                                color={colors.blue.blue}
+                            />{' '}
                             Take a picture of the leafs
                         </Text>
                     </View>
@@ -158,32 +193,45 @@ export default function Camera() {
                         </Text>
                     </View>
                 )}
+                    <View style ={styles.galleryShutterContainer}>
 
-                {/* ShutterButton */}
-                <View style={styles.shutterContainer}>
-                    <Pressable onPress={takePicture}>
-                        {({ pressed }) => (
-                            <View
-                                style={[
-                                    styles.shutterBtn,
-                                    {
-                                        opacity: pressed ? 0.5 : 1,
-                                    },
-                                ]}
-                            >
+                    {/* ShutterButton */}
+                    <View style={styles.shutterContainer}>
+                        <Pressable onPress={takePicture}>
+                            {({ pressed }) => (
                                 <View
                                     style={[
-                                        styles.shutterBtnInner,
+                                        styles.shutterBtn,
                                         {
-                                            backgroundColor: 'white',
+                                            opacity: pressed ? 0.5 : 1,
                                         },
                                     ]}
-                                />
-                            </View>
-                        )}
-                    </Pressable>
+                                >
+                                    <View
+                                        style={[
+                                            styles.shutterBtnInner,
+                                            {
+                                                backgroundColor: 'white',
+                                            },
+                                        ]}
+                                    />
+                                </View>
+                            )}
+                        </Pressable>
+                    </View>
+                    
+                     {/* Galerie Box */}
+                    <View style={styles.galleryContainer}>
+                     <Pressable onPress={pickImage}>
+                            <Icons.image.Lib
+                                name={Icons.image.name}es
+                                size={45}
+                                color={colors.background.white}
+                            />
+                        </Pressable>
                 </View>
-            </View>
+                </View>
+                </View>
         );
     };
 
@@ -214,15 +262,31 @@ const styles = StyleSheet.create({
     cameraContainer: StyleSheet.absoluteFillObject,
     camera: StyleSheet.absoluteFillObject,
     shutterContainer: {
-        position: 'absolute',
-        bottom: 44,
         left: 0,
-        width: '100%',
         alignItems: 'center',
         flexDirection: 'column',
         justifyContent: 'space-between',
         paddingHorizontal: 30,
     },
+
+    galleryContainer: {
+        alignItems: 'flex-end',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        paddingHorizontal: 30,
+    },
+
+    
+    galleryShutterContainer: {
+        position: 'absolute',
+        bottom: 20,
+        width: '100%',
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        paddingHorizontal: 30,
+    },
+
     shutterBtn: {
         backgroundColor: 'transparent',
         borderWidth: 5,
@@ -270,13 +334,15 @@ const styles = StyleSheet.create({
     cameraInfoTextLeaf: {
         backgroundColor: 'transparent',
         borderWidth: 3,
-        borderColor: '#10c500',
-        color: '#10c500',
+        borderColor: colors.blue.blue,
+        color: colors.blue.blue,
         paddingHorizontal: 8,
-        paddingVertical: 5,
-        borderRadius: 45,
+        paddingVertical: 10,
+        borderRadius: 10,
         alignItems: 'center',
+        flexDirection: 'row',
         justifyContent: 'center',
+        fontSize: 18,
     },
     cameraInfoTextFlower: {
         backgroundColor: 'transparent',

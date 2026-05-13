@@ -7,6 +7,7 @@ import {
     Foundation,
     Ionicons,
     MaterialCommunityIcons,
+    Octicons,
 } from '@expo/vector-icons';
 
 //kleines icon dictionary
@@ -33,6 +34,7 @@ export const Icons = {
     pot: { Lib: MaterialCommunityIcons, name: 'pot-outline' },
     flower: { Lib: MaterialCommunityIcons, name: 'flower-poppy' },
     bug: { Lib: Ionicons, name: 'bug-outline' },
+    image: { Lib: Octicons, name: 'file-media' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
