@@ -16,8 +16,8 @@ export const AuthProvider = ({ children }: any) => {
     const [loading, setLoading] = useState(true);
 
     const login = (email: any, pass: any) =>
-        signInWithEmailAndPassword(auth, email, pass); // login mit username und passwort
-    const signUp = async (email: any, pass: any, name: any) => {
+        signInWithEmailAndPassword(auth, email, pass); // login mit passwort
+    const signUp = async (email: any, pass: any) => {
         try {
             const userCredential = await createUserWithEmailAndPassword(
                 auth,
@@ -26,7 +26,6 @@ export const AuthProvider = ({ children }: any) => {
             ); // neuen user mit email und passwort erstellen
             const user = userCredential.user;
             await setDoc(doc(db, 'users_test', user.uid), {
-                name: name,
                 email: email,
                 householdIDs: [],
             });

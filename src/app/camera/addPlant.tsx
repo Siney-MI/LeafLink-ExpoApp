@@ -40,12 +40,12 @@ export default function AddPlant() {
         useState<number>(0);
     const [inputDaysUntilWatering, setInputDaysUntilWatering] =
         useState<number>(0);
-    const [inputHealth, setInputHealth] = useState<number>(10);
-    const [inputLevel, setInputLevel] = useState<number>(0);
+    const inputHealth = 10;
+    const inputLevel = 0;
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
 
     // Boolean state
-    const [inputAlive, setInputAlive] = useState<boolean>(true);
+    const inputAlive = true;
 
     const db = getFirestore();
 
