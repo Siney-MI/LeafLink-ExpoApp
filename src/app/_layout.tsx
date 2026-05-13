@@ -323,7 +323,6 @@ function Root() {
                                 return;
                             }
                             login(email, pass).catch((e: any) => {
-                                setError(e.message);
                                 setToast(
                                     'E-Mail oder Passwort ist falsch. Bitte versuchen Sie es erneut.',
                                 );
