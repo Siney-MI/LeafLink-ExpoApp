@@ -19,6 +19,7 @@ function Root() {
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
     const [passConfirm, setPassConfirm] = useState('');
+    const [name, setName] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
 
@@ -79,6 +80,22 @@ function Root() {
                         >
                             Konto erstellen
                         </Text>
+                        <TextInput
+                            placeholder="Name"
+                            placeholderTextColor={textColor2}
+                            value={name}
+                            onChangeText={setName}
+                            style={{
+                                borderWidth: 1,
+                                padding: 12,
+                                borderRadius: 8,
+                                color: textColor,
+                                borderColor: inputBorderColor,
+                                backgroundColor: inputBgColor,
+                                marginBottom: 12,
+                                fontSize: 16,
+                            }}
+                        />
                         <TextInput
                             placeholder="E-Mail"
                             placeholderTextColor={textColor2}
@@ -164,13 +181,19 @@ function Root() {
                                     );
                                     return;
                                 }
+                                if (!name.trim()) {
+                                    setToast(
+                                        'Bitte geben Sie einen Namen ein.',
+                                    );
+                                    return;
+                                }
                                 if (pass !== passConfirm) {
                                     setToast(
                                         'Passwörter stimmen nicht überein.',
                                     );
                                     return;
                                 }
-                                signUp(email, pass).catch((e: any) => {
+                                signUp(email, pass, name).catch((e: any) => {
                                     console.error(
                                         'Registrierung fehlgeschlagen:',
                                         e,
@@ -323,7 +346,6 @@ function Root() {
                                 return;
                             }
                             login(email, pass).catch((e: any) => {
-                                setError(e.message);
                                 setToast(
                                     'E-Mail oder Passwort ist falsch. Bitte versuchen Sie es erneut.',
                                 );

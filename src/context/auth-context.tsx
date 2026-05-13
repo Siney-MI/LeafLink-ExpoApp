@@ -5,19 +5,37 @@ import {
     signInWithEmailAndPassword,
     signOut,
 } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth } from '../../firebaseConfig';
+import { auth, db } from '../../firebaseConfig';
 
 const AuthContext = createContext<any>(null); // erstellt einen speicherplatz für die login-daten auf den die ganze app zugreifen kann.
 
 export const AuthProvider = ({ children }: any) => {
     const [user, setUser] = useState<any>(null); // useState speichert die daten temporär in komponente
-    const [loading, setLoading] = useState(true); //
+    const [loading, setLoading] = useState(true);
 
     const login = (email: any, pass: any) =>
         signInWithEmailAndPassword(auth, email, pass); // login mit username und passwort
-    const signUp = (email: any, pass: any) =>
-        createUserWithEmailAndPassword(auth, email, pass); // neuen user mit email und passwort erstellen
+    const signUp = async (email: any, pass: any, name: any) => {
+        try {
+            const userCredential = await createUserWithEmailAndPassword(
+                auth,
+                email,
+                pass,
+            ); // neuen user mit email und passwort erstellen
+            const user = userCredential.user;
+            await setDoc(doc(db, 'users_test', user.uid), {
+                name: name,
+                email: email,
+                householdIDs: [],
+            });
+
+            return userCredential;
+        } catch (error) {
+            throw error;
+        }
+    };
     const guest = () => signInAnonymously(auth); // login mit gast-account
     const logout = () => signOut(auth); // logout für alle accounts
 
