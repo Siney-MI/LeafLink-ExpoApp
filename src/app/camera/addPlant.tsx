@@ -16,7 +16,7 @@ import {
     TextInput,
     View,
 } from 'react-native';
-import { getWateringInfo } from '../../utils/gemini-api';
+import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import getPerenualWateringInformation from '../../utils/perenual';
 
@@ -41,12 +41,12 @@ export default function AddPlant() {
         useState<number>(0);
     const [inputDaysUntilWatering, setInputDaysUntilWatering] =
         useState<number>(0);
-    const [inputHealth, setInputHealth] = useState<number>(10);
-    const [inputLevel, setInputLevel] = useState<number>(0);
+    const inputHealth: number = 10;
+    const inputLevel: number = 0;
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
 
     // Boolean state
-    const [inputAlive, setInputAlive] = useState<boolean>(true);
+    const inputAlive: boolean = true;
 
     const db = getFirestore();
 
@@ -96,22 +96,28 @@ export default function AddPlant() {
         if (identifiedPlantname === '') {
             return;
         }
+        // Den Namen im InputField ändern
+        setInputSpecies(identifiedPlantname);
 
         // Intervall fürs gießen mit Perenual bestimmen
         try {
-            const daysUntilWateringPerenual = await getPerenualWateringInformation('greenstem forsythia')
+            const daysUntilWateringPerenual = await getPerenualWateringInformation(identifiedPlantname)
             // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
             if (daysUntilWateringPerenual !== '') {
                 setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
             } else {
                 // Intervall fürs gießen mit Gemini bestimmen
                 try {
-                    const daysUntilWatering =
-                        await getWateringInfo(identifiedPlantname);
-                    setInputDaysUntilWatering(Number(daysUntilWatering));
+                    const plantCareInfo =
+                        await getPlantCareInfo(identifiedPlantname);
+
+                    setInputDaysUntilWatering(plantCareInfo.water_d);
+                    setInputDaysUntilFertilising(plantCareInfo.fert_d);
+                    setInputDaysUntilRepotting(plantCareInfo.repot_d);
+                    setInputLightRequired(plantCareInfo.light_percentage)
                 } catch (error) {
                     throw new Error(
-                        `Probably errror while casting AI-Answer to a number: ${error}`,
+                        `Probably errror while assigning AI-Answer to the states: ${error}`,
                     );
                 }
             }

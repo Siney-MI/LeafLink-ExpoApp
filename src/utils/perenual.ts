@@ -2,6 +2,12 @@ export default async function getPerenualWateringInformation(
     plantName: string,
 ): Promise<string> {
     const apiKey = process.env.EXPO_PUBLIC_PERENUAL_API_KEY;
+
+    if (!apiKey) {
+        console.log(`Perenual-API-key not found`);
+        return '';
+    }
+
     var requestOptions = {
         method: '',
         redirect: 'follow',
@@ -14,13 +20,20 @@ export default async function getPerenualWateringInformation(
     )
         .then((response) => response.text())
         .then((result) => (resultString = result))
-        .catch((error) => console.log('error', error));
-
+        .catch((error) => {
+            resultString = '';
+        });
+    //console.log(`ResultString: ${resultString}`);
     if (resultString === '') {
         return '';
     }
     //console.log(`Result1: ${resultString}`);
     const resultJson = JSON.parse(resultString);
+
+    if (!resultJson.data || resultJson.data.length === 0) {
+        console.log('Keine Pflanze gefunden.');
+        return '';
+    }
 
     const plantID = resultJson.data[0].id;
     console.log(`PlantID: ${plantID}`);
@@ -44,7 +57,7 @@ export default async function getPerenualWateringInformation(
     var daysUntilWatering: string =
         resultJson2.watering_general_benchmark.value;
 
-    daysUntilWatering = daysUntilWatering.substring(0, 1)
+    daysUntilWatering = daysUntilWatering.substring(0, 1);
     // console.log(`Water in ${daysUntilWatering} days.`);
     return daysUntilWatering;
 }
