@@ -1,14 +1,13 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { ThemedText } from '../../components/themed-text';
+import { StyleSheet } from 'react-native';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons.';
+import Camera from './cameraScreen';
 
 export default function CameraScreen() {
     return (
         <ThemedView style={styles.container}>
-            <View style={styles.content}>
+            {/* <View style={styles.content}>
                 <View style={styles.placeholderCircle}>
                     <Icons.camera.Lib
                         name={Icons.camera.name}
@@ -24,7 +23,8 @@ export default function CameraScreen() {
                 <ThemedText style={styles.description}>
                     Hier kommt später die Logik für die Pflanzen-Erkennung hin
                 </ThemedText>
-            </View>
+            </View> */}
+            <Camera />
         </ThemedView>
     );
 }
