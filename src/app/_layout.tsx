@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
+    Image,
     Pressable,
+    StyleSheet,
     Text,
     TextInput,
     useColorScheme,
@@ -14,7 +16,7 @@ import '../global.css';
 
 function Root() {
     const { user, loading, login, guest, signUp, logout } = useAuth();
-    const scheme = useColorScheme(); // checkt dark/light mode
+    const scheme = useColorScheme();
 
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
@@ -29,22 +31,19 @@ function Root() {
     }, [toast]);
 
     const bgColor =
-        scheme === 'dark' ? 'colors.text.main' : colors.background.background;
+        scheme === 'dark' ? colors.text.main : colors.background.background;
     const textColor = colors.text.main;
     const inputBorderColor = colors.green.success300;
     const inputBgColor = colors.background.white;
     const buttonColor = colors.green.success300;
-    const buttonColor2 = colors.blue.blue;
     const buttonTextColor = colors.background.white;
     const textColor2 = colors.text.secondary;
 
-    // email-check mit regex
     const isValidEmail = (email: string): boolean => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
     };
 
-    // passwort-check (größer gleich 6 zeichen)
     const isValidPassword = (password: string): boolean => {
         return password.length >= 6;
     };
@@ -57,105 +56,82 @@ function Root() {
         );
 
     if (!user) {
-        if (isRegistering) {
-            return (
-                <>
-                    <View
-                        style={{
-                            flex: 1,
-                            justifyContent: 'center',
-                            padding: 20,
-                            backgroundColor: bgColor,
-                        }}
-                    >
-                        <Text
-                            style={{
-                                fontSize: 28,
-                                textAlign: 'center',
-                                marginBottom: 30,
-                                color: textColor,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            Konto erstellen
-                        </Text>
-                        <TextInput
-                            placeholder="E-Mail"
-                            placeholderTextColor={textColor2}
-                            value={email}
-                            onChangeText={setEmail}
-                            keyboardType="email-address"
-                            style={{
-                                borderWidth: 1,
-                                padding: 12,
-                                borderRadius: 8,
-                                color: textColor,
-                                borderColor: inputBorderColor,
-                                backgroundColor: inputBgColor,
-                                marginBottom: 12,
-                                fontSize: 16,
-                            }}
+        return (
+            <View style={styles.global}>
+                <View style={styles.loginContainer}>
+                    <View style={styles.header}>
+                        <Image
+                            source={require('../../assets/images/logo/leaf_back.png')}
+                            style={styles.logo}
                         />
-                        <TextInput
-                            placeholder="Passwort"
-                            placeholderTextColor={textColor2}
-                            value={pass}
-                            onChangeText={setPass}
-                            secureTextEntry
-                            style={{
-                                borderWidth: 1,
-                                padding: 12,
-                                borderRadius: 8,
-                                color: textColor,
-                                borderColor: inputBorderColor,
-                                backgroundColor: inputBgColor,
-                                marginBottom: 12,
-                                fontSize: 16,
-                            }}
-                        />
+                    </View>
+                    <Text style={styles.title}>LeafLink</Text>
+                </View>
+
+                <View style={{ width: '100%' }}>
+                    <Text style={styles.sectionLabel}>
+                        {isRegistering ? 'Konto erstellen' : 'Login'}
+                        {/* wenn isRegistering= true --> Nutzer will sich registrieren (Konto erstellen), false --> Nutzer will sich einloggen (login) */}
+                    </Text>
+                    <TextInput
+                        placeholder="E-Mail"
+                        placeholderTextColor={textColor2}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        style={styles.inputStyle}
+                    />
+                    <TextInput
+                        placeholder="Passwort"
+                        placeholderTextColor={textColor2}
+                        value={pass}
+                        onChangeText={setPass}
+                        secureTextEntry
+                        style={styles.inputStyle}
+                    />
+
+                    {isRegistering && (
                         <TextInput
                             placeholder="Passwort bestätigen"
                             placeholderTextColor={textColor2}
                             value={passConfirm}
                             onChangeText={setPassConfirm}
                             secureTextEntry
-                            style={{
-                                borderWidth: 1,
-                                padding: 12,
-                                borderRadius: 8,
-                                color: textColor,
-                                borderColor: inputBorderColor,
-                                backgroundColor: inputBgColor,
-                                marginBottom: 24,
-                                fontSize: 16,
-                            }}
+                            style={styles.inputStyle}
                         />
-                        <Pressable
-                            style={{
-                                backgroundColor: buttonColor,
-                                borderRadius: 8,
-                                padding: 14,
-                                marginBottom: 12,
-                                alignItems: 'center',
-                            }}
-                            onPress={() => {
-                                // Validierungen
-                                if (!email.trim()) {
-                                    setToast(
-                                        'Bitte geben Sie eine E-Mail-Adresse ein.',
-                                    );
-                                    return;
+                    )}
+
+                    {!isRegistering && (
+                        <View style={styles.forgotPasswordContainer}>
+                            <Pressable
+                                onPress={() =>
+                                    console.log('Passwort vergessen gedrückt')
                                 }
+                            >
+                                <Text style={styles.forgotPasswordText}>
+                                    Passwort vergessen?
+                                </Text>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    <Pressable
+                        style={styles.loginButton}
+                        onPress={() => {
+                            if (!email.trim()) {
+                                setToast(
+                                    'Bitte geben Sie eine E-Mail-Adresse ein.',
+                                );
+                                return;
+                            }
+                            if (!pass) {
+                                setToast('Bitte geben Sie ein Passwort ein.');
+                                return;
+                            }
+
+                            if (isRegistering) {
                                 if (!isValidEmail(email)) {
-                                    setToast(
-                                        'E-Mail-Adresse ungültig. Bitte überprüfen Sie das Format.',
-                                    );
-                                    return;
-                                }
-                                if (!pass) {
-                                    setToast(
-                                        'Bitte geben Sie ein Passwort ein.',
-                                    );
+                                    setToast('E-Mail-Adresse ungültig.');
                                     return;
                                 }
                                 if (!isValidPassword(pass)) {
@@ -171,245 +147,76 @@ function Root() {
                                     return;
                                 }
                                 signUp(email, pass).catch((e: any) => {
-                                    console.error(
-                                        'Registrierung fehlgeschlagen:',
-                                        e,
-                                    );
+                                    setToast('Registrierung fehlgeschlagen.');
+                                });
+                            } else {
+                                login(email, pass).catch((e: any) => {
                                     setToast(
-                                        'Registrierung fehlgeschlagen. Diese E-Mail ist möglicherweise bereits registriert.',
+                                        'E-Mail oder Passwort ist falsch.',
                                     );
                                 });
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: buttonTextColor,
-                                    fontSize: 16,
-                                    fontWeight: 'bold',
-                                }}
-                            >
-                                Konto erstellen
-                            </Text>
-                        </Pressable>
-                        <Pressable
-                            style={{
-                                backgroundColor: textColor2,
-                                borderRadius: 8,
-                                padding: 14,
-                                alignItems: 'center',
-                            }}
-                            onPress={() => {
-                                setIsRegistering(false);
-                                setEmail('');
-                                setPass('');
-                                setPassConfirm('');
-                                setToast(null);
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: buttonTextColor,
-                                    fontSize: 16,
-                                    fontWeight: 'bold',
-                                }}
-                            >
-                                Zurück
-                            </Text>
-                        </Pressable>
-                    </View>
-                    {toast ? (
-                        <View
-                            style={{
-                                position: 'absolute',
-                                left: 20,
-                                right: 20,
-                                top: 60,
-                                zIndex: 1000,
-                                backgroundColor: colors.error.red,
-                                padding: 18,
-                                borderRadius: 12,
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Text
-                                style={{
-                                    color: colors.background.white,
-                                    fontSize: 16,
-                                    fontWeight: '600',
-                                    textAlign: 'center',
-                                }}
-                            >
-                                {toast}
-                            </Text>
-                        </View>
-                    ) : null}
-                </>
-            );
-        }
-
-        //wenn user nicht eingeloggt ist, zeige login screen
-        return (
-            <>
-                <View
-                    style={{
-                        flex: 1,
-                        justifyContent: 'center',
-                        padding: 20,
-                        backgroundColor: bgColor,
-                    }}
-                >
-                    <Text
-                        style={{
-                            fontSize: 32,
-                            textAlign: 'center',
-                            marginBottom: 40,
-                            color: textColor,
-                            fontWeight: 'bold',
-                        }}
-                    >
-                        LeafLink
-                    </Text>
-                    <TextInput
-                        placeholder="E-Mail"
-                        placeholderTextColor={textColor2}
-                        value={email}
-                        onChangeText={setEmail}
-                        keyboardType="email-address"
-                        style={{
-                            borderWidth: 1,
-                            padding: 12,
-                            borderRadius: 8,
-                            color: textColor,
-                            borderColor: inputBorderColor,
-                            backgroundColor: inputBgColor,
-                            marginBottom: 12,
-                            fontSize: 16,
-                        }}
-                    />
-                    <TextInput
-                        placeholder="Passwort"
-                        placeholderTextColor={textColor2}
-                        value={pass}
-                        onChangeText={setPass}
-                        secureTextEntry
-                        style={{
-                            borderWidth: 1,
-                            padding: 12,
-                            borderRadius: 8,
-                            color: textColor,
-                            borderColor: inputBorderColor,
-                            backgroundColor: inputBgColor,
-                            marginBottom: 24,
-                            fontSize: 16,
-                        }}
-                    />
-                    <Pressable
-                        style={{
-                            backgroundColor: buttonColor,
-                            borderRadius: 8,
-                            padding: 14,
-                            marginBottom: 12,
-                            alignItems: 'center',
-                        }}
-                        onPress={() => {
-                            if (!email.trim()) {
-                                setToast(
-                                    'Bitte geben Sie eine E-Mail-Adresse ein.',
-                                );
-                                return;
                             }
-                            if (!pass) {
-                                setToast('Bitte geben Sie ein Passwort ein.');
-                                return;
-                            }
-                            login(email, pass).catch((e: any) => {
-                                setError(e.message);
-                                setToast(
-                                    'E-Mail oder Passwort ist falsch. Bitte versuchen Sie es erneut.',
-                                );
-                            });
                         }}
                     >
-                        <Text
-                            style={{
-                                color: buttonTextColor,
-                                fontSize: 16,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            Einloggen
-                        </Text>
-                    </Pressable>
-                    <Pressable
-                        style={{
-                            backgroundColor: buttonColor2,
-                            borderRadius: 8,
-                            padding: 14,
-                            marginBottom: 12,
-                            alignItems: 'center',
-                        }}
-                        onPress={() => setIsRegistering(true)}
-                    >
-                        <Text
-                            style={{
-                                color: buttonTextColor,
-                                fontSize: 16,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            Registrieren
-                        </Text>
-                    </Pressable>
-                    <Pressable
-                        style={{
-                            backgroundColor: textColor2,
-                            borderRadius: 8,
-                            padding: 14,
-                            alignItems: 'center',
-                        }}
-                        onPress={guest}
-                    >
-                        <Text
-                            style={{
-                                color: buttonTextColor,
-                                fontSize: 16,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            Als Gast fortfahren
+                        <Text style={styles.buttonText}>
+                            {isRegistering ? 'SIGN UP' : 'LOGIN'}
                         </Text>
                     </Pressable>
                 </View>
-                {toast ? (
-                    <View
-                        style={{
-                            position: 'absolute',
-                            left: 20,
-                            right: 20,
-                            top: 60,
-                            zIndex: 1000,
-                            backgroundColor: colors.error.red,
-                            padding: 18,
-                            borderRadius: 12,
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Text
-                            style={{
-                                color: colors.background.white,
-                                fontSize: 16,
-                                fontWeight: '600',
-                                textAlign: 'center',
-                            }}
-                        >
-                            {toast}
+
+                <View style={styles.footer}>
+                    {!isRegistering ? ( //Ist nutzer im login
+                        <>
+                            <Pressable
+                                style={styles.guestButton}
+                                onPress={guest}
+                            >
+                                <Text
+                                    style={{
+                                        color: buttonColor,
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    GUEST LOGIN
+                                </Text>
+                            </Pressable>
+                            <Text style={{ color: textColor2 }}>
+                                Noch kein Account?
+                                <Text
+                                    onPress={() => setIsRegistering(true)}
+                                    style={{
+                                        color: buttonColor,
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    SIGN UP
+                                </Text>
+                            </Text>
+                        </>
+                    ) : (
+                        <Text style={{ color: textColor2 }}>
+                            Hast du schon ein Acount?
+                            <Text
+                                onPress={() => setIsRegistering(false)}
+                                style={{
+                                    color: buttonColor,
+                                    fontWeight: 'bold',
+                                }}
+                            >
+                                LOGIN
+                            </Text>
                         </Text>
+                    )}
+                </View>
+
+                {toast && (
+                    <View style={styles.toastOverlay}>
+                        <Text style={styles.toastText}>{toast}</Text>
                     </View>
-                ) : null}
-            </>
+                )}
+            </View>
         );
     }
-
     return (
         <View style={{ flex: 1 }}>
             <AppTabs />
@@ -436,6 +243,131 @@ function Root() {
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    // das tied alles zusammen
+    global: {
+        flex: 1,
+        backgroundColor: colors.background.white,
+        paddingHorizontal: 30,
+        paddingTop: 60,
+        paddingBottom: 20,
+    },
+
+    //um was in die Mitte zu bekommen :)
+    center: {
+        flex: 1, // box deht sich aus um gesamten space zu füllen
+        justifyContent: 'center', // zentriert inhalt vertikal
+        alignItems: 'center',
+    }, //znetriert inhalt horizontal
+
+    //für login elemente
+    loginContainer: {
+        paddingHorizontal: 30,
+        paddingTop: 100,
+        paddingBottom: 40,
+        justifyContent: 'center',
+    },
+
+    header: {
+        alignItems: 'center',
+        width: '100%',
+    },
+
+    logo: {
+        width: 100,
+        height: 100,
+        resizeMode: 'contain', //macht das das bild so skalliert wird, das es vollsändig innerhalb des rahmens sichtbar ist also hier 100x100
+    },
+
+    title: {
+        fontSize: 36,
+        fontWeight: 'bold',
+        marginTop: 10,
+        color: colors.green.success300,
+        textAlign: 'center',
+    },
+
+    //Für so zwischenüberschriften
+    sectionLabel: {
+        textAlign: 'center',
+        color: colors.text.secondary,
+        marginBottom: 20,
+        fontSize: 16,
+        fontWeight: '500',
+    },
+
+    //styling für die eingabefelder
+    inputStyle: {
+        borderWidth: 1,
+        padding: 15,
+        borderRadius: 12,
+        color: colors.text.main,
+        borderColor: colors.background.white,
+        backgroundColor: colors.background.white,
+        marginBottom: 15,
+        fontSize: 16,
+    },
+
+    loginButton: {
+        backgroundColor: colors.green.success300,
+        borderRadius: 12,
+        padding: 18,
+        alignItems: 'center',
+        marginTop: 10,
+        marginBottom: 10,
+    },
+
+    buttonText: {
+        color: colors.background.white,
+        fontSize: 16,
+        fontWeight: 'bold',
+        letterSpacing: 1,
+    },
+
+    footer: {
+        alignItems: 'center',
+        width: '100%',
+    },
+
+    guestButton: {
+        borderWidth: 1,
+        borderColor: colors.green.success300,
+        borderRadius: 12,
+        padding: 15,
+        width: '100%',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    toastOverlay: {
+        position: 'absolute',
+        left: 20,
+        right: 20,
+        top: 60,
+        zIndex: 1000,
+        backgroundColor: colors.error.red,
+        padding: 18,
+        borderRadius: 12,
+        alignItems: 'center',
+    },
+    toastText: {
+        color: '#fff',
+        fontWeight: 'bold',
+        textAlign: 'center',
+    },
+
+    forgotPasswordContainer: {
+        width: '100%',
+        alignItems: 'center', // Schiebt den Inhalt nach rechts
+        marginBottom: 20,
+    },
+
+    forgotPasswordText: {
+        color: colors.green.success300,
+        fontSize: 14,
+        fontWeight: '600',
+    },
+});
 
 export default function Layout() {
     return (
