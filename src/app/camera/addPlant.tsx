@@ -10,12 +10,14 @@ import { useState } from 'react';
 import {
     Alert,
     Button,
+    Modal,
     ScrollView,
     StyleSheet,
     Text,
     TextInput,
     View,
 } from 'react-native';
+import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import getPerenualWateringInformation from '../../utils/perenual';
@@ -45,8 +47,12 @@ export default function AddPlant() {
     const inputLevel: number = 0;
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
 
-    // Boolean state
+    // Boolean states
     const inputAlive: boolean = true;
+
+    // Helper states
+    const [showLoadingIndicator, setShowLoadingIndicator] = useState<boolean>(false)
+    const [loadingIndicatorText, setloadingIndicatorText] = useState<string>('')
 
     const db = getFirestore();
 
@@ -86,6 +92,10 @@ export default function AddPlant() {
 
     async function identifyPlantWithAPI() {
 
+        // Loading-Indicator soll angezeigt werden
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText('Deine Pflanze wird bestimmt');
+
         // erste API zum erkennen der Pflanze aufrufen
         const identifiedPlantname = await identifyPlant(
             params.uriLeaf,
@@ -98,6 +108,9 @@ export default function AddPlant() {
         }
         // Den Namen im InputField ändern
         setInputSpecies(identifiedPlantname);
+
+        // Text vom Loading-Indicator ändern
+        setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
         // Intervall fürs gießen mit Perenual bestimmen
         try {
@@ -115,6 +128,9 @@ export default function AddPlant() {
                     setInputDaysUntilFertilising(plantCareInfo.fert_d);
                     setInputDaysUntilRepotting(plantCareInfo.repot_d);
                     setInputLightRequired(plantCareInfo.light_percentage)
+
+                    // Loading-Indicator hiden
+                    setShowLoadingIndicator(false);
                 } catch (error) {
                     throw new Error(
                         `Probably errror while assigning AI-Answer to the states: ${error}`,
@@ -131,6 +147,16 @@ export default function AddPlant() {
 
     return (
         <View>
+            {/* Loading-Indicator */}
+            <Modal
+                transparent={true}
+                animationType='fade'
+                visible={showLoadingIndicator}
+                >
+
+                <APILoadingIndicator text={loadingIndicatorText} />
+            </Modal>
+            
             <ScrollView>
                 <View style={styles.containerTwoImages}>
                     <Image
@@ -146,9 +172,9 @@ export default function AddPlant() {
                         ></Image>
                     )}
                 </View>
-                
+
                 {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
-                { (params.uriLeaf || params.uriFlower) &&
+                {(params.uriLeaf || params.uriFlower) &&
                     // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
                     <Button
                         title="Identify Plant"
