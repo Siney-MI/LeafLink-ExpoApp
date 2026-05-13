@@ -17,7 +17,12 @@ export async function main() {
     console.log(response.text);
 }
 
-export async function getPlantCareInfo(plantName: string): Promise<{water_d: number, fert_d: number, repot_d: number, light_percentage: number}> {
+export async function getPlantCareInfo(plantName: string): Promise<{
+    water_d: number;
+    fert_d: number;
+    repot_d: number;
+    light_percentage: number;
+}> {
     const config = {
         responseMimeType: 'application/json',
     };
@@ -39,18 +44,18 @@ export async function getPlantCareInfo(plantName: string): Promise<{water_d: num
             config,
             contents,
         });
-        if(!response.text) {
-            throw new Error(`Gemini overcooked: no text in the response :/`)
+        if (!response.text) {
+            throw new Error(`Gemini overcooked: no text in the response :/`);
         }
         console.log(response.text);
 
-        const responseJson = JSON.parse(response.text)
+        const responseJson = JSON.parse(response.text);
         const water_d: number = responseJson.water_d;
         const fert_d: number = responseJson.fert_d;
         const repot_d: number = responseJson.repot_d;
         const light_percentage: number = responseJson.light_percentage;
 
-        return {water_d, fert_d, repot_d, light_percentage};
+        return { water_d, fert_d, repot_d, light_percentage };
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);
     }

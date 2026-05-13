@@ -8,11 +8,11 @@ export default async function getPerenualWateringInformation(
         return '';
     }
 
-    var requestOptions = {
+    let requestOptions = {
         method: '',
         redirect: 'follow',
     };
-    var resultString: string = '';
+    let resultString: string = '';
     // checken, ob die API die Pflanze hat. Und die ID zur Pflanze rausfinden
     await fetch(
         `https://perenual.com/api/v2/species-list?key=${apiKey}&q=${plantName}`,
@@ -43,7 +43,7 @@ export default async function getPerenualWateringInformation(
         return '';
     }
 
-    var resultString2: string = '';
+    let resultString2: string = '';
     await fetch(
         `https://perenual.com/api/v2/species/details/${plantID}?key=${apiKey}`,
         requestOptions as any,
@@ -54,7 +54,7 @@ export default async function getPerenualWateringInformation(
 
     //console.log(`ResultString2: ${resultString2}`);
     const resultJson2 = JSON.parse(resultString2);
-    var daysUntilWatering: string =
+    let daysUntilWatering: string =
         resultJson2.watering_general_benchmark.value;
 
     daysUntilWatering = daysUntilWatering.substring(0, 1);

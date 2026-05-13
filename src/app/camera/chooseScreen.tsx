@@ -1,5 +1,5 @@
-import { Link } from "expo-router";
-import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
+import { Link } from 'expo-router';
+import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons.';
 
@@ -10,7 +10,9 @@ export default function ChooseScreen() {
         <View style={styles.container}>
             <View style={styles.content}>
                 <Text style={styles.title}>Hinzufügen</Text>
-                <Text style={styles.subtitle}>Wie möchtest du deine Pflanze erfassen?</Text>
+                <Text style={styles.subtitle}>
+                    Wie möchtest du deine Pflanze erfassen?
+                </Text>
 
                 <Link
                     href={{
@@ -26,7 +28,7 @@ export default function ChooseScreen() {
                             size={30}
                             color={colors.background.white}
                         />
-                        <Text style={styles.cameraText}>    Pflanze scannen</Text>
+                        <Text style={styles.cameraText}> Pflanze scannen</Text>
                     </Pressable>
                 </Link>
 
@@ -44,7 +46,10 @@ export default function ChooseScreen() {
                             size={25}
                             color={colors.text.main}
                         />
-                        <Text style={styles.skipText}>  Daten händisch eingeben</Text>
+                        <Text style={styles.skipText}>
+                            {' '}
+                            Daten händisch eingeben
+                        </Text>
                     </Pressable>
                 </Link>
             </View>
@@ -111,5 +116,5 @@ const styles = StyleSheet.create({
         color: '#444',
         fontSize: 16,
         fontWeight: '500',
-    }
+    },
 });

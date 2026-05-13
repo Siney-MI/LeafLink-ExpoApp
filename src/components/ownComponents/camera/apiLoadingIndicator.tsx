@@ -1,6 +1,6 @@
-import { Dimensions, StyleSheet, Text, View } from "react-native";
-import { Spinner } from "../../../components/ui/spinner";
-import { colors } from "../../../constants/colors";
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Spinner } from '../../../components/ui/spinner';
+import { colors } from '../../../constants/colors';
 
 interface APILoadingIndicatorProps {
     text: string;
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         borderRadius: 24,
         backgroundColor: colors.green.success300,
-        shadowColor: "#000",
+        shadowColor: '#000',
         shadowOffset: { width: 0, height: 10 },
         shadowOpacity: 0.15,
         shadowRadius: 12,
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         textAlign: 'center',
         letterSpacing: 0.3,
-    }
+    },
 });

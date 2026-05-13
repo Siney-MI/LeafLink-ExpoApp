@@ -16,7 +16,7 @@ export default function Camera() {
     // const [image, setImage] = useState<string | null>(null);
 
     const pickImageAlert = () => {
-                if (!uriLeaf) {
+        if (!uriLeaf) {
             Alert.alert(
                 'Bild mit Blättern auswählen',
                 'Wähle ein bild von der Pflanze aus, auf dem die Blätter zu sehen sind',
@@ -41,13 +41,17 @@ export default function Camera() {
                 ],
             );
         }
-    }
+    };
 
     const pickImage = async () => {
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        const permissionResult =
+            await ImagePicker.requestMediaLibraryPermissionsAsync();
 
         if (!permissionResult.granted) {
-            Alert.alert('Permission required', 'Permission to access the media library is required.');
+            Alert.alert(
+                'Permission required',
+                'Permission to access the media library is required.',
+            );
             return;
         }
 
@@ -65,7 +69,6 @@ export default function Camera() {
             setShowPictures(true);
         }
     };
-
 
     if (!permission) {
         return null;
@@ -220,7 +223,6 @@ export default function Camera() {
                     </View>
                 )}
                 <View style={styles.galleryShutterContainer}>
-
                     {/* ShutterButton */}
                     <View style={styles.shutterContainer}>
                         <Pressable onPress={takePicture}>
@@ -250,7 +252,8 @@ export default function Camera() {
                     <View style={styles.galleryContainer}>
                         <Pressable onPress={pickImageAlert}>
                             <Icons.image.Lib
-                                name={Icons.image.name} es
+                                name={Icons.image.name}
+                                es
                                 size={45}
                                 color={colors.background.white}
                             />
@@ -301,7 +304,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 30,
     },
-
 
     galleryShutterContainer: {
         position: 'absolute',

@@ -51,8 +51,10 @@ export default function AddPlant() {
     const inputAlive: boolean = true;
 
     // Helper states
-    const [showLoadingIndicator, setShowLoadingIndicator] = useState<boolean>(false)
-    const [loadingIndicatorText, setloadingIndicatorText] = useState<string>('')
+    const [showLoadingIndicator, setShowLoadingIndicator] =
+        useState<boolean>(false);
+    const [loadingIndicatorText, setloadingIndicatorText] =
+        useState<string>('');
 
     const db = getFirestore();
 
@@ -91,7 +93,6 @@ export default function AddPlant() {
     }
 
     async function identifyPlantWithAPI() {
-
         // Loading-Indicator soll angezeigt werden
         setShowLoadingIndicator(true);
         setloadingIndicatorText('Deine Pflanze wird bestimmt');
@@ -114,7 +115,8 @@ export default function AddPlant() {
 
         // Intervall fürs gießen mit Perenual bestimmen
         try {
-            const daysUntilWateringPerenual = await getPerenualWateringInformation(identifiedPlantname)
+            const daysUntilWateringPerenual =
+                await getPerenualWateringInformation(identifiedPlantname);
             // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
             if (daysUntilWateringPerenual !== '') {
                 setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
@@ -127,7 +129,7 @@ export default function AddPlant() {
                     setInputDaysUntilWatering(plantCareInfo.water_d);
                     setInputDaysUntilFertilising(plantCareInfo.fert_d);
                     setInputDaysUntilRepotting(plantCareInfo.repot_d);
-                    setInputLightRequired(plantCareInfo.light_percentage)
+                    setInputLightRequired(plantCareInfo.light_percentage);
 
                     // Loading-Indicator hiden
                     setShowLoadingIndicator(false);
@@ -142,7 +144,6 @@ export default function AddPlant() {
                 `Error while determine days until watering: ${error}`,
             );
         }
-
     }
 
     return (
@@ -150,13 +151,12 @@ export default function AddPlant() {
             {/* Loading-Indicator */}
             <Modal
                 transparent={true}
-                animationType='fade'
+                animationType="fade"
                 visible={showLoadingIndicator}
-                >
-
+            >
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
-            
+
             <ScrollView>
                 <View style={styles.containerTwoImages}>
                     <Image
@@ -174,13 +174,13 @@ export default function AddPlant() {
                 </View>
 
                 {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
-                {(params.uriLeaf || params.uriFlower) &&
+                {(params.uriLeaf || params.uriFlower) && (
                     // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
                     <Button
                         title="Identify Plant"
                         onPress={identifyPlantWithAPI}
                     ></Button>
-                }
+                )}
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                     style={styles.textInput}
