@@ -6,7 +6,6 @@ import {
     StyleSheet,
     Text,
     TextInput,
-    useColorScheme,
     View,
 } from 'react-native';
 import AppTabs from '../components/app-tabs';
@@ -16,7 +15,6 @@ import '../global.css';
 
 function Root() {
     const { user, loading, login, guest, signUp, logout } = useAuth();
-    const scheme = useColorScheme();
 
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
@@ -30,11 +28,6 @@ function Root() {
         return () => clearTimeout(id);
     }, [toast]);
 
-    const bgColor =
-        scheme === 'dark' ? colors.text.main : colors.background.background;
-    const textColor = colors.text.main;
-    const inputBorderColor = colors.green.success300;
-    const inputBgColor = colors.background.white;
     const buttonColor = colors.green.success300;
     const buttonTextColor = colors.background.white;
     const textColor2 = colors.text.secondary;
@@ -181,7 +174,7 @@ function Root() {
                                 </Text>
                             </Pressable>
                             <Text style={{ color: textColor2 }}>
-                                Noch kein Account?
+                                Noch keinen Account?
                                 <Text
                                     onPress={() => setIsRegistering(true)}
                                     style={{
@@ -189,13 +182,14 @@ function Root() {
                                         fontWeight: 'bold',
                                     }}
                                 >
+                                    {'  '}
                                     SIGN UP
                                 </Text>
                             </Text>
                         </>
                     ) : (
                         <Text style={{ color: textColor2 }}>
-                            Hast du schon ein Acount?
+                            Hast du schon einen Acount?
                             <Text
                                 onPress={() => setIsRegistering(false)}
                                 style={{
@@ -203,6 +197,7 @@ function Root() {
                                     fontWeight: 'bold',
                                 }}
                             >
+                                {'  '}
                                 LOGIN
                             </Text>
                         </Text>
