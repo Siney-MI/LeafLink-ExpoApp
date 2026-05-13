@@ -1,6 +1,7 @@
 import {
     addDoc,
     collection,
+    getDocs,
     getFirestore,
     limit,
     onSnapshot,
@@ -25,7 +26,9 @@ import { ThemedView } from '../components/themed-view';
 import { WebBadge } from '../components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
+import { useAuth } from '../context/auth-context';
 
 function getDevMenuHint() {
     if (Platform.OS === 'web') {
@@ -49,9 +52,10 @@ function getDevMenuHint() {
 
 export default function HomeScreen() {
     const [lastMessage, setLastMessage] = useState<string | null>(null);
-    const [loggedIn, setLoggedIn] = useState(false); // Simulierter Login-Status
+    const [showHouseholdModal, setShowHouseholdModal] = useState(true);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const user = useAuth();
 
     useEffect(() => {
         const db = getFirestore();
@@ -78,6 +82,48 @@ export default function HomeScreen() {
         return () => subscriber();
     }, []);
 
+    useEffect(() => {
+        const checkHouseholdStatus = async () => {
+            try {
+                const userHouseholds =
+                    await AsyncStorage.getItem('@userHouseholds');
+                const currentHousehold =
+                    await AsyncStorage.getItem('@currentHousehold');
+
+                // Falls KEIN aktueller Haushalt UND KEINE Haushalts-IDs → Modal anzeigen
+                if (!userHouseholds && !currentHousehold) {
+                    // setShowHouseholdModal(true);
+                    return;
+                }
+
+                // Falls @userHouseholds existiert, prüfe alle Haushalte, ob der User Mitglied ist
+                if (userHouseholds) {
+                    const db = getFirestore();
+                    let isMemberOfAnyHousehold = false;
+
+                    const housesSnapshot = await getDocs(
+                        collection(db, 'houses'),
+                    );
+                    for (const houseDoc of housesSnapshot.docs) {
+                        const householdData = houseDoc.data();
+                        if (householdData?.members?.includes(user?.uid)) {
+                            isMemberOfAnyHousehold = true;
+                            break;
+                        }
+                    }
+
+                    setShowHouseholdModal(!isMemberOfAnyHousehold);
+                } else {
+                    setShowHouseholdModal(true);
+                }
+            } catch (error) {
+                console.error('Fehler in checkHouseholdStatus:', error);
+                setShowHouseholdModal(true);
+            }
+        };
+        checkHouseholdStatus();
+    }, [user]);
+
     const testAddDocument = async () => {
         setLoading(true);
         setError(null);
@@ -101,10 +147,10 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-                {!loggedIn && (
+                {showHouseholdModal && (
                     <HouseholdModal
-                        isVisible={!loggedIn}
-                        onClose={() => setLoggedIn(true)}
+                        isVisible={showHouseholdModal}
+                        onClose={() => setShowHouseholdModal(false)}
                         userId={'exampleUserId'}
                     />
                 )}
@@ -126,7 +172,7 @@ export default function HomeScreen() {
                         </ThemedText>
                     ) : (
                         <ThemedText type="code" style={styles.lastMessage}>
-                            {'Connecting...'}
+                            {lastMessage ?? 'Connecting...'}
                         </ThemedText>
                     )}
 

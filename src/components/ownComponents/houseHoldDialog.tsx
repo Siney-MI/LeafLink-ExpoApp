@@ -1,10 +1,15 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+    FieldValue,
     addDoc,
     collection,
+    doc,
     getFirestore,
+    setDoc,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
+    Alert,
     Modal,
     ScrollView,
     StyleSheet,
@@ -25,6 +30,7 @@ export interface Household {
     household_name: string;
     household_password: string;
     owner: string; // User ID
+    members: string[]; // Array von User IDs
     rooms: string[];
 }
 
@@ -33,7 +39,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
-    const [rooms, setRooms] = useState<string[]>(['Wohnzimmer']); // Initialer Raum
+    const [rooms, setRooms] = useState<string[]>(['Wohnzimmer']);
 
     const [joinId, setJoinId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
@@ -45,18 +51,82 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         setRooms(newRooms);
     };
 
+    const saveHouseholdLocally = async (
+        householdId: string,
+        householdName: string,
+    ) => {
+        if (!householdId) {
+            // 👈 Prüfe, ob householdId existiert
+            console.error('❌ householdId ist undefined!');
+            return;
+        }
+        try {
+            const userHouseholds =
+                await AsyncStorage.getItem('@userHouseholds');
+            const currentHouseholds = userHouseholds
+                ? JSON.parse(userHouseholds)
+                : [];
+
+            const newHousehold = { householdId, name: householdName };
+            if (
+                !currentHouseholds.some(
+                    (h: any) => h.householdId === householdId,
+                )
+            ) {
+                await AsyncStorage.setItem(
+                    '@userHouseholds',
+                    JSON.stringify([...currentHouseholds, newHousehold]),
+                );
+            }
+            await AsyncStorage.setItem(
+                '@currentHousehold',
+                JSON.stringify(newHousehold),
+            );
+        } catch (error) {
+            console.error('Fehler:', error);
+        }
+    };
+
     const handleCreate = async () => {
-        const householdData: Household = {
-            household_id: Math.random().toString(36).substr(2, 9), // Beispiel ID Generierung
-            household_name: name,
-            household_password: password,
-            owner: userId,
-            rooms: rooms.filter((r) => r.trim() !== ''),
-        };
-        console.log('Sende an Firebase:', householdData);
-        const db = getFirestore();
-        await addDoc(collection(db, 'houses'), householdData);
-        onClose();
+        if (!name.trim() || !password.trim()) {
+            Alert.alert('Fehler', 'Name und Passwort sind Pflichtfelder.');
+            return;
+        }
+
+        try {
+            const db = getFirestore();
+            const householdData: Household = {
+                household_id: Math.random().toString(36).substr(2, 9),
+                household_name: name,
+                household_password: password,
+                owner: userId,
+                members: [userId],
+                rooms: rooms.filter((r) => r.trim() !== ''),
+            };
+
+            await addDoc(collection(db, 'houses'), householdData);
+            await saveHouseholdLocally(householdData.household_id, name);
+
+            await setDoc(
+                doc(db, 'users', userId),
+                {
+                    currentHousehold: householdData.household_id,
+                    households: FieldValue.arrayUnion(
+                        householdData.household_id,
+                    ),
+                },
+                { merge: true },
+            );
+
+            Alert.alert(
+                'Erfolg!',
+                `Haushalt "${name}" erstellt!\nHaushalts-ID: ${householdData.household_id}`,
+                [{ text: 'OK', onPress: onClose }],
+            );
+        } catch (error) {
+            console.error('Fehler:', error);
+            Alert.alert('Fehler', 'Haushalt konnte nicht erstellt werden.');
+        }
     };
 
     return (
@@ -82,6 +152,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                 Erstellen
                             </Text>
                         </TouchableOpacity>
+
                         <TouchableOpacity
                             onPress={() => setMode('join')}
                             style={[
