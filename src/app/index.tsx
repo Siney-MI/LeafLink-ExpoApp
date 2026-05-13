@@ -19,7 +19,6 @@ import {
     TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '../context/auth-context';
 
 import { AnimatedIcon } from '../components/animated-icon';
 import { HintRow } from '../components/hint-row';
@@ -56,8 +55,6 @@ export default function HomeScreen() {
     const [loggedIn, setLoggedIn] = useState(false); // Simulierter Login-Status
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const { user } = useAuth();
-    const [showHouseholdModal, setShowHouseholdModal] = useState(false);
 
     useEffect(() => {
         const db = getFirestore();
@@ -152,11 +149,11 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-                {showHouseholdModal && (
+                {!loggedIn && (
                     <HouseholdModal
-                        isVisible={showHouseholdModal}
-                        onClose={() => setShowHouseholdModal(false)}
-                        userId={user?.uid || 'unknown_user'}
+                        isVisible={!loggedIn}
+                        onClose={() => setLoggedIn(true)}
+                        userId={'exampleUserId'}
                     />
                 )}
                 <ThemedView style={styles.heroSection}>
@@ -177,7 +174,7 @@ export default function HomeScreen() {
                         </ThemedText>
                     ) : (
                         <ThemedText type="code" style={styles.lastMessage}>
-                            {'Connecting...'}
+                            {lastMessage ?? 'Connecting...'}
                         </ThemedText>
                     )}
 

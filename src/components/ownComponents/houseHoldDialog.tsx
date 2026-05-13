@@ -13,7 +13,6 @@ import {
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
-    Alert,
     Modal,
     ScrollView,
     StyleSheet,
@@ -34,7 +33,6 @@ export interface Household {
     household_name: string;
     household_password: string;
     owner: string; // User ID
-    members: string[]; // Array von User IDs
     rooms: string[];
 }
 
@@ -293,7 +291,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                     style={styles.input}
                                     value={joinId}
                                     onChangeText={setJoinId}
-                                    placeholder="Haushalts-ID eingeben"
+                                    placeholder="ID eingeben"
                                 />
 
                                 <Text style={styles.label}>Passwort</Text>
@@ -317,7 +315,9 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                         </TouchableOpacity>
                         <TouchableOpacity
                             onPress={
-                                mode === 'create' ? handleCreate : handleJoin
+                                mode === 'create'
+                                    ? handleCreate
+                                    : () => console.log('Join')
                             }
                             style={styles.submitButton}
                         >
