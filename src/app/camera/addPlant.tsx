@@ -1,0 +1,242 @@
+import {
+    addDoc,
+    collection,
+    getFirestore,
+    serverTimestamp,
+} from '@react-native-firebase/firestore';
+import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import {
+    Alert,
+    Button,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
+} from 'react-native';
+import { getWateringInfo } from '../../utils/gemini-api';
+import { identifyPlant } from '../../utils/identify-plant';
+
+export default function AddPlant() {
+    // get params from parent component (cameraScreen)
+    const params = useLocalSearchParams<{
+        uriLeaf: string;
+        uriFlower?: string;
+    }>();
+
+    // String states
+    const [inputName, setInputName] = useState<string>('');
+    const [inputDescription, setInputDescription] = useState<string>('');
+    const [inputRoomPosition, setInputRoomPosition] = useState<string>('');
+    const [inputSpecies, setInputSpecies] = useState<string>('');
+    const [inputHouseholdId, setInputHouseholdId] = useState<string>('');
+
+    // Numeric states (int64 and double)
+    const [inputDaysUntilFertilising, setInputDaysUntilFertilising] =
+        useState<number>(0);
+    const [inputDaysUntilRepotting, setInputDaysUntilRepotting] =
+        useState<number>(0);
+    const [inputDaysUntilWatering, setInputDaysUntilWatering] =
+        useState<number>(0);
+    const [inputHealth, setInputHealth] = useState<number>(10);
+    const [inputLevel, setInputLevel] = useState<number>(0);
+    const [inputLightRequired, setInputLightRequired] = useState<number>(0);
+
+    // Boolean state
+    const [inputAlive, setInputAlive] = useState<boolean>(true);
+
+    const db = getFirestore();
+
+    async function savePlant() {
+        try {
+            await addDoc(collection(db, 'Plants'), {
+                Name: inputName,
+                Description: inputDescription,
+                Alive: inputAlive,
+                Created_at: serverTimestamp(),
+                Days_until_fertilising: inputDaysUntilFertilising,
+                Days_until_repotting: inputDaysUntilRepotting,
+                Days_until_watering: inputDaysUntilWatering,
+                Health: inputHealth,
+                Level: inputLevel,
+                Light_required: inputLightRequired,
+                Room_position: inputRoomPosition,
+                Species: inputSpecies,
+                householdId: inputHouseholdId,
+            });
+
+            Alert.alert(
+                'Plant added',
+                'Yay! Your Plant has been added to your household :)',
+                [
+                    {
+                        text: 'Great!',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log('Plant added: ' + inputName);
+        } catch (error) {
+            console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`);
+        }
+    }
+
+    async function identifyPlantWithAPI() {
+        const identifiedPlantname = await identifyPlant(
+            params.uriLeaf,
+            params.uriFlower,
+        );
+
+        if (identifiedPlantname === '') {
+            return;
+        }
+        try {
+            const daysUntilWatering =
+                await getWateringInfo(identifiedPlantname);
+            setInputDaysUntilWatering(Number(daysUntilWatering));
+        } catch (error) {
+            throw new Error(
+                `Probably errror while casting AI-Answer to a number: ${error}`,
+            );
+        }
+    }
+
+    return (
+        <View>
+            <ScrollView>
+                <View style={styles.containerTwoImages}>
+                    <Image
+                        source={{ uri: params.uriLeaf }}
+                        contentFit="contain"
+                        style={{ width: 250, aspectRatio: 1 }}
+                    ></Image>
+                    {params.uriFlower && (
+                        <Image
+                            source={{ uri: params.uriFlower }}
+                            contentFit="contain"
+                            style={{ width: 250, aspectRatio: 1 }}
+                        ></Image>
+                    )}
+                </View>
+
+                <Button
+                    title="Identify Plant"
+                    onPress={identifyPlantWithAPI}
+                ></Button>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Fensterblatt"
+                    value={inputName}
+                    onChangeText={setInputName}
+                />
+
+                <Text style={styles.label}>Description</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Needs indirect light"
+                    value={inputDescription}
+                    onChangeText={setInputDescription}
+                />
+
+                <Text style={styles.label}>Species</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Monstera Deliciosa"
+                    value={inputSpecies}
+                    onChangeText={setInputSpecies}
+                />
+
+                <Text style={styles.label}>Room Position</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="e.g. Living Room North"
+                    value={inputRoomPosition}
+                    onChangeText={setInputRoomPosition}
+                />
+
+                <Text style={styles.label}>Household ID</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Enter Household ID"
+                    value={inputHouseholdId}
+                    onChangeText={setInputHouseholdId}
+                />
+
+                <Text style={styles.label}>Days until fertilising</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="14"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilFertilising)}
+                    onChangeText={(text) =>
+                        setInputDaysUntilFertilising(Number(text) || 0)
+                    }
+                />
+
+                <Text style={styles.label}>Days until repotting</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="728"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilRepotting)}
+                    onChangeText={(text) =>
+                        setInputDaysUntilRepotting(Number(text) || 0)
+                    }
+                />
+
+                <Text style={styles.label}>Days until watering</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="7"
+                    keyboardType="numeric"
+                    value={String(inputDaysUntilWatering)}
+                    onChangeText={(text) =>
+                        setInputDaysUntilWatering(Number(text) || 0)
+                    }
+                />
+
+                <Text style={styles.label}>Light Required (%)</Text>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="65"
+                    keyboardType="numeric"
+                    value={String(inputLightRequired)}
+                    onChangeText={(text) =>
+                        setInputLightRequired(Number(text) || 0)
+                    }
+                />
+                <View style={styles.saveButton}>
+                    <Button title="Save Plant" onPress={savePlant}></Button>
+                </View>
+            </ScrollView>
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    textInput: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 15,
+        backgroundColor: '#fff',
+    },
+    containerTwoImages: {
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+    },
+    label: {
+        fontSize: 14,
+        fontWeight: 'bold',
+        marginBottom: 5,
+        color: '#333',
+        marginLeft: 2, // Slight indent to align with text inside input
+    },
+    saveButton: {
+        marginBottom: 30,
+    },
+});

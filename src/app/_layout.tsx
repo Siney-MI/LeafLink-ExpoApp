@@ -19,6 +19,7 @@ function Root() {
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
     const [passConfirm, setPassConfirm] = useState('');
+    const [name, setName] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
 
@@ -130,6 +131,12 @@ function Root() {
                                 if (!isValidPassword(pass)) {
                                     setToast(
                                         'Passwort muss mindestens 6 Zeichen lang sein.',
+                                    );
+                                    return;
+                                }
+                                if (!name.trim()) {
+                                    setToast(
+                                        'Bitte geben Sie einen Namen ein.',
                                     );
                                     return;
                                 }
