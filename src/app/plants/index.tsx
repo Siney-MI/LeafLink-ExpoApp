@@ -1,26 +1,32 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    getDocs,
     getFirestore,
     onSnapshot,
     query,
     where,
-    getDocs,
 } from '@react-native-firebase/firestore';
-import { useEffect, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
+import { useCallback, useEffect, useState } from 'react';
+import {
+    FlatList,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 import { PlantFilter } from '../../components/global/plants/plantFilter';
 import PlantListEntry from '../../components/global/plants/plantListEntry';
 import SearchBarPlants from '../../components/global/searchBarPlants';
+import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
-import { Plant } from '../../database/types/Plants';
 import { colors } from '../../constants/colors';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Picker } from '@react-native-picker/picker';
 import { useAuth } from '../../context/auth-context';
-import { TouchableOpacity, Text } from 'react-native';
-import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
+import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
@@ -84,7 +90,7 @@ export default function PlantsScreen() {
         return () => unsubscribe();
     }, [db, currentHousehold?.householdId]);
 
-    const loadHouseholds = async () => {
+    const loadHouseholds = useCallback(async () => {
         try {
             const households = await AsyncStorage.getItem('@userHouseholds');
             const current = await AsyncStorage.getItem('@currentHousehold');
@@ -149,7 +155,7 @@ export default function PlantsScreen() {
                 let parsedCurrent = null;
                 try {
                     parsedCurrent = JSON.parse(current);
-                } catch (error) {
+                } catch {
                     // Es ist ein unformattierter String (nur die ID)
                     const currentId = current;
                     parsedCurrent = loadedHouseholdsWithNames.find(
@@ -173,11 +179,11 @@ export default function PlantsScreen() {
             setUserHouseholds([]);
             setCurrentHousehold(null);
         }
-    };
+    }, [user]);
 
     useEffect(() => {
         loadHouseholds();
-    }, [user, showHouseholdModal]);
+    }, [loadHouseholds]);
 
     function handleSearchBarResult(data: Plant[]) {
         setPlants(data);

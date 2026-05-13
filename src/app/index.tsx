@@ -1,9 +1,8 @@
 import {
     addDoc,
     collection,
-    getFirestore,
-    doc,
     getDocs,
+    getFirestore,
     limit,
     onSnapshot,
     orderBy,
@@ -27,8 +26,9 @@ import { ThemedView } from '../components/themed-view';
 import { WebBadge } from '../components/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
 
-import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
+import { useAuth } from '@/context/auth-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 
 function getDevMenuHint() {
     if (Platform.OS === 'web') {
@@ -52,9 +52,10 @@ function getDevMenuHint() {
 
 export default function HomeScreen() {
     const [lastMessage, setLastMessage] = useState<string | null>(null);
-    const [loggedIn, setLoggedIn] = useState(false); // Simulierter Login-Status
+    const [showHouseholdModal, setShowHouseholdModal] = useState(true);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const user = useAuth();
 
     useEffect(() => {
         const db = getFirestore();
@@ -91,15 +92,12 @@ export default function HomeScreen() {
 
                 // Falls KEIN aktueller Haushalt UND KEINE Haushalts-IDs → Modal anzeigen
                 if (!userHouseholds && !currentHousehold) {
-                    setShowHouseholdModal(true);
+                    // setShowHouseholdModal(true);
                     return;
                 }
 
                 // Falls @userHouseholds existiert, prüfe alle Haushalte, ob der User Mitglied ist
                 if (userHouseholds) {
-                    const householdIds = JSON.parse(userHouseholds).filter(
-                        (id: string) => id && typeof id === 'string',
-                    );
                     const db = getFirestore();
                     let isMemberOfAnyHousehold = false;
 
@@ -149,10 +147,10 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <SafeAreaView style={styles.safeArea}>
-                {!loggedIn && (
+                {showHouseholdModal && (
                     <HouseholdModal
-                        isVisible={!loggedIn}
-                        onClose={() => setLoggedIn(true)}
+                        isVisible={showHouseholdModal}
+                        onClose={() => setShowHouseholdModal(false)}
                         userId={'exampleUserId'}
                     />
                 )}

@@ -7,7 +7,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
@@ -26,7 +26,7 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
     const db = getFirestore();
     const { user } = useAuth();
 
-    const loadHouseholds = async () => {
+    const loadHouseholds = useCallback(async () => {
         try {
             const householdsData =
                 await AsyncStorage.getItem('@userHouseholds');
@@ -77,11 +77,11 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
             setHouseholds([]);
             setLoading(false);
         }
-    };
+    }, [user, db]);
 
     useEffect(() => {
         loadHouseholds();
-    }, [user]);
+    }, [loadHouseholds]);
 
     if (loading) {
         return <Spinner size="large" color="grey" />;

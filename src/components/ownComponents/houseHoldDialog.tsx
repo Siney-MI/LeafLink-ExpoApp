@@ -1,18 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+    FieldValue,
     addDoc,
     collection,
-    getFirestore,
-    getDocs,
-    updateDoc,
-    query,
-    where,
-    FieldValue,
     doc,
+    getFirestore,
     setDoc,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
+    Alert,
     Modal,
     ScrollView,
     StyleSheet,
@@ -33,6 +30,7 @@ export interface Household {
     household_name: string;
     household_password: string;
     owner: string; // User ID
+    members: string[]; // Array von User IDs
     rooms: string[];
 }
 
@@ -106,10 +104,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 rooms: rooms.filter((r) => r.trim() !== ''),
             };
 
-            const docRef = await addDoc(
-                collection(db, 'houses'),
-                householdData,
-            );
+            await addDoc(collection(db, 'houses'), householdData);
             await saveHouseholdLocally(householdData.household_id, name);
 
             await setDoc(
@@ -131,70 +126,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         } catch (error) {
             console.error('Fehler:', error);
             Alert.alert('Fehler', 'Haushalt konnte nicht erstellt werden.');
-        }
-    };
-
-    const handleJoin = async () => {
-        if (!joinId.trim() || !joinPassword.trim()) {
-            Alert.alert(
-                'Fehler',
-                'Haushalts-ID und Passwort sind Pflichtfelder.',
-            );
-            return;
-        }
-
-        try {
-            const db = getFirestore();
-            const housesRef = collection(db, 'houses');
-            const querySnapshot = await getDocs(
-                query(
-                    housesRef,
-                    where('household_id', '==', joinId),
-                    where('household_password', '==', joinPassword),
-                ),
-            );
-
-            if (querySnapshot.empty) {
-                Alert.alert(
-                    'Fehler',
-                    'Haushalt nicht gefunden oder falsches Passwort.',
-                );
-                return;
-            }
-
-            const householdDoc = querySnapshot.docs[0];
-            const householdData = householdDoc.data() as Household;
-
-            if (!householdData.members.includes(userId)) {
-                await updateDoc(householdDoc.ref, {
-                    members: FieldValue.arrayUnion(userId),
-                });
-            }
-
-            await saveHouseholdLocally(
-                householdData.household_id,
-                householdData.household_name,
-            );
-
-            await setDoc(
-                doc(db, 'users', userId),
-                {
-                    currentHousehold: householdData.household_id,
-                    households: FieldValue.arrayUnion(
-                        householdData.household_id,
-                    ),
-                },
-                { merge: true },
-            );
-
-            Alert.alert(
-                'Erfolg!',
-                `Du bist dem Haushalt "${householdData.household_name}" beigetreten!`,
-                [{ text: 'OK', onPress: onClose }],
-            );
-        } catch (error) {
-            console.error('Fehler:', error);
-            Alert.alert('Fehler', 'Beitritt fehlgeschlagen.');
         }
     };
 
