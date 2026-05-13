@@ -1,11 +1,11 @@
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons.';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Button, Pressable, StyleSheet, Text, View } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons.';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -13,32 +13,58 @@ export default function Camera() {
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
     const [uriFlower, setUriFlower] = useState<string | null>(null);
-    const [image, setImage] = useState<string | null>(null);
+    // const [image, setImage] = useState<string | null>(null);
 
- const pickImage = async () => {
-    // No permissions request is necessary for launching the image library.
-    // Manually request permissions for videos on iOS when `allowsEditing` is set to `false`
-    // and `videoExportPreset` is `'Passthrough'` (the default), ideally before launching the picker
-    // so the app users aren't surprised by a system dialog after picking a video.
-    // See "Invoke permissions for videos" sub section for more details.
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permissionResult.granted) {
-      Alert.alert('Permission required', 'Permission to access the media library is required.');
-      return;
+    const pickImageAlert = () => {
+                if (!uriLeaf) {
+            Alert.alert(
+                'Bild mit Blättern auswählen',
+                'Wähle ein bild von der Pflanze aus, auf dem die Blätter zu sehen sind',
+                [
+                    {
+                        text: 'Alles klar!',
+                        onPress: pickImage,
+                        style: 'cancel',
+                    },
+                ],
+            );
+        } else {
+            Alert.alert(
+                'Bild mit der Blüte auswählen',
+                'Wähle ein bild von der Pflanze aus, auf dem die Büte zu sehen ist',
+                [
+                    {
+                        text: 'Alles klar!',
+                        onPress: pickImage,
+                        style: 'cancel',
+                    },
+                ],
+            );
+        }
     }
 
-    let result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 1,
-    });
+    const pickImage = async () => {
+        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    if (!result.canceled) {
-      setImage(result.assets[0].uri);
-    }
-  };
+        if (!permissionResult.granted) {
+            Alert.alert('Permission required', 'Permission to access the media library is required.');
+            return;
+        }
+
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            quality: 1,
+        });
+
+        if (!result.canceled && !uriLeaf) {
+            setUriLeaf(result.assets[0].uri);
+            setShowPictures(true);
+        } else if (!result.canceled && uriLeaf) {
+            setUriFlower(result.assets[0].uri);
+            setShowPictures(true);
+        }
+    };
 
 
     if (!permission) {
@@ -193,7 +219,7 @@ export default function Camera() {
                         </Text>
                     </View>
                 )}
-                    <View style ={styles.galleryShutterContainer}>
+                <View style={styles.galleryShutterContainer}>
 
                     {/* ShutterButton */}
                     <View style={styles.shutterContainer}>
@@ -219,19 +245,19 @@ export default function Camera() {
                             )}
                         </Pressable>
                     </View>
-                    
-                     {/* Galerie Box */}
+
+                    {/* Galerie Box */}
                     <View style={styles.galleryContainer}>
-                     <Pressable onPress={pickImage}>
+                        <Pressable onPress={pickImageAlert}>
                             <Icons.image.Lib
-                                name={Icons.image.name}es
+                                name={Icons.image.name} es
                                 size={45}
                                 color={colors.background.white}
                             />
                         </Pressable>
+                    </View>
                 </View>
-                </View>
-                </View>
+            </View>
         );
     };
 
@@ -276,7 +302,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 30,
     },
 
-    
+
     galleryShutterContainer: {
         position: 'absolute',
         bottom: 20,

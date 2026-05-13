@@ -7,7 +7,7 @@ import {
 } from '@react-native-firebase/firestore';
 import { useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { Button, ButtonIcon, ButtonText } from '../../../components/ui/button';
+import { Button, ButtonIcon, ButtonText } from '../../ui/button';
 import { Plant } from '../../../database/types/Plants';
 
 interface PlantFilterProps {

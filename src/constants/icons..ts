@@ -4,6 +4,7 @@ import {
     Feather,
     FontAwesome,
     FontAwesome5,
+    FontAwesome6,
     Foundation,
     Ionicons,
     MaterialCommunityIcons,
@@ -35,6 +36,8 @@ export const Icons = {
     flower: { Lib: MaterialCommunityIcons, name: 'flower-poppy' },
     bug: { Lib: Ionicons, name: 'bug-outline' },
     image: { Lib: Octicons, name: 'file-media' },
+    magnifyScan: { Lib: MaterialCommunityIcons, name: 'magnify-scan' },
+    penToSquare: { Lib: FontAwesome6, name: 'pen-to-square' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen

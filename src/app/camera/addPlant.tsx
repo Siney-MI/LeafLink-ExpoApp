@@ -146,11 +146,15 @@ export default function AddPlant() {
                         ></Image>
                     )}
                 </View>
-
-                <Button
-                    title="Identify Plant"
-                    onPress={identifyPlantWithAPI}
-                ></Button>
+                
+                {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
+                { (params.uriLeaf || params.uriFlower) &&
+                    // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
+                    <Button
+                        title="Identify Plant"
+                        onPress={identifyPlantWithAPI}
+                    ></Button>
+                }
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                     style={styles.textInput}

@@ -17,9 +17,9 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import { PlantFilter } from '../../components/global/plants/plantFilter';
-import PlantListEntry from '../../components/global/plants/plantListEntry';
-import SearchBarPlants from '../../components/global/searchBarPlants';
+import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
+import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
+import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
