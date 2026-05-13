@@ -43,7 +43,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
-    const [rooms, setRooms] = useState<string[]>(['Wohnzimmer']); // Initialer Raum
+    const [rooms, setRooms] = useState<string[]>(['Wohnzimmer']);
 
     const [joinId, setJoinId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
@@ -82,7 +82,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                     JSON.stringify([...currentHouseholds, newHousehold]),
                 );
             }
-            // 👇 NEU: Speichere aktuellen Haushalt mit name!
             await AsyncStorage.setItem(
                 '@currentHousehold',
                 JSON.stringify(newHousehold),
@@ -105,7 +104,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 household_name: name,
                 household_password: password,
                 owner: userId,
-                members: [userId], // ✅ Ersteller als erstes Mitglied
+                members: [userId],
                 rooms: rooms.filter((r) => r.trim() !== ''),
             };
 
@@ -113,15 +112,17 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 collection(db, 'houses'),
                 householdData,
             );
-            await saveHouseholdLocally(householdData.household_id, name); // ✅ Speichern ohne inviteCode
+            await saveHouseholdLocally(householdData.household_id, name);
 
             await setDoc(
                 doc(db, 'users', userId),
                 {
                     currentHousehold: householdData.household_id,
-                    households: FieldValue.arrayUnion(householdData.household_id)
+                    households: FieldValue.arrayUnion(
+                        householdData.household_id,
+                    ),
                 },
-                { merge: true }
+                { merge: true },
             );
 
             Alert.alert(
@@ -146,7 +147,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
         try {
             const db = getFirestore();
-            const housesRef = collection(db, 'houses'); // ✅ Modular API
+            const housesRef = collection(db, 'houses');
             const querySnapshot = await getDocs(
                 query(
                     housesRef,
@@ -168,7 +169,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
             if (!householdData.members.includes(userId)) {
                 await updateDoc(householdDoc.ref, {
-                    members: FieldValue.arrayUnion(userId), // ✅ FieldValue direkt nutzen
+                    members: FieldValue.arrayUnion(userId),
                 });
             }
 
@@ -181,9 +182,11 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 doc(db, 'users', userId),
                 {
                     currentHousehold: householdData.household_id,
-                    households: FieldValue.arrayUnion(householdData.household_id)
+                    households: FieldValue.arrayUnion(
+                        householdData.household_id,
+                    ),
                 },
-                { merge: true }
+                { merge: true },
             );
 
             Alert.alert(
@@ -203,7 +206,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 <View style={styles.modalView}>
                     {/* Tab Switcher */}
                     <View style={styles.tabContainer}>
-                        {/* ✅ Tab "Erstellen": Nur Mode ändern (kein handleCreate Aufruf!) */}
                         <TouchableOpacity
                             onPress={() => setMode('create')}
                             style={[
@@ -222,7 +224,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                             </Text>
                         </TouchableOpacity>
 
-                        {/* ✅ Tab "Beitreten": Nur Mode ändern (bereits korrekt) */}
                         <TouchableOpacity
                             onPress={() => setMode('join')}
                             style={[
@@ -314,7 +315,6 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                         >
                             <Text>Abbrechen</Text>
                         </TouchableOpacity>
-                        {/* ✅ Submit-Button: Ruft handleCreate/handleJoin erst beim Klick auf! */}
                         <TouchableOpacity
                             onPress={
                                 mode === 'create' ? handleCreate : handleJoin

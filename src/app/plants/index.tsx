@@ -50,9 +50,7 @@ export default function PlantsScreen() {
         }
     };
 
-    // fetching Plants collection
     useEffect(() => {
-        // Wenn kein Haushalt ausgewählt ist, lade keine Pflanzen
         if (!currentHousehold?.householdId) {
             setPlants([]);
             setLoading(false);
@@ -63,7 +61,7 @@ export default function PlantsScreen() {
 
         const q = query(
             colRef,
-            where('householdId', '==', currentHousehold.householdId), // 🔥 WICHTIG: Filter nach Haushalt
+            where('householdId', '==', currentHousehold.householdId),
         );
 
         const unsubscribe = onSnapshot(
@@ -84,7 +82,7 @@ export default function PlantsScreen() {
         );
 
         return () => unsubscribe();
-    }, [db, currentHousehold?.householdId]); // 👈 Abhängigkeit hinzufügen: currentHousehold
+    }, [db, currentHousehold?.householdId]);
 
     const loadHouseholds = async () => {
         try {
@@ -92,11 +90,16 @@ export default function PlantsScreen() {
             const current = await AsyncStorage.getItem('@currentHousehold');
             const db = getFirestore();
 
-            let loadedHouseholdsWithNames: { householdId: string, name: string }[] = [];
+            let loadedHouseholdsWithNames: {
+                householdId: string;
+                name: string;
+            }[] = [];
             if (households) {
                 const householdObjects = JSON.parse(households);
                 const householdIds = householdObjects
-                    .map((h: any) => typeof h === 'string' ? h : h.householdId)
+                    .map((h: any) =>
+                        typeof h === 'string' ? h : h.householdId,
+                    )
                     .filter((id: string) => id && typeof id === 'string');
                 const fetchedHouseholds = await Promise.all(
                     householdIds.map(async (id: string) => {
@@ -127,12 +130,17 @@ export default function PlantsScreen() {
                             );
                             return null;
                         }
-                    })
+                    }),
                 );
-                loadedHouseholdsWithNames = fetchedHouseholds.filter((h) => h !== null) as { householdId: string, name: string }[];
+                loadedHouseholdsWithNames = fetchedHouseholds.filter(
+                    (h) => h !== null,
+                ) as { householdId: string; name: string }[];
                 setUserHouseholds(loadedHouseholdsWithNames);
                 // Optional: Speichere normalisierte Liste zurück
-                await AsyncStorage.setItem('@userHouseholds', JSON.stringify(loadedHouseholdsWithNames));
+                await AsyncStorage.setItem(
+                    '@userHouseholds',
+                    JSON.stringify(loadedHouseholdsWithNames),
+                );
             } else {
                 setUserHouseholds([]);
             }
@@ -144,13 +152,21 @@ export default function PlantsScreen() {
                 } catch (error) {
                     // Es ist ein unformattierter String (nur die ID)
                     const currentId = current;
-                    parsedCurrent = loadedHouseholdsWithNames.find(h => h.householdId === currentId);
+                    parsedCurrent = loadedHouseholdsWithNames.find(
+                        (h) => h.householdId === currentId,
+                    );
                     if (!parsedCurrent) {
-                        parsedCurrent = { householdId: currentId, name: 'Unbenannter Haushalt' };
+                        parsedCurrent = {
+                            householdId: currentId,
+                            name: 'Unbenannter Haushalt',
+                        };
                     }
                 }
                 setCurrentHousehold(parsedCurrent);
-                await AsyncStorage.setItem('@currentHousehold', JSON.stringify(parsedCurrent));
+                await AsyncStorage.setItem(
+                    '@currentHousehold',
+                    JSON.stringify(parsedCurrent),
+                );
             }
         } catch (error) {
             console.error('Fehler beim Laden der Haushalte:', error);
@@ -159,13 +175,11 @@ export default function PlantsScreen() {
         }
     };
 
-    // 👇 useEffect ruft jetzt nur noch loadHouseholds auf
     useEffect(() => {
         loadHouseholds();
-    }, [user, showHouseholdModal]); // 👈 Abhängigkeiten
+    }, [user, showHouseholdModal]);
 
     function handleSearchBarResult(data: Plant[]) {
-        // console.log(data[0]?.Name)
         setPlants(data);
     }
 
@@ -298,7 +312,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#0a5800',
         width: 26,
         height: 26,
-        borderRadius: 18, // Rund wie ein Kreis
+        borderRadius: 18,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -326,7 +340,7 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     householdPicker: {
-        width: 150, // oder eine passende Breite
+        width: 150,
         height: 40,
         marginRight: 10,
     },

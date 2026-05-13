@@ -106,7 +106,6 @@ export default function HomeScreen() {
                     const db = getFirestore();
                     let isMemberOfAnyHousehold = false;
 
-                    // 👇 Lade ALLE Haushalte und prüfe, ob user.uid in members ist
                     const housesSnapshot = await getDocs(
                         collection(db, 'houses'),
                     );
@@ -114,7 +113,7 @@ export default function HomeScreen() {
                         const householdData = houseDoc.data();
                         if (householdData?.members?.includes(user?.uid)) {
                             isMemberOfAnyHousehold = true;
-                            break; // User ist Mitglied in mindestens einem Haushalt
+                            break;
                         }
                     }
 

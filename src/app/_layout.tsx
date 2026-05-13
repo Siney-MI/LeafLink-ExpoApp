@@ -48,13 +48,19 @@ function Root() {
                         const households = userData.households || [];
 
                         if (currentHousehold) {
-                            await AsyncStorage.setItem('@currentHousehold', currentHousehold);
+                            await AsyncStorage.setItem(
+                                '@currentHousehold',
+                                currentHousehold,
+                            );
                         } else {
                             await AsyncStorage.removeItem('@currentHousehold');
                         }
 
                         if (households.length > 0) {
-                            await AsyncStorage.setItem('@userHouseholds', JSON.stringify(households));
+                            await AsyncStorage.setItem(
+                                '@userHouseholds',
+                                JSON.stringify(households),
+                            );
                         } else {
                             await AsyncStorage.removeItem('@userHouseholds');
                         }
@@ -65,7 +71,10 @@ function Root() {
                         // });
                     }
                 } else {
-                    console.log('No user data found in Firestore for uid:', user.uid);
+                    console.log(
+                        'No user data found in Firestore for uid:',
+                        user.uid,
+                    );
                 }
             } catch (err) {
                 console.error('Error fetching user data from Firestore:', err);
