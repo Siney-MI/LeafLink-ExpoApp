@@ -9,8 +9,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
-    Button,
     Modal,
+    Pressable,
     ScrollView,
     StyleSheet,
     Text,
@@ -18,6 +18,8 @@ import {
     View,
 } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import getPerenualWateringInformation from '../../utils/perenual';
@@ -147,7 +149,7 @@ export default function AddPlant() {
     }
 
     return (
-        <View>
+        <View style={styles.mainContainer}>
             {/* Loading-Indicator */}
             <Modal
                 transparent={true}
@@ -158,141 +160,269 @@ export default function AddPlant() {
             </Modal>
 
             <ScrollView>
-                <View style={styles.containerTwoImages}>
-                    <Image
-                        source={{ uri: params.uriLeaf }}
-                        contentFit="contain"
-                        style={{ width: 250, aspectRatio: 1 }}
-                    ></Image>
-                    {params.uriFlower && (
-                        <Image
-                            source={{ uri: params.uriFlower }}
-                            contentFit="contain"
-                            style={{ width: 250, aspectRatio: 1 }}
-                        ></Image>
+                <View style={styles.imageHeader}>
+                    {params.uriLeaf ? (
+                        <>
+                            <Image
+                                source={{ uri: params.uriLeaf }}
+                                contentFit="cover"
+                                style={styles.image}
+                            />
+                            {params.uriFlower && (
+                                <Image
+                                    source={{ uri: params.uriFlower }}
+                                    contentFit="cover"
+                                    style={styles.image}
+                                />
+                            )}
+                        </>
+                    ) : (
+                        <View style={styles.placeholderContainer}>
+                            <Icons.fullFlower.Lib
+                                name={Icons.fullFlower.name}
+                                size={60}
+                                color={colors.green.success700}
+                            />
+                        </View>
                     )}
                 </View>
 
                 {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
                 {(params.uriLeaf || params.uriFlower) && (
                     // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
-                    <Button
-                        title="Identify Plant"
+                    <Pressable
+                        style={styles.identifyBtn}
                         onPress={identifyPlantWithAPI}
-                    ></Button>
+                    >
+                        <Icons.sparkles.Lib
+                            name="sparkles"
+                            size={20}
+                            color={colors.background.white}
+                        />
+                        <Text style={styles.identifyBtnText}>
+                            Pflanze automatisch bestimmen
+                        </Text>
+                    </Pressable>
                 )}
-                <Text style={styles.label}>Name</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="e.g. Fensterblatt"
-                    value={inputName}
-                    onChangeText={setInputName}
-                />
+                <View style={styles.formContainer}>
+                    <Text style={styles.sectionTitle}>Pflanzen Details</Text>
 
-                <Text style={styles.label}>Description</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="e.g. Needs indirect light"
-                    value={inputDescription}
-                    onChangeText={setInputDescription}
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Name</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Fensterblatt"
+                            value={inputName}
+                            onChangeText={setInputName}
+                        />
+                    </View>
 
-                <Text style={styles.label}>Species</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="e.g. Monstera Deliciosa"
-                    value={inputSpecies}
-                    onChangeText={setInputSpecies}
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Beschreibung</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. braucht indirektes Licht"
+                            value={inputDescription}
+                            onChangeText={setInputDescription}
+                        />
+                    </View>
 
-                <Text style={styles.label}>Room Position</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="e.g. Living Room North"
-                    value={inputRoomPosition}
-                    onChangeText={setInputRoomPosition}
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Spezies</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Monstera Deliciosa"
+                            value={inputSpecies}
+                            onChangeText={setInputSpecies}
+                        />
+                    </View>
 
-                <Text style={styles.label}>Household ID</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="Enter Household ID"
-                    value={inputHouseholdId}
-                    onChangeText={setInputHouseholdId}
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Raum Position</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Wohnzimmer"
+                            value={inputRoomPosition}
+                            onChangeText={setInputRoomPosition}
+                        />
+                    </View>
 
-                <Text style={styles.label}>Days until fertilising</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="14"
-                    keyboardType="numeric"
-                    value={String(inputDaysUntilFertilising)}
-                    onChangeText={(text) =>
-                        setInputDaysUntilFertilising(Number(text) || 0)
-                    }
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Haushalt ID</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="Gib die Haushalts ID ein"
+                            value={inputHouseholdId}
+                            onChangeText={setInputHouseholdId}
+                        />
+                    </View>
 
-                <Text style={styles.label}>Days until repotting</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="728"
-                    keyboardType="numeric"
-                    value={String(inputDaysUntilRepotting)}
-                    onChangeText={(text) =>
-                        setInputDaysUntilRepotting(Number(text) || 0)
-                    }
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Gießen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="7"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilWatering)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilWatering(Number(text) || 0)
+                            }
+                        />
+                    </View>
 
-                <Text style={styles.label}>Days until watering</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="7"
-                    keyboardType="numeric"
-                    value={String(inputDaysUntilWatering)}
-                    onChangeText={(text) =>
-                        setInputDaysUntilWatering(Number(text) || 0)
-                    }
-                />
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Düngen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="14"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilFertilising)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilFertilising(Number(text) || 0)
+                            }
+                        />
+                    </View>
 
-                <Text style={styles.label}>Light Required (%)</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="65"
-                    keyboardType="numeric"
-                    value={String(inputLightRequired)}
-                    onChangeText={(text) =>
-                        setInputLightRequired(Number(text) || 0)
-                    }
-                />
-                <View style={styles.saveButton}>
-                    <Button title="Save Plant" onPress={savePlant}></Button>
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Umtopfen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="728"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilRepotting)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilRepotting(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Licht benötigt (%)</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="65"
+                            keyboardType="numeric"
+                            value={String(inputLightRequired)}
+                            onChangeText={(text) =>
+                                setInputLightRequired(Number(text) || 0)
+                            }
+                        />
+                    </View>
                 </View>
+                <Pressable style={styles.saveBtn} onPress={savePlant}>
+                    <Text style={styles.saveBtnText}>Pflanze speichern</Text>
+                </Pressable>
             </ScrollView>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    textInput: {
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 8,
-        padding: 10,
-        marginBottom: 15,
-        backgroundColor: '#fff',
+    mainContainer: {
+        flex: 1,
+        backgroundColor: colors.background.white,
     },
-    containerTwoImages: {
+    scrollContent: {
+        paddingBottom: 40,
+    },
+
+    imageHeader: {
         flexDirection: 'row',
-        justifyContent: 'flex-start',
+        justifyContent: 'center',
+        gap: 15,
+        padding: 20,
+        backgroundColor: colors.background.white,
+        borderBottomLeftRadius: 30,
+        borderBottomRightRadius: 30,
+        elevation: 4,
+        shadowColor: colors.black.black,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+    },
+    image: {
+        width: 160,
+        height: 160,
+        borderRadius: 10,
+        backgroundColor: colors.background.background,
+    },
+    placeholderContainer: {
+        width: 150,
+        height: 150,
+        borderRadius: 15,
+        backgroundColor: colors.background.background,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+        borderStyle: 'dashed',
+    },
+
+    identifyBtn: {
+        flexDirection: 'row',
+        backgroundColor: colors.green.success700,
+        marginHorizontal: 25,
+        padding: 15,
+        marginTop: 10,
+        borderRadius: 15,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+        elevation: 5,
+    },
+    identifyBtnText: {
+        color: colors.background.white,
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    formContainer: {
+        padding: 25,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.green.success700,
+        marginBottom: 15,
+    },
+    inputWrapper: {
+        marginBottom: 15,
+        flex: 1,
     },
     label: {
-        fontSize: 14,
-        fontWeight: 'bold',
-        marginBottom: 5,
-        color: '#333',
-        marginLeft: 2, // Slight indent to align with text inside input
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#666',
+        marginBottom: 6,
+        marginLeft: 4,
     },
-    saveButton: {
-        marginBottom: 30,
+    textInput: {
+        backgroundColor: colors.background.white,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+        borderRadius: 12,
+        padding: 12,
+        fontSize: 15,
+        color: colors.text.secondary,
+    },
+    row: {
+        flexDirection: 'row',
+        gap: 15,
+    },
+    saveBtn: {
+        backgroundColor: colors.green.success700,
+        marginHorizontal: 25,
+        padding: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    saveBtnText: {
+        color: colors.background.white,
+        fontSize: 18,
+        fontWeight: 'bold',
     },
 });

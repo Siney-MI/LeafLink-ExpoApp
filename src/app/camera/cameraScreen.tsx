@@ -299,10 +299,10 @@ export default function Camera() {
                                     { backgroundColor: colors.error.error100 },
                                 ]}
                             >
-                                <Icons.close.Lib
-                                    name="close"
-                                    size={16}
-                                    color={colors.error.brown}
+                                <Icons.fullFlower.Lib
+                                    name="flower"
+                                    size={20}
+                                    color={colors.error.red}
                                 />
                             </View>
                             <Text
@@ -313,7 +313,7 @@ export default function Camera() {
                             >
                                 {!uriFlower
                                     ? 'Ohne Blüte fortfahren'
-                                    : 'Analysieren ➜'}
+                                    : 'Weiter zu den Details '}
                             </Text>
                         </Pressable>
                     </Link>

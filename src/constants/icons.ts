@@ -39,6 +39,8 @@ export const Icons = {
     magnifyScan: { Lib: MaterialCommunityIcons, name: 'magnify-scan' },
     penToSquare: { Lib: FontAwesome6, name: 'pen-to-square' },
     close: { Lib: AntDesign, name: 'close' },
+    sparkles: { Lib: Ionicons, name: 'sparkles' },
+    fullFlower: { Lib: MaterialCommunityIcons, name: 'flower' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
