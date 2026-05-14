@@ -33,11 +33,12 @@ export const Icons = {
     droplet: { Lib: Feather, name: 'droplet' },
     play: { Lib: Feather, name: 'play' },
     pot: { Lib: MaterialCommunityIcons, name: 'pot-outline' },
-    flower: { Lib: MaterialCommunityIcons, name: 'flower-poppy' },
+    flower: { Lib: Entypo, name: 'flower' },
     bug: { Lib: Ionicons, name: 'bug-outline' },
     image: { Lib: Octicons, name: 'file-media' },
     magnifyScan: { Lib: MaterialCommunityIcons, name: 'magnify-scan' },
     penToSquare: { Lib: FontAwesome6, name: 'pen-to-square' },
+    close: { Lib: AntDesign, name: 'close' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
