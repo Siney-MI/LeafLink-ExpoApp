@@ -14,10 +14,10 @@ export default function AppTabs() {
             indicatorColor="#E8F5E9"
             labelStyle={{ selected: { color: colors.text } }}
         >
-            <NativeTabs.Trigger name="settings">
-                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="index">
+                <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/settings.png')}
+                    src={require('@/assets/images/tabIcons/homeGoogle.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
@@ -30,14 +30,6 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="index">
-                <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-                <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/homeGoogle.png')}
-                    renderingMode="template"
-                />
-            </NativeTabs.Trigger>
-
             <NativeTabs.Trigger name="plants">
                 <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
@@ -45,6 +37,14 @@ export default function AppTabs() {
                     renderingMode="template"
                 />
                 {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
+            </NativeTabs.Trigger>
+
+            <NativeTabs.Trigger name="settings">
+                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    src={require('@/assets/images/tabIcons/settings.png')}
+                    renderingMode="template"
+                />
             </NativeTabs.Trigger>
         </NativeTabs>
     );

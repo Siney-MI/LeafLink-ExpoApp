@@ -16,7 +16,7 @@ import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
 
 function Root() {
-    const { user, loading, login, guest, signUp, logout } = useAuth();
+    const { user, loading, login, guest, signUp } = useAuth();
 
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
@@ -31,7 +31,6 @@ function Root() {
     }, [toast]);
 
     const buttonColor = colors.green.success300;
-    const buttonTextColor = colors.background.white;
     const textColor2 = colors.text.secondary;
 
     const isValidEmail = (email: string): boolean => {
@@ -278,26 +277,6 @@ function Root() {
     return (
         <View style={{ flex: 1 }}>
             <AppTabs />
-            <Pressable
-                style={{
-                    backgroundColor: colors.error.red,
-                    padding: 12,
-                    alignItems: 'center',
-                    borderRadius: 8,
-                    margin: 10,
-                }}
-                onPress={logout}
-            >
-                <Text
-                    style={{
-                        color: buttonTextColor,
-                        fontSize: 14,
-                        fontWeight: 'bold',
-                    }}
-                >
-                    Logout
-                </Text>
-            </Pressable>
         </View>
     );
 }
