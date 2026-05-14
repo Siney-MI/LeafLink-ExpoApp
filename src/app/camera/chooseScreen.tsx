@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons.';
+import { Icons } from '../../constants/icons';
 
 const { width } = Dimensions.get('window');
 
