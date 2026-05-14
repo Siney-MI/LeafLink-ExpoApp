@@ -52,10 +52,10 @@ function getDevMenuHint() {
 
 export default function HomeScreen() {
     const [lastMessage, setLastMessage] = useState<string | null>(null);
-    const [showHouseholdModal, setShowHouseholdModal] = useState(true);
+    const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const user = useAuth();
+    const { user } = useAuth();
 
     useEffect(() => {
         const db = getFirestore();
@@ -90,9 +90,8 @@ export default function HomeScreen() {
                 const currentHousehold =
                     await AsyncStorage.getItem('@currentHousehold');
 
-                // Falls KEIN aktueller Haushalt UND KEINE Haushalts-IDs → Modal anzeigen
                 if (!userHouseholds && !currentHousehold) {
-                    // setShowHouseholdModal(true);
+                    setShowHouseholdModal(true);
                     return;
                 }
 
@@ -151,7 +150,7 @@ export default function HomeScreen() {
                     <HouseholdModal
                         isVisible={showHouseholdModal}
                         onClose={() => setShowHouseholdModal(false)}
-                        userId={'exampleUserId'}
+                        userId={user?.uid}
                     />
                 )}
                 <ThemedView style={styles.heroSection}>

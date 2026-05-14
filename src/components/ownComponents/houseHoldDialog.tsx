@@ -4,10 +4,13 @@ import {
     addDoc,
     collection,
     doc,
+    getDocs,
     getFirestore,
+    query,
     setDoc,
+    where,
 } from '@react-native-firebase/firestore';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Alert,
     Modal,
@@ -44,6 +47,18 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
     const [joinId, setJoinId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
 
+    const [hasHousehold, setHasHousehold] = useState(false);
+
+    useEffect(() => {
+        const checkHasHousehold = async () => {
+            const userHouseholds =
+                await AsyncStorage.getItem('@userHouseholds');
+            console.log('UserHouseholds:', !!userHouseholds);
+            setHasHousehold(!!userHouseholds);
+        };
+        checkHasHousehold();
+    }, []);
+
     const addRoomField = () => setRooms([...rooms, '']);
     const updateRoom = (text: string, index: number) => {
         const newRooms = [...rooms];
@@ -56,8 +71,8 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         householdName: string,
     ) => {
         if (!householdId) {
-            // 👈 Prüfe, ob householdId existiert
-            console.error('❌ householdId ist undefined!');
+            //prüfen, ob householdId definiert ist
+            console.error('householdId ist undefined!');
             return;
         }
         try {
@@ -129,6 +144,69 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
     };
 
+    const handleJoin = async () => {
+        if (!joinId.trim() || !joinPassword.trim()) {
+            Alert.alert('Fehler', 'Haushalts-ID und Pin sind Pflichtfelder.');
+            return;
+        }
+
+        try {
+            const db = getFirestore();
+
+            const q = query(
+                collection(db, 'houses'),
+                where('household_id', '==', joinId),
+            );
+            const querySnapshot = await getDocs(q);
+
+            if (!querySnapshot.empty) {
+                const houseDoc = querySnapshot.docs[0];
+                const houseData = houseDoc.data();
+                if (
+                    houseData.household_password !== joinPassword ||
+                    houseData.household_id !== joinId
+                ) {
+                    Alert.alert('Fehler', 'Falsche Haushalts-ID oder Pin.');
+                    return;
+                }
+                await saveHouseholdLocally(
+                    houseData.household_id,
+                    houseData.household_name,
+                );
+                await setDoc(
+                    doc(db, 'houses', houseDoc.id),
+                    {
+                        members: FieldValue.arrayUnion(userId),
+                    },
+                    { merge: true },
+                );
+
+                await setDoc(
+                    doc(db, 'users', userId),
+                    {
+                        currentHousehold: joinId,
+                        households: FieldValue.arrayUnion(joinId),
+                    },
+                    { merge: true },
+                );
+
+                Alert.alert(
+                    'Erfolg!',
+                    `Haushalt "${houseData.household_name}" beigetreten!`,
+                    [{ text: 'OK', onPress: onClose }],
+                );
+            } else {
+                Alert.alert('Fehler', 'Haushalt nicht gefunden.');
+            }
+        } catch (error) {
+            console.error('Fehler:', error);
+            Alert.alert(
+                'Fehler',
+                'Dem Haushalt konnte nicht beigetreten werden.',
+            );
+        }
+    };
+
     return (
         <Modal visible={isVisible} animationType="slide" transparent={true}>
             <View style={styles.centeredView}>
@@ -185,7 +263,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                     placeholder="Musterhaus"
                                 />
 
-                                <Text style={styles.label}>Passwort</Text>
+                                <Text style={styles.label}>Pin</Text>
                                 <TextInput
                                     style={styles.input}
                                     value={password}
@@ -225,7 +303,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                     placeholder="ID eingeben"
                                 />
 
-                                <Text style={styles.label}>Passwort</Text>
+                                <Text style={styles.label}>Pin</Text>
                                 <TextInput
                                     style={styles.input}
                                     value={joinPassword}
@@ -238,17 +316,18 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                     </ScrollView>
 
                     <View style={styles.buttonRow}>
-                        <TouchableOpacity
-                            onPress={onClose}
-                            style={styles.cancelButton}
-                        >
-                            <Text>Abbrechen</Text>
-                        </TouchableOpacity>
+                        {hasHousehold && (
+                            <TouchableOpacity
+                                onPress={onClose}
+                                style={styles.cancelButton}
+                            >
+                                <Text>Abbrechen</Text>
+                            </TouchableOpacity>
+                        )}
+
                         <TouchableOpacity
                             onPress={
-                                mode === 'create'
-                                    ? handleCreate
-                                    : () => console.log('Join')
+                                mode === 'create' ? handleCreate : handleJoin
                             }
                             style={styles.submitButton}
                         >

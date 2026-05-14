@@ -1,10 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    doc,
     getDocs,
     getFirestore,
     onSnapshot,
     query,
+    setDoc,
     where,
 } from '@react-native-firebase/firestore';
 import { Picker } from '@react-native-picker/picker';
@@ -29,7 +31,7 @@ import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [plants, setPlants] = useState<Plant[]>([]);
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
@@ -54,12 +56,21 @@ export default function PlantsScreen() {
             );
             setCurrentHousehold(selectedHousehold);
         }
+
+        await setDoc(
+            // currentHousehold nach Picker in firestore aktualisiert
+            doc(db, 'users', user?.uid),
+            {
+                currentHousehold: selectedHousehold?.householdId,
+            },
+            { merge: true },
+        );
     };
 
     useEffect(() => {
         if (!currentHousehold?.householdId) {
             setPlants([]);
-            setLoading(false);
+            setLoading(true);
             return;
         }
 
@@ -240,7 +251,7 @@ export default function PlantsScreen() {
                         onPress={() => setShowHouseholdModal(true)}
                         style={[styles.plusButton, { marginRight: 10 }]}
                     >
-                        <Text style={styles.plusButtonText}>➕</Text>
+                        <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
 
