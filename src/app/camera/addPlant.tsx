@@ -20,6 +20,7 @@ import {
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
+import { addPlantToKnownPlants, checkIfPlantAlreadyExists } from '../../utils/known-plants';
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
@@ -113,36 +114,54 @@ export default function AddPlant() {
         // Text vom Loading-Indicator ändern
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
-        // Intervall fürs gießen mit Perenual bestimmen
-        try {
-            const daysUntilWateringPerenual =
-                await getPerenualWateringInformation(identifiedPlantname);
-            // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
-            if (daysUntilWateringPerenual !== '') {
-                setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
-            } else {
-                // Intervall fürs gießen mit Gemini bestimmen
-                try {
-                    const plantCareInfo =
-                        await getPlantCareInfo(identifiedPlantname);
+        // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
+        const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
+        if (knownPlantsResult) { // wenn ein Ergbnis gefunden wurde, soll das genommen werden
+            setInputDaysUntilWatering(knownPlantsResult.water_d);
+            setInputDaysUntilFertilising(knownPlantsResult.fert_d);
+            setInputDaysUntilRepotting(knownPlantsResult.repot_d);
+            setInputLightRequired(knownPlantsResult.light_percentage);
 
-                    setInputDaysUntilWatering(plantCareInfo.water_d);
-                    setInputDaysUntilFertilising(plantCareInfo.fert_d);
-                    setInputDaysUntilRepotting(plantCareInfo.repot_d);
-                    setInputLightRequired(plantCareInfo.light_percentage);
+            // Loading-Indicator hiden
+            setShowLoadingIndicator(false);
 
-                    // Loading-Indicator hiden
-                    setShowLoadingIndicator(false);
-                } catch (error) {
-                    throw new Error(
-                        `Probably errror while assigning AI-Answer to the states: ${error}`,
-                    );
+        } else {
+            // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden 
+
+            // Intervall fürs gießen mit Perenual bestimmen
+            try {
+                const daysUntilWateringPerenual =
+                    await getPerenualWateringInformation(identifiedPlantname);
+                // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
+                if (daysUntilWateringPerenual !== '') {
+                    setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
+                } else {
+                    // Intervall fürs gießen mit Gemini bestimmen
+                    try {
+                        const plantCareInfo =
+                            await getPlantCareInfo(identifiedPlantname);
+
+                        setInputDaysUntilWatering(plantCareInfo.water_d);
+                        setInputDaysUntilFertilising(plantCareInfo.fert_d);
+                        setInputDaysUntilRepotting(plantCareInfo.repot_d);
+                        setInputLightRequired(plantCareInfo.light_percentage);
+
+                        // füge die Pflanze mit der CareInfo zu knownPlants hinzu
+                        await addPlantToKnownPlants(identifiedPlantname, plantCareInfo.water_d, plantCareInfo.fert_d, plantCareInfo.repot_d, plantCareInfo.light_percentage);
+
+                        // Loading-Indicator hiden
+                        setShowLoadingIndicator(false);
+                    } catch (error) {
+                        throw new Error(
+                            `Probably errror while assigning AI-Answer to the states: ${error}`,
+                        );
+                    }
                 }
+            } catch (error) {
+                throw new Error(
+                    `Error while determine days until watering: ${error}`,
+                );
             }
-        } catch (error) {
-            throw new Error(
-                `Error while determine days until watering: ${error}`,
-            );
         }
     }
 
