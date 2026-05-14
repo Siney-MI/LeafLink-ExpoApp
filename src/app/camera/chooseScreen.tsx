@@ -1,9 +1,8 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Dimensions, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
-
-const { width } = Dimensions.get('window');
 
 export default function ChooseScreen() {
     return (
@@ -14,44 +13,128 @@ export default function ChooseScreen() {
                     Wie möchtest du deine Pflanze erfassen?
                 </Text>
 
-                <Link
-                    href={{
-                        pathname: '../../camera/cameraScreen',
-                        params: {},
-                    }}
-                    push
-                    asChild
-                >
-                    <Pressable style={styles.cameraPressable}>
-                        <Icons.magnifyScan.Lib
-                            name={Icons.magnifyScan.name}
-                            size={30}
-                            color={colors.background.white}
-                        />
-                        <Text style={styles.cameraText}> Pflanze scannen</Text>
-                    </Pressable>
-                </Link>
+                <View style={styles.cardContainer}>
+                    <Link
+                        href={{
+                            pathname: '../../camera/cameraScreen',
+                            params: {},
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable
+                            style={StyleSheet.flatten([
+                                styles.optionRow,
+                                styles.rowTop,
+                                { backgroundColor: colors.green.lightGreen },
+                            ])}
+                        >
+                            <View
+                                style={StyleSheet.flatten([
+                                    styles.iconContainer,
+                                    { backgroundColor: colors.green.detailA },
+                                ])}
+                            >
+                                <Icons.magnifyScan.Lib
+                                    name={Icons.magnifyScan.name}
+                                    size={20}
+                                    color={colors.green.success700}
+                                />
+                            </View>
 
-                <Link
-                    href={{
-                        pathname: '../../camera/addPlant',
-                        params: {},
-                    }}
-                    push
-                    asChild
-                >
-                    <Pressable style={styles.skipPressable}>
-                        <Icons.penToSquare.Lib
-                            name={Icons.penToSquare.name}
-                            size={25}
-                            color={colors.text.main}
-                        />
-                        <Text style={styles.skipText}>
-                            {' '}
-                            Daten händisch eingeben
-                        </Text>
-                    </Pressable>
-                </Link>
+                            <View>
+                                <Text style={styles.buttonTitle}>
+                                    Pflanze scannen
+                                </Text>
+                                <Text style={styles.buttonSub}>
+                                    Art & Pflegehinweise
+                                </Text>
+                            </View>
+                        </Pressable>
+                    </Link>
+
+                    <Link
+                        href={{
+                            pathname: '../../camera/cameraScreen',
+                            params: {},
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable
+                            style={StyleSheet.flatten([
+                                styles.optionRow,
+                                { backgroundColor: colors.error.error0 },
+                            ])}
+                        >
+                            <View
+                                style={StyleSheet.flatten([
+                                    styles.iconContainer,
+                                    { backgroundColor: colors.error.error50 },
+                                ])}
+                            >
+                                <Icons.stethoscope.Lib
+                                    name={Icons.stethoscope.name}
+                                    size={20}
+                                    color={colors.error.brown}
+                                />
+                            </View>
+
+                            <View>
+                                <Text style={styles.buttonTitle}>
+                                    Krankheit diagnostizieren
+                                </Text>
+                                <Text style={styles.buttonSub}>
+                                    Symptome analysieren
+                                </Text>
+                            </View>
+                        </Pressable>
+                    </Link>
+
+                    <Link
+                        href={{
+                            pathname: '../../camera/addPlant',
+                            params: {},
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable
+                            style={StyleSheet.flatten([
+                                styles.optionRow,
+                                styles.rowBottom,
+                                { backgroundColor: colors.blue.pastelBlue },
+                            ])}
+                        >
+                            <View
+                                style={[
+                                    styles.iconContainer,
+                                    { backgroundColor: colors.blue.lightBlue },
+                                ]}
+                            >
+                                <Icons.penToSquare.Lib
+                                    name={Icons.penToSquare.name}
+                                    size={20}
+                                    color={colors.blue.greyBlue}
+                                />
+                            </View>
+                            <View>
+                                <Text style={styles.buttonTitle}>
+                                    Daten händisch eingeben
+                                </Text>
+                                <Text style={styles.buttonSub}>
+                                    Manuelle Erfassung
+                                </Text>
+                            </View>
+                        </Pressable>
+                    </Link>
+                </View>
+            </View>
+            <View style={styles.gifWrapper}>
+                <Image
+                    source={require('../../../assets/images/ani/plantGrow.gif')}
+                    style={styles.gifStyle}
+                />
             </View>
         </View>
     );
@@ -60,61 +143,78 @@ export default function ChooseScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: colors.background.background,
         alignItems: 'center',
         justifyContent: 'center',
     },
     content: {
-        width: '100%',
-        paddingHorizontal: 30,
-        alignItems: 'center',
+        paddingHorizontal: 25,
     },
     title: {
-        fontSize: 28,
+        fontSize: 26,
         fontWeight: '700',
-        color: '#333',
-        marginBottom: 8,
+        color: colors.text.main,
+        marginBottom: 5,
     },
     subtitle: {
         fontSize: 16,
-        color: '#666',
+        color: colors.text.secondary,
         textAlign: 'center',
-        marginBottom: 40,
+        marginBottom: 30,
     },
-    cameraPressable: {
-        width: width * 0.8,
-        height: 56,
-        backgroundColor: colors.green.success300,
-        borderRadius: 16,
-        flexDirection: 'row',
+
+    iconContainer: {
+        width: 42,
+        height: 42,
+        borderRadius: 12,
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 16,
-        shadowColor: colors.blue.blue,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 5,
+        marginRight: 15,
     },
-    cameraText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: '600',
+
+    cardContainer: {
+        borderRadius: 25,
+        overflow: 'hidden',
+        elevation: 2,
+        shadowColor: colors.black.black,
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
     },
-    skipPressable: {
-        width: width * 0.8,
-        height: 56,
-        backgroundColor: colors.orange.orange100,
-        borderRadius: 16,
+
+    optionRow: {
         flexDirection: 'row',
-        justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(0,0,0,0.05)',
+        paddingVertical: 18,
+        paddingHorizontal: 20,
     },
-    skipText: {
-        color: '#444',
+
+    rowTop: {
+        borderTopLeftRadius: 25,
+        borderTopRightRadius: 25,
+    },
+    rowBottom: {
+        borderBottomLeftRadius: 25,
+        borderBottomRightRadius: 25,
+    },
+
+    buttonTitle: {
         fontSize: 16,
-        fontWeight: '500',
+        fontWeight: '700',
+        color: colors.text.main,
+    },
+    buttonSub: {
+        fontSize: 13,
+        color: colors.text.secondary,
+        marginTop: 2,
+    },
+    gifWrapper: {
+        marginTop: 30,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    gifStyle: {
+        width: 150,
+        height: 150,
+        resizeMode: 'contain',
     },
 });
