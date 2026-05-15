@@ -18,6 +18,7 @@ import {
     View,
 } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { uploadImageToCloudinary } from '../../utils/cloudinary';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import getPerenualWateringInformation from '../../utils/perenual';
@@ -59,6 +60,16 @@ export default function AddPlant() {
     const db = getFirestore();
 
     async function savePlant() {
+
+        // show loading-indicator
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
+
+        // first upload the images and get the url to store them in firestore
+        const {cloudinaryLeafURL, cloudinaryFlowerURL} = await uploadImages();
+
+
+        setloadingIndicatorText('Deine Pflanze muss nur noch zum Haushault hinzugefügt werden');
         try {
             await addDoc(collection(db, 'Plants'), {
                 Name: inputName,
@@ -74,7 +85,12 @@ export default function AddPlant() {
                 Room_position: inputRoomPosition,
                 Species: inputSpecies,
                 householdId: inputHouseholdId,
+                cloudinaryLeafURL: cloudinaryLeafURL,
+                cloudinaryFlowerURL: cloudinaryFlowerURL
             });
+
+            // hide loading-indicator
+            setShowLoadingIndicator(false);
 
             Alert.alert(
                 'Plant added',
@@ -92,16 +108,51 @@ export default function AddPlant() {
         }
     }
 
+    async function uploadImages(): Promise<{ cloudinaryLeafURL: string, cloudinaryFlowerURL: string }> {
+        // wenn ein Bild von den Blätter gemacht wurde, hochladen
+        var cloudinaryLeafURL: string = '';
+        var cloudinaryFlowerURL: string = '';
+
+        if (params.uriLeaf) {
+            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
+        }
+
+        // wenn ein Bild von der Blüte gemacht wurde, hochladen
+        if (params.uriFlower) {
+            cloudinaryFlowerURL = await uploadImageToCloudinary(params.uriFlower);
+        }
+
+        return { cloudinaryLeafURL, cloudinaryFlowerURL }
+
+    }
+
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
         setShowLoadingIndicator(true);
         setloadingIndicatorText('Deine Pflanze wird bestimmt');
 
         // erste API zum erkennen der Pflanze aufrufen
-        const identifiedPlantname = await identifyPlant(
-            params.uriLeaf,
-            params.uriFlower,
-        );
+        var identifiedPlantname: string = '';
+
+        try {
+            identifiedPlantname = await identifyPlant(
+                params.uriLeaf,
+                params.uriFlower,
+            );
+        } catch (error) {
+            console.log(`Error while identifying the Plant`);
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Beim identifizieren deiner Pflanze ist leider etwas schiefgelaufen :/',
+                [
+                    {
+                        text: 'Okay',
+                        style: 'cancel',
+                    },
+                ],
+            );
+        }
 
         // Wenn keine Pflanze erkannt wurde, bricht die Methode ab
         if (identifiedPlantname === '') {
