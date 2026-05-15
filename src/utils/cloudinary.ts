@@ -1,6 +1,8 @@
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
-export async function uploadImageToCloudinary(imageURI: string, ): Promise<string> {
+export async function uploadImageToCloudinary(
+    imageURI: string,
+): Promise<string> {
     // source: https://dev.to/cathylai/uploading-photos-from-your-react-native-app-to-cloudinary-with-expo-3bck
     try {
         const data = new FormData();
@@ -10,7 +12,10 @@ export async function uploadImageToCloudinary(imageURI: string, ): Promise<strin
         const type = match ? `image/${match[1]}` : `image/jpeg`;
 
         data.append('file', {
-            uri: Platform.OS === 'ios' ? imageURI.replace('file://', '') : imageURI,
+            uri:
+                Platform.OS === 'ios'
+                    ? imageURI.replace('file://', '')
+                    : imageURI,
             name: filename,
             type: type,
         } as any);

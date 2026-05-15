@@ -60,16 +60,16 @@ export default function AddPlant() {
     const db = getFirestore();
 
     async function savePlant() {
-
         // show loading-indicator
         setShowLoadingIndicator(true);
         setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
 
         // first upload the images and get the url to store them in firestore
-        const {cloudinaryLeafURL, cloudinaryFlowerURL} = await uploadImages();
+        const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
 
-
-        setloadingIndicatorText('Deine Pflanze muss nur noch zum Haushault hinzugefügt werden');
+        setloadingIndicatorText(
+            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
+        );
         try {
             await addDoc(collection(db, 'Plants'), {
                 Name: inputName,
@@ -86,7 +86,7 @@ export default function AddPlant() {
                 Species: inputSpecies,
                 householdId: inputHouseholdId,
                 cloudinaryLeafURL: cloudinaryLeafURL,
-                cloudinaryFlowerURL: cloudinaryFlowerURL
+                cloudinaryFlowerURL: cloudinaryFlowerURL,
             });
 
             // hide loading-indicator
@@ -108,10 +108,13 @@ export default function AddPlant() {
         }
     }
 
-    async function uploadImages(): Promise<{ cloudinaryLeafURL: string, cloudinaryFlowerURL: string }> {
+    async function uploadImages(): Promise<{
+        cloudinaryLeafURL: string;
+        cloudinaryFlowerURL: string;
+    }> {
         // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        var cloudinaryLeafURL: string = '';
-        var cloudinaryFlowerURL: string = '';
+        let cloudinaryLeafURL: string = '';
+        let cloudinaryFlowerURL: string = '';
 
         if (params.uriLeaf) {
             cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
@@ -119,11 +122,12 @@ export default function AddPlant() {
 
         // wenn ein Bild von der Blüte gemacht wurde, hochladen
         if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(params.uriFlower);
+            cloudinaryFlowerURL = await uploadImageToCloudinary(
+                params.uriFlower,
+            );
         }
 
-        return { cloudinaryLeafURL, cloudinaryFlowerURL }
-
+        return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }
 
     async function identifyPlantWithAPI() {
@@ -132,7 +136,7 @@ export default function AddPlant() {
         setloadingIndicatorText('Deine Pflanze wird bestimmt');
 
         // erste API zum erkennen der Pflanze aufrufen
-        var identifiedPlantname: string = '';
+        let identifiedPlantname: string = '';
 
         try {
             identifiedPlantname = await identifyPlant(
@@ -140,7 +144,7 @@ export default function AddPlant() {
                 params.uriFlower,
             );
         } catch (error) {
-            console.log(`Error while identifying the Plant`);
+            console.log(`Error while identifying the Plant: ${error}`);
             setShowLoadingIndicator(false);
             Alert.alert(
                 'Fehler',
