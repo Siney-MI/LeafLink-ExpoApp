@@ -64,12 +64,14 @@ export default function AddPlant() {
         setShowLoadingIndicator(true);
         setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
 
-        // first upload the images and get the url to store them in firestore
+        // first upload the images and get the urls to store them in firestore
         const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
 
         setloadingIndicatorText(
             'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
         );
+
+        // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
             await addDoc(collection(db, 'Plants'), {
                 Name: inputName,
@@ -108,6 +110,7 @@ export default function AddPlant() {
         }
     }
 
+    // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
         cloudinaryLeafURL: string;
         cloudinaryFlowerURL: string;

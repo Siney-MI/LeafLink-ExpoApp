@@ -7,10 +7,17 @@ export async function uploadImageToCloudinary(
     try {
         const data = new FormData();
 
+        //// Filename und Type herrausfinden, um sie beim POST zu übergeben
+        // file:///data/user/0/com.leaflink/cache/ImagePicker/feed78e5-ffb6-46db-a8d0-bf46fb4bcfb7.jpeg --> feed78e5-ffb6-46db-a8d0-bf46fb4bcfb7.jpeg 
         const filename = imageURI.split('/').pop() || 'photo.jpg';
+
+        // schaut nach, ob in dem Filename eine Endung vorhanden ist und speichert sie: feed78e5-ffb6-46db-a8d0-bf46fb4bcfb7.jpeg --> .jpeg
         const match = /\.(\w+)$/.exec(filename);
+
+        // in match[1] steht die Endung ohne '.', also jpeg
         const type = match ? `image/${match[1]}` : `image/jpeg`;
 
+        // für IOS muss die URI etwas anders aussehen
         data.append('file', {
             uri:
                 Platform.OS === 'ios'
