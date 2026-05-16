@@ -10,6 +10,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 import { Picker } from '@react-native-picker/picker';
+import { useFocusEffect } from 'expo-router'; // wichtig für Bugfix! Ln 197
 import { useCallback, useEffect, useState } from 'react';
 import {
     FlatList,
@@ -70,10 +71,11 @@ export default function PlantsScreen() {
     useEffect(() => {
         if (!currentHousehold?.householdId) {
             setPlants([]);
-            setLoading(true);
+            setLoading(false);
             return;
         }
 
+        setLoading(true);
         const colRef = collection(db, 'Plants');
 
         const q = query(
@@ -192,9 +194,12 @@ export default function PlantsScreen() {
         }
     }, [user]);
 
-    useEffect(() => {
-        loadHouseholds();
-    }, [loadHouseholds]);
+    useFocusEffect(
+        // statt useEffect, lädt jedes mal beim navigieren der Komponente, statt ein mal bei App-Start
+        useCallback(() => {
+            loadHouseholds();
+        }, [loadHouseholds]),
+    );
 
     function handleSearchBarResult(data: Plant[]) {
         setPlants(data);
