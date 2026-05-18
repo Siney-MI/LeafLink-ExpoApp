@@ -115,7 +115,9 @@ export default function AuthScreen() {
                             return;
                         }
                         if (!email.trim()) {
-                            setToast('Bitte geben Sie eine E-Mail-Adresse ein.');
+                            setToast(
+                                'Bitte geben Sie eine E-Mail-Adresse ein.',
+                            );
                             return;
                         }
                         if (!pass) {
@@ -140,7 +142,7 @@ export default function AuthScreen() {
                             }
                             signUp(email, pass, username).catch((e: any) => {
                                 setToast('Registrierung fehlgeschlagen.');
-                                console.error("Signup Error:", e);
+                                console.error('Signup Error:', e);
                             });
                         } else {
                             login(email, pass).catch((e: any) => {
