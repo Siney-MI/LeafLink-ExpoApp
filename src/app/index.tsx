@@ -18,12 +18,7 @@ export default function HomeScreen() {
     };
 
     return (
-        // hab den Header erstmal manuell reingemacht bis layout frei ist
-        <View style={styles.container}>
-            <View style={styles.customHeader}>
-                <ThemedText style={styles.headerTitle}>LeafLink</ThemedText>
-            </View>
-
+        <View>
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}

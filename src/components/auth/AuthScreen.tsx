@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
         padding: 15,
         borderRadius: 12,
         color: colors.text.main,
-        borderColor: colors.background.white,
+        borderColor: colors.green.detailA,
         backgroundColor: colors.background.white,
         marginBottom: 15,
         fontSize: 16,

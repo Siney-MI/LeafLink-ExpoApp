@@ -1,18 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, getFirestore } from '@react-native-firebase/firestore';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import AppTabs from '../components/app-tabs';
 import AuthScreen from '../components/auth/AuthScreen';
-import { colors } from '../constants/colors';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
 
 function Root() {
-    const { user, loading, logout } = useAuth();
-
-    const buttonTextColor = colors.background.white;
-
+    const { user, loading } = useAuth();
     const [isStorageSynced, setIsStorageSynced] = useState(false);
 
     useEffect(() => {
@@ -88,26 +84,6 @@ function Root() {
         <>
             <View style={{ flex: 1 }}>
                 <AppTabs />
-                <Pressable
-                    style={{
-                        backgroundColor: colors.error.red,
-                        padding: 12,
-                        alignItems: 'center',
-                        borderRadius: 8,
-                        margin: 10,
-                    }}
-                    onPress={logout}
-                >
-                    <Text
-                        style={{
-                            color: buttonTextColor,
-                            fontSize: 14,
-                            fontWeight: 'bold',
-                        }}
-                    >
-                        Logout
-                    </Text>
-                </Pressable>
             </View>
         </>
     );
