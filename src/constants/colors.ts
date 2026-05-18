@@ -7,6 +7,7 @@ export const colors = {
         detailA: '#CADFC7',
         success300: '#66B584',
         success700: '#206F3E',
+        lightGreen: '#E8F3E8',
     },
 
     orange: {
@@ -17,6 +18,7 @@ export const colors = {
     text: {
         main: '#171717',
         secondary: '#525252',
+        gray: '#E6E6E6',
     },
 
     error: {
@@ -24,10 +26,17 @@ export const colors = {
         error0: '#FFF9F5',
         error100: '#FFCCCC',
         error50: '#FEE2E2',
+        brown: '#A67B5B',
     },
 
     blue: {
         blue: '#32B4F4',
         lightBlue: '#C7EBFC',
+        pastelBlue: '#E1F0F3',
+        greyBlue: '#5B8DA6',
+    },
+
+    black: {
+        black: '#000',
     },
 } as const;

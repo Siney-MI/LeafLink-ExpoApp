@@ -1,264 +1,314 @@
-import {
-    addDoc,
-    collection,
-    getDocs,
-    getFirestore,
-    limit,
-    onSnapshot,
-    orderBy,
-    query,
-    serverTimestamp,
-} from '@react-native-firebase/firestore';
-import * as Device from 'expo-device';
-import { useEffect, useState } from 'react';
-import {
-    ActivityIndicator,
-    Platform,
-    StyleSheet,
-    TouchableOpacity,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '../components/animated-icon';
-import { HintRow } from '../components/hint-row';
-import { ThemedText } from '../components/themed-text';
-import { ThemedView } from '../components/themed-view';
-import { WebBadge } from '../components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '../constants/theme';
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useState } from 'react';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
+import { ThemedText } from '../components/themed-text';
+import { colors } from '../constants/colors';
+import { Icons } from '../constants/icons';
 import { useAuth } from '../context/auth-context';
 
-function getDevMenuHint() {
-    if (Platform.OS === 'web') {
-        return <ThemedText type="small">use browser devtools</ThemedText>;
-    }
-    if (Device.isDevice) {
-        return (
-            <ThemedText type="small">
-                shake device or press <ThemedText type="code">m</ThemedText> in
-                terminal
-            </ThemedText>
-        );
-    }
-    const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-    return (
-        <ThemedText type="small">
-            press <ThemedText type="code">{shortcut}</ThemedText>
-        </ThemedText>
-    );
-}
-
 export default function HomeScreen() {
-    const [lastMessage, setLastMessage] = useState<string | null>(null);
-    const [showHouseholdModal, setShowHouseholdModal] = useState(true);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const user = useAuth();
+    const { user } = useAuth();
+    const [showHouseholdModal, setShowHouseholdModal] = useState(false);
 
-    useEffect(() => {
-        const db = getFirestore();
-        const colRef = collection(db, 'connection_tests');
-        const q = query(colRef, orderBy('timestamp', 'desc'), limit(1));
-
-        // Read: Listen to the latest document in 'connection_tests'
-        const subscriber = onSnapshot(
-            q,
-            (querySnapshot) => {
-                if (!querySnapshot.empty) {
-                    const data = querySnapshot.docs[0].data();
-                    setLastMessage(data.message || 'No message content');
-                } else {
-                    setLastMessage('No documents found in collection');
-                }
-            },
-            (err) => {
-                console.error('Firestore Read Error:', err);
-                setError(`Read Error: ${err.message}`);
-            },
-        );
-
-        return () => subscriber();
-    }, []);
-
-    useEffect(() => {
-        const checkHouseholdStatus = async () => {
-            try {
-                const userHouseholds =
-                    await AsyncStorage.getItem('@userHouseholds');
-                const currentHousehold =
-                    await AsyncStorage.getItem('@currentHousehold');
-
-                // Falls KEIN aktueller Haushalt UND KEINE Haushalts-IDs → Modal anzeigen
-                if (!userHouseholds && !currentHousehold) {
-                    // setShowHouseholdModal(true);
-                    return;
-                }
-
-                // Falls @userHouseholds existiert, prüfe alle Haushalte, ob der User Mitglied ist
-                if (userHouseholds) {
-                    const db = getFirestore();
-                    let isMemberOfAnyHousehold = false;
-
-                    const housesSnapshot = await getDocs(
-                        collection(db, 'houses'),
-                    );
-                    for (const houseDoc of housesSnapshot.docs) {
-                        const householdData = houseDoc.data();
-                        if (householdData?.members?.includes(user?.uid)) {
-                            isMemberOfAnyHousehold = true;
-                            break;
-                        }
-                    }
-
-                    setShowHouseholdModal(!isMemberOfAnyHousehold);
-                } else {
-                    setShowHouseholdModal(true);
-                }
-            } catch (error) {
-                console.error('Fehler in checkHouseholdStatus:', error);
-                setShowHouseholdModal(true);
-            }
-        };
-        checkHouseholdStatus();
-    }, [user]);
-
-    const testAddDocument = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const db = getFirestore();
-            const colRef = collection(db, 'connection_tests');
-
-            // Write: Add a new document with a timestamp
-            await addDoc(colRef, {
-                message: `Test connection at ${new Date().toLocaleTimeString()}`,
-                timestamp: serverTimestamp(),
-            });
-        } catch (err: any) {
-            console.error('Firestore Write Error:', err);
-            setError(`Write Error: ${err.message}`);
-        } finally {
-            setLoading(false);
-        }
+    // Beispieldaten ersmtal
+    const stats = {
+        total: 5,
+        needsAttention: 2,
+        sick: 2,
     };
 
     return (
-        <ThemedView style={styles.container}>
-            <SafeAreaView style={styles.safeArea}>
-                {showHouseholdModal && (
-                    <HouseholdModal
-                        isVisible={showHouseholdModal}
-                        onClose={() => setShowHouseholdModal(false)}
-                        userId={'exampleUserId'}
-                    />
-                )}
-                <ThemedView style={styles.heroSection}>
-                    <AnimatedIcon />
-                    <ThemedText type="subtitle" style={styles.title}>
-                        Firestore Connection Test
+        // hab den Header erstmal manuell reingemacht bis layout frei ist
+        <View style={styles.container}>
+            <View style={styles.customHeader}>
+                <ThemedText style={styles.headerTitle}>LeafLink</ThemedText>
+            </View>
+
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContent}
+            >
+                {/* Begrüßung */}
+                <View style={styles.header}>
+                    <ThemedText type="title" style={styles.greeting}>
+                        Guten Tag!
                     </ThemedText>
-                </ThemedView>
+                </View>
 
-                <ThemedView
-                    type="backgroundElement"
-                    style={styles.stepContainer}
-                >
-                    <ThemedText type="smallBold">Connection Status:</ThemedText>
-                    {error ? (
-                        <ThemedText style={{ color: '#ff4444' }}>
-                            {error}
-                        </ThemedText>
-                    ) : (
-                        <ThemedText type="code" style={styles.lastMessage}>
-                            {lastMessage ?? 'Connecting...'}
-                        </ThemedText>
-                    )}
-
-                    <TouchableOpacity
-                        onPress={testAddDocument}
-                        disabled={loading}
-                        style={[styles.button, loading && { opacity: 0.5 }]}
-                    >
-                        {loading ? (
-                            <ActivityIndicator color="#fff" />
-                        ) : (
-                            <ThemedText style={styles.buttonText}>
-                                Add Test Document
+                {/* Stat-Karten Reihe */}
+                <View style={styles.statsRow}>
+                    <View style={styles.statCard}>
+                        <View style={styles.statHeader}>
+                            <ThemedText style={styles.statNumber}>
+                                {stats.total}
                             </ThemedText>
-                        )}
-                    </TouchableOpacity>
-                </ThemedView>
+                            <Icons.leaf.Lib
+                                name="leaf"
+                                size={24}
+                                color={colors.green.success300}
+                            />
+                        </View>
+                        <ThemedText style={styles.statLabel}>
+                            Pflanzen insgesamt
+                        </ThemedText>
+                    </View>
 
-                <ThemedView
-                    type="backgroundElement"
-                    style={styles.stepContainer}
-                >
-                    <HintRow
-                        title="Collection"
-                        hint={
-                            <ThemedText type="code">
-                                connection_tests
+                    <View style={styles.statCard}>
+                        <View style={styles.statHeader}>
+                            <ThemedText style={styles.statNumber}>
+                                {stats.needsAttention}
                             </ThemedText>
-                        }
-                    />
-                    <HintRow title="Dev tools" hint={getDevMenuHint()} />
-                </ThemedView>
+                            <Icons.waterAlert.Lib
+                                name={Icons.waterAlert.name}
+                                size={24}
+                                color={colors.error.red}
+                            />
+                        </View>
+                        <ThemedText style={styles.statLabel}>
+                            Pflanzen brauchen Aufmerksamkeit
+                        </ThemedText>
+                    </View>
 
-                {Platform.OS === 'web' && <WebBadge />}
-            </SafeAreaView>
-        </ThemedView>
+                    <View style={styles.statCard}>
+                        <View style={styles.statHeader}>
+                            <ThemedText style={styles.statNumber}>
+                                {stats.sick}
+                            </ThemedText>
+                            <Icons.sick.Lib
+                                name={Icons.sick.name}
+                                size={24}
+                                color={colors.text.main}
+                            />
+                        </View>
+                        <ThemedText style={styles.statLabel}>
+                            Pflanzen krank
+                        </ThemedText>
+                    </View>
+                </View>
+
+                {/* Dringend Sektion */}
+                <View
+                    style={[
+                        styles.sectionCard,
+                        {
+                            backgroundColor: colors.error.error0,
+                            borderColor: colors.error.error100,
+                        },
+                    ]}
+                >
+                    <View style={styles.sectionHeader}>
+                        <Icons.waterAlert.Lib
+                            name={Icons.waterAlert.name}
+                            size={20}
+                            color={colors.error.red}
+                        />
+                        <ThemedText
+                            style={[
+                                styles.sectionTitle,
+                                { color: colors.error.red },
+                            ]}
+                        >
+                            Dringend
+                        </ThemedText>
+                    </View>
+
+                    {/* Task Item */}
+                    <View style={styles.taskItem}>
+                        <Image
+                            source={require('../../assets/images/logo/leaf_back.png')}
+                            style={styles.plantThumb}
+                        />
+                        <View style={styles.taskInfo}>
+                            <ThemedText style={styles.plantName}>
+                                Monstera Deliciosa
+                            </ThemedText>
+                            <View style={styles.taskDescRow}>
+                                <Icons.droplet.Lib
+                                    name={Icons.droplet.name}
+                                    size={12}
+                                    color={colors.text.secondary}
+                                />
+                                <ThemedText style={styles.taskDesc}>
+                                    {' '}
+                                    Gießen •{' '}
+                                    <ThemedText
+                                        style={{
+                                            color: colors.error.red,
+                                            fontSize: 12,
+                                            fontWeight: 'bold',
+                                        }}
+                                    >
+                                        2 Tage überfällig
+                                    </ThemedText>
+                                </ThemedText>
+                            </View>
+                        </View>
+                        <Icons.plus.Lib
+                            name={Icons.plus.name}
+                            size={24}
+                            color={colors.green.success300}
+                        />
+                    </View>
+                </View>
+
+                {/* Anstehende Aufgaben Sektion */}
+                <View style={styles.sectionCard}>
+                    <ThemedText style={styles.sectionTitle}>
+                        Anstehende Aufgaben
+                    </ThemedText>
+
+                    <View style={styles.taskItem}>
+                        <Image
+                            source={require('../../assets/images/logo/leaf_back.png')}
+                            style={styles.plantThumb}
+                        />
+                        <View style={styles.taskInfo}>
+                            <ThemedText style={styles.plantName}>
+                                Efeutute
+                            </ThemedText>
+                            <View style={styles.taskDescRow}>
+                                <Icons.droplet.Lib
+                                    name={Icons.droplet.name}
+                                    size={12}
+                                    color="#666"
+                                />
+                                <ThemedText style={styles.taskDesc}>
+                                    {' '}
+                                    Gießen • Heute
+                                </ThemedText>
+                            </View>
+                        </View>
+                        <Icons.plus.Lib
+                            name={Icons.plus.name}
+                            size={24}
+                            color="#CCC"
+                        />
+                    </View>
+                </View>
+            </ScrollView>
+
+            {showHouseholdModal && (
+                <HouseholdModal
+                    isVisible={showHouseholdModal}
+                    onClose={() => setShowHouseholdModal(false)}
+                    userId={user?.uid || ''}
+                />
+            )}
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'center',
-        flexDirection: 'row',
+        backgroundColor: colors.background.background,
     },
     safeArea: {
         flex: 1,
-        paddingHorizontal: Spacing.four,
-        alignItems: 'center',
-        gap: Spacing.three,
-        paddingBottom: BottomTabInset + Spacing.three,
-        maxWidth: MaxContentWidth,
     },
-    heroSection: {
+    scrollContent: {
+        padding: 20,
+    },
+    header: {
+        marginBottom: 20,
+    },
+    greeting: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+    statsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginBottom: 25,
+    },
+    statCard: {
+        backgroundColor: colors.background.background,
+        width: '31%',
+        padding: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+        elevation: 2,
+        shadowColor: colors.black.black,
+        shadowOpacity: 0.05,
+        shadowRadius: 5,
+    },
+    statHeader: {
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
+        gap: 8,
+        marginBottom: 8,
+    },
+    statNumber: {
+        fontSize: 22,
+        fontWeight: 'bold',
+    },
+    statLabel: {
+        fontSize: 10,
+        color: colors.text.secondary,
+        lineHeight: 12,
+    },
+    sectionCard: {
+        backgroundColor: colors.background.white,
+        borderRadius: 25,
+        padding: 15,
+        marginBottom: 20,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+    },
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 15,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+    taskItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.background.white,
+        padding: 10,
+        borderRadius: 15,
+        marginBottom: 10,
+    },
+    plantThumb: {
+        width: 50,
+        height: 50,
+        borderRadius: 25,
+    },
+    taskInfo: {
         flex: 1,
-        paddingHorizontal: Spacing.four,
-        gap: Spacing.four,
+        marginLeft: 12,
     },
-    title: {
-        textAlign: 'center',
+    plantName: {
+        fontSize: 15,
+        fontWeight: 'bold',
+        color: colors.text.main,
     },
-    lastMessage: {
-        marginVertical: Spacing.two,
-        padding: Spacing.two,
-        backgroundColor: 'rgba(0,0,0,0.05)',
-        borderRadius: Spacing.one,
+    taskDesc: {
+        fontSize: 12,
+        color: colors.text.secondary,
     },
-    button: {
-        backgroundColor: '#3c87f7',
-        paddingVertical: Spacing.two,
-        paddingHorizontal: Spacing.four,
-        borderRadius: Spacing.two,
+    taskDescRow: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginTop: Spacing.two,
     },
-    buttonText: {
-        color: '#ffffff',
-        fontWeight: '600',
+    customHeader: {
+        height: 100,
+        paddingTop: 50,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.background.background,
     },
-    stepContainer: {
-        gap: Spacing.two,
-        alignSelf: 'stretch',
-        paddingHorizontal: Spacing.three,
-        paddingVertical: Spacing.four,
-        borderRadius: Spacing.four,
+    headerTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: colors.green.success700,
     },
 });
