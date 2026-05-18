@@ -49,8 +49,10 @@ export async function addPlantToKnownPlants(
         days_until_watering: water_d,
         days_until_fertilising: fert_d,
         days_until_repotting: repot_d,
-        light_required: light_percentage
+        light_required: light_percentage,
     });
 
-    console.log(`Plant '${species}' was added to knownPlants with id: ${docRef.id} :)`)
+    console.log(
+        `Plant '${species}' was added to knownPlants with id: ${docRef.id} :)`,
+    );
 }

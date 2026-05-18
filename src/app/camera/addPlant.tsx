@@ -20,7 +20,10 @@ import {
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
-import { addPlantToKnownPlants, checkIfPlantAlreadyExists } from '../../utils/known-plants';
+import {
+    addPlantToKnownPlants,
+    checkIfPlantAlreadyExists,
+} from '../../utils/known-plants';
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
@@ -115,8 +118,10 @@ export default function AddPlant() {
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
         // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
-        const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
-        if (knownPlantsResult) { // wenn ein Ergbnis gefunden wurde, soll das genommen werden
+        const knownPlantsResult =
+            await checkIfPlantAlreadyExists(identifiedPlantname);
+        if (knownPlantsResult) {
+            // wenn ein Ergbnis gefunden wurde, soll das genommen werden
             setInputDaysUntilWatering(knownPlantsResult.water_d);
             setInputDaysUntilFertilising(knownPlantsResult.fert_d);
             setInputDaysUntilRepotting(knownPlantsResult.repot_d);
@@ -124,9 +129,8 @@ export default function AddPlant() {
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
-
         } else {
-            // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden 
+            // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden
 
             // Intervall fürs gießen mit Perenual bestimmen
             try {
@@ -134,7 +138,9 @@ export default function AddPlant() {
                     await getPerenualWateringInformation(identifiedPlantname);
                 // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
                 if (daysUntilWateringPerenual !== '') {
-                    setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
+                    setInputDaysUntilWatering(
+                        Number(daysUntilWateringPerenual),
+                    );
                 } else {
                     // Intervall fürs gießen mit Gemini bestimmen
                     try {
@@ -147,7 +153,13 @@ export default function AddPlant() {
                         setInputLightRequired(plantCareInfo.light_percentage);
 
                         // füge die Pflanze mit der CareInfo zu knownPlants hinzu
-                        await addPlantToKnownPlants(identifiedPlantname, plantCareInfo.water_d, plantCareInfo.fert_d, plantCareInfo.repot_d, plantCareInfo.light_percentage);
+                        await addPlantToKnownPlants(
+                            identifiedPlantname,
+                            plantCareInfo.water_d,
+                            plantCareInfo.fert_d,
+                            plantCareInfo.repot_d,
+                            plantCareInfo.light_percentage,
+                        );
 
                         // Loading-Indicator hiden
                         setShowLoadingIndicator(false);
