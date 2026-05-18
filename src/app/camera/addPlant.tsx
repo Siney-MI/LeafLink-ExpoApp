@@ -18,10 +18,15 @@ import {
     View,
 } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { uploadImageToCloudinary } from '../../utils/cloudinary';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
+import {
+    addPlantToKnownPlants,
+    checkIfPlantAlreadyExists,
+} from '../../utils/known-plants';
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
@@ -61,6 +66,18 @@ export default function AddPlant() {
     const db = getFirestore();
 
     async function savePlant() {
+        // show loading-indicator
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
+
+        // first upload the images and get the urls to store them in firestore
+        const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
+
+        setloadingIndicatorText(
+            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
+        );
+
+        // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
             await addDoc(collection(db, 'Plants'), {
                 Name: inputName,
@@ -76,7 +93,12 @@ export default function AddPlant() {
                 Room_position: inputRoomPosition,
                 Species: inputSpecies,
                 householdId: inputHouseholdId,
+                cloudinaryLeafURL: cloudinaryLeafURL,
+                cloudinaryFlowerURL: cloudinaryFlowerURL,
             });
+
+            // hide loading-indicator
+            setShowLoadingIndicator(false);
 
             Alert.alert(
                 'Plant added',
@@ -94,16 +116,56 @@ export default function AddPlant() {
         }
     }
 
+    // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
+    async function uploadImages(): Promise<{
+        cloudinaryLeafURL: string;
+        cloudinaryFlowerURL: string;
+    }> {
+        // wenn ein Bild von den Blätter gemacht wurde, hochladen
+        let cloudinaryLeafURL: string = '';
+        let cloudinaryFlowerURL: string = '';
+
+        if (params.uriLeaf) {
+            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
+        }
+
+        // wenn ein Bild von der Blüte gemacht wurde, hochladen
+        if (params.uriFlower) {
+            cloudinaryFlowerURL = await uploadImageToCloudinary(
+                params.uriFlower,
+            );
+        }
+
+        return { cloudinaryLeafURL, cloudinaryFlowerURL };
+    }
+
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
         setShowLoadingIndicator(true);
         setloadingIndicatorText('Deine Pflanze wird bestimmt');
 
         // erste API zum erkennen der Pflanze aufrufen
-        const identifiedPlantname = await identifyPlant(
-            params.uriLeaf,
-            params.uriFlower,
-        );
+        let identifiedPlantname: string = '';
+
+        try {
+            identifiedPlantname = await identifyPlant(
+                params.uriLeaf,
+                params.uriFlower,
+            );
+        } catch (error) {
+            console.log(`Error while identifying the Plant: ${error}`);
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Beim identifizieren deiner Pflanze ist leider etwas schiefgelaufen :/',
+                [
+                    {
+                        text: 'Okay',
+                        style: 'cancel',
+                    },
+                ],
+            );
+        }
 
         // Wenn keine Pflanze erkannt wurde, bricht die Methode ab
         if (identifiedPlantname === '') {
@@ -115,36 +177,63 @@ export default function AddPlant() {
         // Text vom Loading-Indicator ändern
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
-        // Intervall fürs gießen mit Perenual bestimmen
-        try {
-            const daysUntilWateringPerenual =
-                await getPerenualWateringInformation(identifiedPlantname);
-            // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
-            if (daysUntilWateringPerenual !== '') {
-                setInputDaysUntilWatering(Number(daysUntilWateringPerenual));
-            } else {
-                // Intervall fürs gießen mit Gemini bestimmen
-                try {
-                    const plantCareInfo =
-                        await getPlantCareInfo(identifiedPlantname);
+        // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
+        const knownPlantsResult =
+            await checkIfPlantAlreadyExists(identifiedPlantname);
+        if (knownPlantsResult) {
+            // wenn ein Ergbnis gefunden wurde, soll das genommen werden
+            setInputDaysUntilWatering(knownPlantsResult.water_d);
+            setInputDaysUntilFertilising(knownPlantsResult.fert_d);
+            setInputDaysUntilRepotting(knownPlantsResult.repot_d);
+            setInputLightRequired(knownPlantsResult.light_percentage);
 
-                    setInputDaysUntilWatering(plantCareInfo.water_d);
-                    setInputDaysUntilFertilising(plantCareInfo.fert_d);
-                    setInputDaysUntilRepotting(plantCareInfo.repot_d);
-                    setInputLightRequired(plantCareInfo.light_percentage);
+            // Loading-Indicator hiden
+            setShowLoadingIndicator(false);
+        } else {
+            // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden
 
-                    // Loading-Indicator hiden
-                    setShowLoadingIndicator(false);
-                } catch (error) {
-                    throw new Error(
-                        `Probably errror while assigning AI-Answer to the states: ${error}`,
+            // Intervall fürs gießen mit Perenual bestimmen
+            try {
+                const daysUntilWateringPerenual =
+                    await getPerenualWateringInformation(identifiedPlantname);
+                // Wenn die API ein Ergebnis gefunden hat, soll diese returned werden, sonst soll Gemini aufgerufen werden
+                if (daysUntilWateringPerenual !== '') {
+                    setInputDaysUntilWatering(
+                        Number(daysUntilWateringPerenual),
                     );
+                } else {
+                    // Intervall fürs gießen mit Gemini bestimmen
+                    try {
+                        const plantCareInfo =
+                            await getPlantCareInfo(identifiedPlantname);
+
+                        setInputDaysUntilWatering(plantCareInfo.water_d);
+                        setInputDaysUntilFertilising(plantCareInfo.fert_d);
+                        setInputDaysUntilRepotting(plantCareInfo.repot_d);
+                        setInputLightRequired(plantCareInfo.light_percentage);
+
+                        // füge die Pflanze mit der CareInfo zu knownPlants hinzu
+                        await addPlantToKnownPlants(
+                            identifiedPlantname,
+                            plantCareInfo.water_d,
+                            plantCareInfo.fert_d,
+                            plantCareInfo.repot_d,
+                            plantCareInfo.light_percentage,
+                        );
+
+                        // Loading-Indicator hiden
+                        setShowLoadingIndicator(false);
+                    } catch (error) {
+                        throw new Error(
+                            `Probably errror while assigning AI-Answer to the states: ${error}`,
+                        );
+                    }
                 }
+            } catch (error) {
+                throw new Error(
+                    `Error while determine days until watering: ${error}`,
+                );
             }
-        } catch (error) {
-            throw new Error(
-                `Error while determine days until watering: ${error}`,
-            );
         }
     }
 
