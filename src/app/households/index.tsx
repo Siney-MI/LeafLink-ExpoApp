@@ -31,10 +31,14 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
             const householdsData =
                 await AsyncStorage.getItem('@userHouseholds');
             if (householdsData) {
-                const householdObjects = JSON.parse(householdsData);
-                const householdIds = householdObjects
-                    .map((h: any) => h.householdId)
-                    .filter((id: string) => id && typeof id === 'string');
+                const parsed = JSON.parse(householdsData);
+                const householdIds = Array.isArray(parsed)
+                    ? parsed
+                          .map((h: any) =>
+                              typeof h === 'string' ? h : h.householdId,
+                          )
+                          .filter(Boolean)
+                    : [];
 
                 const householdsWithData = await Promise.all(
                     householdIds.map(async (id: string) => {

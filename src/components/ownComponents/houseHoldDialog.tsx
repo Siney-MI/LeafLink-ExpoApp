@@ -22,6 +22,8 @@ import {
     View,
 } from 'react-native';
 
+import { colors } from '../../constants/colors';
+
 interface Props {
     isVisible: boolean;
     onClose: () => void;
@@ -71,32 +73,30 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         householdName: string,
     ) => {
         if (!householdId) {
-            //prüfen, ob householdId definiert ist
             console.error('householdId ist undefined!');
             return;
         }
         try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            const currentHouseholds = userHouseholds
-                ? JSON.parse(userHouseholds)
-                : [];
+            const userHouseholds = await AsyncStorage.getItem('@userHouseholds');
+            let currentHouseholds: string[] = [];
+            if (userHouseholds) {
+                try {
+                    const parsed = JSON.parse(userHouseholds);
+                    currentHouseholds = Array.isArray(parsed) 
+                        ? parsed.map(h => typeof h === 'string' ? h : h.householdId).filter(Boolean)
+                        : [];
+                } catch {
+                    currentHouseholds = [];
+                }
+            }
 
-            const newHousehold = { householdId, name: householdName };
-            if (
-                !currentHouseholds.some(
-                    (h: any) => h.householdId === householdId,
-                )
-            ) {
+            if (!currentHouseholds.includes(householdId)) {
                 await AsyncStorage.setItem(
                     '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, newHousehold]),
+                    JSON.stringify([...currentHouseholds, householdId]),
                 );
             }
-            await AsyncStorage.setItem(
-                '@currentHousehold',
-                JSON.stringify(newHousehold),
-            );
+            await AsyncStorage.setItem('@currentHousehold', householdId);
         } catch (error) {
             console.error('Fehler:', error);
         }
@@ -321,7 +321,9 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                 onPress={onClose}
                                 style={styles.cancelButton}
                             >
-                                <Text>Abbrechen</Text>
+                                <Text style={styles.cancelButtonText}>
+                                    Abbrechen
+                                </Text>
                             </TouchableOpacity>
                         )}
 
@@ -371,10 +373,10 @@ const styles = StyleSheet.create({
         borderBottomColor: '#eee',
     },
     activeTab: {
-        borderBottomColor: '#2196F3',
+        borderBottomColor: colors.green.success700,
     },
     activeTabText: {
-        color: '#2196F3',
+        color: colors.green.success700,
         fontWeight: 'bold',
     },
     tabText: { color: '#888' },
@@ -388,14 +390,14 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     addButton: { padding: 10, alignItems: 'center' },
-    addButtonText: { color: '#2196F3' },
+    addButtonText: { color: colors.green.success700 },
     buttonRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginTop: 20,
     },
     submitButton: {
-        backgroundColor: '#2196F3',
+        backgroundColor: colors.green.success300,
         padding: 12,
         borderRadius: 8,
         minWidth: 100,
@@ -403,6 +405,9 @@ const styles = StyleSheet.create({
     },
     cancelButton: {
         padding: 12,
+    },
+    cancelButtonText: {
+        color: colors.green.success700,
     },
 });
 
