@@ -36,6 +36,10 @@ export const colors = {
         greyBlue: '#5B8DA6',
     },
 
+    purple: {
+        lightPurple: '#B39DDB',
+    },
+
     black: {
         black: '#000',
     },

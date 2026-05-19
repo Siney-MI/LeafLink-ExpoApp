@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -390,23 +390,36 @@ export default function AddPlant() {
                             }
                         />
                     </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Licht benötigt (%)</Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="65"
-                            keyboardType="numeric"
-                            value={String(inputLightRequired)}
-                            onChangeText={(text) =>
-                                setInputLightRequired(Number(text) || 0)
-                            }
-                        />
-                    </View>
                 </View>
-                <Pressable style={styles.saveBtn} onPress={savePlant}>
-                    <Text style={styles.saveBtnText}>Pflanze speichern</Text>
-                </Pressable>
+
+                <View style={{ paddingBottom: 40 }}>
+                    <Link
+                        href={{
+                            pathname: '../../camera/customizeTamagotchi',
+                            params: {
+                                uriLeaf: params.uriLeaf,
+                                uriFlower: params.uriFlower,
+                                name: inputName,
+                                description: inputDescription,
+                                species: inputSpecies,
+                                roomPosition: inputRoomPosition,
+                                householdId: inputHouseholdId,
+                                waterDays: inputDaysUntilWatering,
+                                fertDays: inputDaysUntilFertilising,
+                                repotDays: inputDaysUntilRepotting,
+                                lightReq: inputLightRequired,
+                            },
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable style={styles.saveBtn}>
+                            <Text style={styles.saveBtnText}>
+                                Weiter zur Gestaltung ➔
+                            </Text>
+                        </Pressable>
+                    </Link>
+                </View>
             </ScrollView>
         </View>
     );

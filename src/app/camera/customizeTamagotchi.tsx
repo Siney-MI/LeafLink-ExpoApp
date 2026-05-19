@@ -1,0 +1,830 @@
+import {
+    addDoc,
+    collection,
+    getFirestore,
+    serverTimestamp,
+} from '@react-native-firebase/firestore';
+import { Link, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import {
+    Alert,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
+import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
+import { uploadImageToCloudinary } from '../../utils/cloudinary';
+
+//erstmal test daten später dann bilder :)
+const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
+const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
+const POT_SHAPES = ['Klassisch', 'Rund', 'Hoch', 'Kasten'];
+const BODY_COLORS = [
+    colors.green.success300,
+    colors.green.success700,
+    colors.blue.blue,
+    colors.blue.pastelBlue,
+    colors.orange.orange100,
+    colors.error.red,
+    colors.error.error0,
+    colors.error.brown,
+    colors.purple.lightPurple,
+];
+const POT_COLORS = [
+    colors.green.success300,
+    colors.green.success700,
+    colors.blue.blue,
+    colors.blue.pastelBlue,
+    colors.orange.orange100,
+    colors.error.red,
+    colors.error.error0,
+    colors.error.brown,
+    colors.purple.lightPurple,
+];
+
+export default function CustomizeTamagotchi() {
+    const params = useLocalSearchParams<{
+        uriLeaf: string;
+        uriFlower?: string;
+        name: string;
+        description: string;
+        species: string;
+        roomPosition: string;
+        householdId: string;
+        waterDays: string;
+        fertDays: string;
+        repotDays: string;
+        lightReq: string;
+    }>();
+
+    const db = getFirestore();
+
+    const [activeTab, setActiveTab] = useState('Körper');
+    const [bodyShape, setBodyShape] = useState('Rund');
+    const [leafShape, setLeafShape] = useState('Normal');
+    const [potShape, setPotShape] = useState('Klassisch');
+    const [bodyColor, setBodyColor] = useState<string>(colors.green.success300);
+    const [potColor, setPotColor] = useState<string>(colors.error.brown);
+
+    const [showLoadingIndicator, setShowLoadingIndicator] =
+        useState<boolean>(false);
+    const [loadingIndicatorText, setloadingIndicatorText] =
+        useState<string>('');
+    const [isSaved, setIsSaved] = useState<boolean>(false);
+
+    async function uploadImages(): Promise<{
+        cloudinaryLeafURL: string;
+        cloudinaryFlowerURL: string;
+    }> {
+        // wenn ein Bild von den Blätter gemacht wurde, hochladen
+        let cloudinaryLeafURL: string = '';
+        let cloudinaryFlowerURL: string = '';
+
+        if (params.uriLeaf) {
+            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
+        }
+
+        // wenn ein Bild von der Blüte gemacht wurde, hochladen
+        if (params.uriFlower) {
+            cloudinaryFlowerURL = await uploadImageToCloudinary(
+                params.uriFlower,
+            );
+        }
+
+        return { cloudinaryLeafURL, cloudinaryFlowerURL };
+    }
+
+    async function savePlant(skipCustomization: boolean = false) {
+        // show loading-indicator
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
+
+        // first upload the images and get the urls to store them in firestore
+        const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
+
+        setloadingIndicatorText(
+            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
+        );
+
+        // Aufruf auf Firestore, um die Pflanze zu speichern
+        try {
+            await addDoc(collection(db, 'Plants'), {
+                Name: params.name || '',
+                Description: params.description || '',
+                Alive: true, //hmm? TODO
+                Created_at: serverTimestamp(),
+                Days_until_fertilising: Number(params.fertDays) || 0,
+                Days_until_repotting: Number(params.repotDays) || 0,
+                Days_until_watering: Number(params.waterDays) || 0,
+                Health: 10,
+                Level: 0,
+                Light_required: Number(params.lightReq) || 0,
+                Room_position: params.roomPosition || '',
+                Species: params.species || '',
+                householdId: params.householdId || '',
+                cloudinaryLeafURL: cloudinaryLeafURL,
+                cloudinaryFlowerURL: cloudinaryFlowerURL,
+                tamagotchi: {
+                    bodyShape: skipCustomization ? 'Rund' : bodyShape,
+                    leafShape: skipCustomization ? 'Normal' : leafShape,
+                    potShape: skipCustomization ? 'Klassisch' : potShape,
+                    bodyColor: skipCustomization
+                        ? colors.green.success300
+                        : bodyColor,
+                    potColor: skipCustomization ? colors.error.brown : potColor,
+                },
+            });
+
+            // hide loading-indicator
+            setShowLoadingIndicator(false);
+            setIsSaved(true);
+
+            Alert.alert(
+                'Plant added',
+                'Yay! Your Plant has been added to your household :)',
+                [
+                    {
+                        text: 'Great!',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log('Plant added: ' + params.name);
+        } catch (error) {
+            console.log(
+                `Failed to Add plant ${params.name}. \n Error: ${error}`,
+            );
+        }
+    }
+
+    if (isSaved) {
+        return (
+            <View>
+                <Text>Pflanze erfolgreich hinzugefügt!</Text>
+            </View>
+        );
+    }
+
+    const renderContent = () => {
+        if (activeTab === 'Körper') {
+            return (
+                <ScrollView
+                    horizontal
+                    contentContainerStyle={styles.optionsScroll}
+                >
+                    {/* damit man nach rechts und llinks schieben kann */}
+                    <Pressable
+                        onPress={() => setBodyShape('Rund')}
+                        style={[
+                            styles.optionCard,
+                            bodyShape === 'Rund' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMini,
+                                {
+                                    backgroundColor: bodyColor,
+                                    borderRadius: 30,
+                                },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                bodyShape === 'Rund' && styles.optionTextActive,
+                            ]}
+                        >
+                            Rund
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setBodyShape('Oval')}
+                        style={[
+                            styles.optionCard,
+                            bodyShape === 'Oval' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMini,
+                                {
+                                    backgroundColor: bodyColor,
+                                    borderRadius: 10,
+                                },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                bodyShape === 'Oval' && styles.optionTextActive,
+                            ]}
+                        >
+                            Oval
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setBodyShape('Pummel')}
+                        style={[
+                            styles.optionCard,
+                            bodyShape === 'Pummel' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMini,
+                                {
+                                    backgroundColor: bodyColor,
+                                    borderRadius: 10,
+                                },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                bodyShape === 'Pummel' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Pummel
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setBodyShape('Eckig')}
+                        style={[
+                            styles.optionCard,
+                            bodyShape === 'Eckig' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMini,
+                                {
+                                    backgroundColor: bodyColor,
+                                    borderRadius: 10,
+                                },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                bodyShape === 'Eckig' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Eckig
+                        </Text>
+                    </Pressable>
+                </ScrollView>
+            );
+        }
+        if (activeTab === 'Blätter') {
+            return (
+                <ScrollView
+                    horizontal
+                    contentContainerStyle={styles.optionsScroll}
+                >
+                    <Pressable
+                        onPress={() => setLeafShape('Normal')}
+                        style={[
+                            styles.optionCard,
+                            leafShape === 'Normal' && styles.optionCardActive,
+                        ]}
+                    >
+                        <Text
+                            style={[
+                                styles.optionText,
+                                leafShape === 'Normal' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Normal
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setLeafShape('Palme')}
+                        style={[
+                            styles.optionCard,
+                            leafShape === 'Palme' && styles.optionCardActive,
+                        ]}
+                    >
+                        <Text
+                            style={[
+                                styles.optionText,
+                                leafShape === 'Palme' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Palme
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setLeafShape('Fächer')}
+                        style={[
+                            styles.optionCard,
+                            leafShape === 'Fächer' && styles.optionCardActive,
+                        ]}
+                    >
+                        <Text
+                            style={[
+                                styles.optionText,
+                                leafShape === 'Fächer' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Fächer
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setLeafShape('Kaktus')}
+                        style={[
+                            styles.optionCard,
+                            leafShape === 'Kaktus' && styles.optionCardActive,
+                        ]}
+                    >
+                        <Text
+                            style={[
+                                styles.optionText,
+                                leafShape === 'Kaktus' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Kaktus
+                        </Text>
+                    </Pressable>
+                </ScrollView>
+            );
+        }
+
+        if (activeTab === 'Topf') {
+            return (
+                <ScrollView
+                    horizontal
+                    contentContainerStyle={styles.optionsScroll}
+                >
+                    <Pressable
+                        onPress={() => setPotShape('Klassisch')}
+                        style={[
+                            styles.optionCard,
+                            potShape === 'Klassisch' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMiniPot,
+                                { backgroundColor: potColor, height: 25 },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                potShape === 'Klassisch' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Klassisch
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setPotShape('Rund')}
+                        style={[
+                            styles.optionCard,
+                            potShape === 'Rund' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMiniPot,
+                                { backgroundColor: potColor, height: 25 },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                potShape === 'Rund' && styles.optionTextActive,
+                            ]}
+                        >
+                            Rund
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setPotShape('Hoch')}
+                        style={[
+                            styles.optionCard,
+                            potShape === 'Hoch' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMiniPot,
+                                { backgroundColor: potColor, height: 40 },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                potShape === 'Hoch' && styles.optionTextActive,
+                            ]}
+                        >
+                            Hoch
+                        </Text>
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => setPotShape('Kasten')}
+                        style={[
+                            styles.optionCard,
+                            potShape === 'Kasten' && styles.optionCardActive,
+                        ]}
+                    >
+                        <View
+                            style={[
+                                styles.placeholderMiniPot,
+                                { backgroundColor: potColor, height: 25 },
+                            ]}
+                        />
+                        <Text
+                            style={[
+                                styles.optionText,
+                                potShape === 'Kasten' &&
+                                    styles.optionTextActive,
+                            ]}
+                        >
+                            Kasten
+                        </Text>
+                    </Pressable>
+                </ScrollView>
+            );
+        }
+        if (activeTab === 'Farbe') {
+            return (
+                <View style={{ flex: 1 }}>
+                    <Text style={styles.colorSectionTitle}>KÖRPERFARBE</Text>
+             <ScrollView 
+                        horizontal={true} 
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={[styles.optionsScroll, { paddingBottom: 10 }]}
+                    >
+                        {BODY_COLORS.map((color) => (
+                            <Pressable
+                                key={color}
+                                onPress={() => setBodyColor(color)}
+                                style={[
+                                    styles.colorCircle,
+                                    { backgroundColor: color },
+                                    bodyColor === color && styles.colorCircleActive,
+                                ]}
+                            />
+                        ))}
+                    </ScrollView>
+
+                    <Text style={styles.colorSectionTitle}>TOPFFARBE</Text>
+                    <ScrollView 
+                        horizontal={true} 
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.optionsScroll}
+                    >
+                        {POT_COLORS.map((color) => (
+                            <Pressable
+                                key={color}
+                                onPress={() => setPotColor(color)}
+                                style={[
+                                    styles.colorCircle,
+                                    { backgroundColor: color },
+                                    potColor === color && styles.colorCircleActive,
+                                ]}
+                            />
+                        ))}
+                    </ScrollView>
+                </View>
+            );
+        }
+        return null;
+    };
+
+    return (
+        <View style={styles.container}>
+            <Modal
+                transparent={true}
+                animationType="fade"
+                visible={showLoadingIndicator}
+            >
+                <APILoadingIndicator text={loadingIndicatorText} />
+            </Modal>
+
+            {/* Header */}
+            <View style={styles.header}>
+                <Link
+                    href={{
+                        pathname: '../',
+                    }}
+                    push
+                    asChild
+                ></Link>
+                <View>
+                    <Text style={styles.headerTitle}>Tamagotchi gestalten</Text>
+                    <Text style={styles.headerSub}>
+                        Passe {params.name || 'deine Pflanze'} an
+                    </Text>
+                </View>
+            </View>
+
+            {/* Tamagotchi preview */}
+            <View style={styles.previewContainer}>
+                <View
+                    style={[
+                        styles.tamagotchiBody,
+                        {
+                            backgroundColor: bodyColor,
+                            borderRadius: bodyShape,
+                        },
+                    ]}
+                ></View>
+                <View
+                    style={[
+                        styles.tamagotchiPot,
+                        {
+                            backgroundColor: potColor,
+                        },
+                    ]}
+                />
+            </View>
+
+            {/* Customization Menü */}
+            <View style={styles.menuContainer}>
+                <View style={styles.tabRow}>
+                    <TabItem
+                        title="Körper"
+                        icon="heart"
+                        isActive={activeTab === 'Körper'}
+                        onPress={() => setActiveTab('Körper')}
+                    />
+                    <TabItem
+                        title="Blätter"
+                        icon="leaf"
+                        isActive={activeTab === 'Blätter'}
+                        onPress={() => setActiveTab('Blätter')}
+                    />
+                    <TabItem
+                        title="Topf"
+                        icon="archive"
+                        isActive={activeTab === 'Topf'}
+                        onPress={() => setActiveTab('Topf')}
+                    />
+                    <TabItem
+                        title="Farbe"
+                        icon="image"
+                        isActive={activeTab === 'Farbe'}
+                        onPress={() => setActiveTab('Farbe')}
+                    />
+                </View>
+
+                <View style={styles.contentArea}>{renderContent()}</View>
+
+                <View style={styles.bottomButtons}>
+                    <Pressable
+                        style={styles.saveBtn}
+                        onPress={() => savePlant(false)}
+                    >
+                        <Text style={styles.saveBtnText}>
+                            {params.name || 'Pflanze'} speichern
+                        </Text>
+                    </Pressable>
+                    <Pressable
+                        style={styles.skipBtn}
+                        onPress={() => savePlant(true)}
+                    >
+                        <Text style={styles.skipBtnText}>Überspringen</Text>
+                    </Pressable>
+                </View>
+            </View>
+        </View>
+    );
+}
+
+// Komponente für die Tabs
+const TabItem = ({ title, icon, isActive, onPress }: any) => (
+    <Pressable
+        onPress={onPress}
+        style={[styles.tabItem, isActive && styles.tabItemActive]} //damit grüne linie um auswahl is
+    >
+        <Icons.leaf.Lib
+            name={icon}
+            size={20}
+            color={isActive ? colors.green.success700 : colors.text.secondary}
+        />
+        <Text style={[styles.tabText, isActive && styles.tabTextActive]}>
+            {title}
+        </Text>
+    </Pressable>
+);
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: colors.background.background 
+    },
+
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 20,
+        paddingTop: 50,
+    },
+
+    headerTitle: { 
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main
+    },
+
+    headerSub: {
+        fontSize: 13,
+        color: colors.text.secondary
+    },
+
+    // Vorschau
+    previewContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingBottom: 20,
+    },
+    tamagotchiBody: {
+        width: 150,
+        height: 130,
+    },
+    tamagotchiPot: {
+        width: 100,
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
+        marginTop: -5,
+    },
+
+    // Menübox wo die Optionen drin sind
+    menuContainer: {
+        backgroundColor: colors.background.white,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
+        padding: 20,
+        paddingBottom: 35,
+        elevation: 10,
+        shadowColor: colors.black.black,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+    },
+
+
+    //für die 4 tabs nebeneinander
+    tabRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        borderBottomWidth: 1,
+        borderBottomColor: colors.green.detailA,
+        paddingBottom: 10,
+        marginBottom: 20,
+    },
+
+//einzeilner Tab Knopf
+    tabItem: {
+        alignItems: 'center',
+        padding: 5,
+        flex: 1
+    },
+
+    tabItemActive: {
+        borderBottomWidth: 2,
+        borderBottomColor: colors.green.success700,
+        paddingBottom: 3,
+    },
+    tabText: {
+        fontSize: 12,
+        color: colors.text.secondary,
+        marginTop: 4,
+    },
+    tabTextActive: {
+        color: colors.green.success700,
+        fontWeight: 'bold',
+    },
+
+    contentArea: {
+        minHeight: 140,
+        marginBottom: 15,
+    },
+
+    optionsScroll: {
+        gap: 15,
+        paddingRight: 20,
+    },
+
+    //Nicht ausgewählte Karte
+    optionCard: {
+        width: 85,
+        height: 110,
+        backgroundColor: colors.background.white,
+        borderRadius: 15,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor: 'transparent',
+    },
+
+    //für den grünen Rahmen umm die tatsächlichen Körper/Topf etc Optionen
+    optionCardActive: {
+        borderColor: colors.green.success700,
+        backgroundColor: colors.background.white,
+    },
+
+
+    //Vorschau in den Optionen
+    placeholderMini:
+    { width: 45,
+    height: 40,
+    marginBottom: 10
+},
+    placeholderMiniPot:{
+        width: 35,
+        marginBottom: 10,
+        borderRadius: 4
+    },
+
+    optionText: {
+        fontSize: 12,
+        color: colors.text.main,
+        fontWeight: '500'
+    },
+
+    optionTextActive: {
+        color: colors.green.success700,
+        fontWeight: 'bold'
+    },
+
+    //Farb Tab
+    colorSectionTitle: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: colors.text.secondary,
+        marginBottom: 10,
+        marginTop: 5,
+        letterSpacing: 1,
+    },
+    colorGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 12,
+        marginBottom: 15,
+    },
+    colorCircle: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        borderWidth: 3,
+        borderColor: 'transparent',
+    },
+
+    
+    colorCircleActive: {
+        borderColor: colors.text.main
+    },
+
+    // Buttons Unten
+    bottomButtons: { gap: 10 },
+    saveBtn: {
+        backgroundColor: colors.green.success700,
+        padding: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+        width: '100%',
+    },
+    saveBtnText: {
+        color: colors.background.white,
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    skipBtn: {
+        backgroundColor: 'transparent',
+        padding: 15,
+        borderRadius: 15,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: colors.background.white,
+    },
+    skipBtnText: {
+        color: colors.text.secondary,
+        fontWeight: '600',
+        fontSize: 15,
+    },
+});
