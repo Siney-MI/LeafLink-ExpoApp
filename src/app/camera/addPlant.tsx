@@ -1,9 +1,3 @@
-import {
-    addDoc,
-    collection,
-    getFirestore,
-    serverTimestamp,
-} from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -18,7 +12,6 @@ import {
     View,
 } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { getPlantCareInfo } from '../../utils/gemini-api';
@@ -50,94 +43,13 @@ export default function AddPlant() {
         useState<number>(0);
     const [inputDaysUntilWatering, setInputDaysUntilWatering] =
         useState<number>(0);
-    const inputHealth: number = 10;
-    const inputLevel: number = 0;
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
-
-    // Boolean states
-    const inputAlive: boolean = true;
 
     // Helper states
     const [showLoadingIndicator, setShowLoadingIndicator] =
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
-
-    const db = getFirestore();
-
-    async function savePlant() {
-        // show loading-indicator
-        setShowLoadingIndicator(true);
-        setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
-
-        // first upload the images and get the urls to store them in firestore
-        const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
-
-        setloadingIndicatorText(
-            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
-        );
-
-        // Aufruf auf Firestore, um die Pflanze zu speichern
-        try {
-            await addDoc(collection(db, 'Plants'), {
-                Name: inputName,
-                Description: inputDescription,
-                Alive: inputAlive,
-                Created_at: serverTimestamp(),
-                Days_until_fertilising: inputDaysUntilFertilising,
-                Days_until_repotting: inputDaysUntilRepotting,
-                Days_until_watering: inputDaysUntilWatering,
-                Health: inputHealth,
-                Level: inputLevel,
-                Light_required: inputLightRequired,
-                Room_position: inputRoomPosition,
-                Species: inputSpecies,
-                householdId: inputHouseholdId,
-                cloudinaryLeafURL: cloudinaryLeafURL,
-                cloudinaryFlowerURL: cloudinaryFlowerURL,
-            });
-
-            // hide loading-indicator
-            setShowLoadingIndicator(false);
-
-            Alert.alert(
-                'Plant added',
-                'Yay! Your Plant has been added to your household :)',
-                [
-                    {
-                        text: 'Great!',
-                        style: 'cancel',
-                    },
-                ],
-            );
-            console.log('Plant added: ' + inputName);
-        } catch (error) {
-            console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`);
-        }
-    }
-
-    // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
-    async function uploadImages(): Promise<{
-        cloudinaryLeafURL: string;
-        cloudinaryFlowerURL: string;
-    }> {
-        // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        let cloudinaryLeafURL: string = '';
-        let cloudinaryFlowerURL: string = '';
-
-        if (params.uriLeaf) {
-            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
-        }
-
-        // wenn ein Bild von der Blüte gemacht wurde, hochladen
-        if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(
-                params.uriFlower,
-            );
-        }
-
-        return { cloudinaryLeafURL, cloudinaryFlowerURL };
-    }
 
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden

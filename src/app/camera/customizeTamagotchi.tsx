@@ -4,7 +4,7 @@ import {
     getFirestore,
     serverTimestamp,
 } from '@react-native-firebase/firestore';
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -21,9 +21,9 @@ import { Icons } from '../../constants/icons';
 import { uploadImageToCloudinary } from '../../utils/cloudinary';
 
 //erstmal test daten später dann bilder :)
-const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
-const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
-const POT_SHAPES = ['Klassisch', 'Rund', 'Hoch', 'Kasten'];
+// const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
+// const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
+// const POT_SHAPES = ['Klassisch', 'Rund', 'Hoch', 'Kasten'];
 const BODY_COLORS = [
     colors.green.success300,
     colors.green.success700,
@@ -75,8 +75,8 @@ export default function CustomizeTamagotchi() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
-    const [isSaved, setIsSaved] = useState<boolean>(false);
 
+    // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
         cloudinaryLeafURL: string;
         cloudinaryFlowerURL: string;
@@ -142,32 +142,23 @@ export default function CustomizeTamagotchi() {
 
             // hide loading-indicator
             setShowLoadingIndicator(false);
-            setIsSaved(true);
 
             Alert.alert(
-                'Plant added',
-                'Yay! Your Plant has been added to your household :)',
+                'Pflanze hinzugefügt',
+                'Yay! Deine Pflanze wurde dem Haushallt hinzugefügt :)',
                 [
                     {
-                        text: 'Great!',
+                        text: 'Super!',
                         style: 'cancel',
                     },
                 ],
             );
-            console.log('Plant added: ' + params.name);
+            console.log('Pflanze hinzugefügt: ' + params.name);
         } catch (error) {
             console.log(
-                `Failed to Add plant ${params.name}. \n Error: ${error}`,
+                `Fehler beim Hinzufügen der Pflanze ${params.name}. \n Error: ${error}`,
             );
         }
-    }
-
-    if (isSaved) {
-        return (
-            <View>
-                <Text>Pflanze erfolgreich hinzugefügt!</Text>
-            </View>
-        );
     }
 
     const renderContent = () => {
@@ -473,10 +464,13 @@ export default function CustomizeTamagotchi() {
             return (
                 <View style={{ flex: 1 }}>
                     <Text style={styles.colorSectionTitle}>KÖRPERFARBE</Text>
-             <ScrollView 
-                        horizontal={true} 
+                    <ScrollView
+                        horizontal={true}
                         showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={[styles.optionsScroll, { paddingBottom: 10 }]}
+                        contentContainerStyle={[
+                            styles.optionsScroll,
+                            { paddingBottom: 10 },
+                        ]}
                     >
                         {BODY_COLORS.map((color) => (
                             <Pressable
@@ -485,15 +479,16 @@ export default function CustomizeTamagotchi() {
                                 style={[
                                     styles.colorCircle,
                                     { backgroundColor: color },
-                                    bodyColor === color && styles.colorCircleActive,
+                                    bodyColor === color &&
+                                        styles.colorCircleActive,
                                 ]}
                             />
                         ))}
                     </ScrollView>
 
                     <Text style={styles.colorSectionTitle}>TOPFFARBE</Text>
-                    <ScrollView 
-                        horizontal={true} 
+                    <ScrollView
+                        horizontal={true}
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.optionsScroll}
                     >
@@ -504,7 +499,8 @@ export default function CustomizeTamagotchi() {
                                 style={[
                                     styles.colorCircle,
                                     { backgroundColor: color },
-                                    potColor === color && styles.colorCircleActive,
+                                    potColor === color &&
+                                        styles.colorCircleActive,
                                 ]}
                             />
                         ))}
@@ -527,13 +523,6 @@ export default function CustomizeTamagotchi() {
 
             {/* Header */}
             <View style={styles.header}>
-                <Link
-                    href={{
-                        pathname: '../',
-                    }}
-                    push
-                    asChild
-                ></Link>
                 <View>
                     <Text style={styles.headerTitle}>Tamagotchi gestalten</Text>
                     <Text style={styles.headerSub}>
@@ -635,7 +624,7 @@ const TabItem = ({ title, icon, isActive, onPress }: any) => (
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background.background 
+        backgroundColor: colors.background.background,
     },
 
     header: {
@@ -645,15 +634,15 @@ const styles = StyleSheet.create({
         paddingTop: 50,
     },
 
-    headerTitle: { 
+    headerTitle: {
         fontSize: 18,
         fontWeight: 'bold',
-        color: colors.text.main
+        color: colors.text.main,
     },
 
     headerSub: {
         fontSize: 13,
-        color: colors.text.secondary
+        color: colors.text.secondary,
     },
 
     // Vorschau
@@ -687,7 +676,6 @@ const styles = StyleSheet.create({
         shadowRadius: 10,
     },
 
-
     //für die 4 tabs nebeneinander
     tabRow: {
         flexDirection: 'row',
@@ -698,11 +686,11 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
 
-//einzeilner Tab Knopf
+    //einzeilner Tab Knopf
     tabItem: {
         alignItems: 'center',
         padding: 5,
-        flex: 1
+        flex: 1,
     },
 
     tabItemActive: {
@@ -748,28 +736,23 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background.white,
     },
 
-
     //Vorschau in den Optionen
-    placeholderMini:
-    { width: 45,
-    height: 40,
-    marginBottom: 10
-},
-    placeholderMiniPot:{
+    placeholderMini: { width: 45, height: 40, marginBottom: 10 },
+    placeholderMiniPot: {
         width: 35,
         marginBottom: 10,
-        borderRadius: 4
+        borderRadius: 4,
     },
 
     optionText: {
         fontSize: 12,
         color: colors.text.main,
-        fontWeight: '500'
+        fontWeight: '500',
     },
 
     optionTextActive: {
         color: colors.green.success700,
-        fontWeight: 'bold'
+        fontWeight: 'bold',
     },
 
     //Farb Tab
@@ -795,9 +778,8 @@ const styles = StyleSheet.create({
         borderColor: 'transparent',
     },
 
-    
     colorCircleActive: {
-        borderColor: colors.text.main
+        borderColor: colors.text.main,
     },
 
     // Buttons Unten
