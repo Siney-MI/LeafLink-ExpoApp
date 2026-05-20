@@ -10,7 +10,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 import { Picker } from '@react-native-picker/picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     FlatList,
     ScrollView,
@@ -108,49 +108,68 @@ export default function PlantsScreen() {
             doc(db, 'users', user.uid),
             async (snapshot) => {
                 if (!snapshot.exists) return;
-                
+
                 const data = snapshot.data();
                 const householdIds: string[] = data?.households || [];
                 const currentId: string = data?.currentHousehold;
 
-                await AsyncStorage.setItem('@userHouseholds', JSON.stringify(householdIds));
+                await AsyncStorage.setItem(
+                    '@userHouseholds',
+                    JSON.stringify(householdIds),
+                );
                 if (currentId) {
                     await AsyncStorage.setItem('@currentHousehold', currentId);
                 }
 
-                const fetchedHouseholds = await Promise.all( // hier noch mal call für picker
+                const fetchedHouseholds = await Promise.all(
+                    // hier noch mal call für picker
                     householdIds.map(async (id) => {
                         try {
-                            const q = query(collection(db, 'houses'), where('household_id', '==', id));
+                            const q = query(
+                                collection(db, 'houses'),
+                                where('household_id', '==', id),
+                            );
                             const qSnapshot = await getDocs(q);
                             if (!qSnapshot.empty) {
                                 return {
                                     householdId: id,
-                                    name: qSnapshot.docs[0].data().household_name || 'Unbenannter Haushalt'
+                                    name:
+                                        qSnapshot.docs[0].data()
+                                            .household_name ||
+                                        'Unbenannter Haushalt',
                                 };
                             }
                         } catch (error) {
-                            console.error('Fehler beim Laden des Haushalts:', id, error);
+                            console.error(
+                                'Fehler beim Laden des Haushalts:',
+                                id,
+                                error,
+                            );
                         }
                         return null;
-                    })
+                    }),
                 );
 
-                const validHouseholds = fetchedHouseholds.filter((h): h is { householdId: string; name: string } => h !== null);
-                
+                const validHouseholds = fetchedHouseholds.filter(
+                    (h): h is { householdId: string; name: string } =>
+                        h !== null,
+                );
+
                 setUserHouseholds(validHouseholds);
-                setCurrentHousehold(validHouseholds.find(h => h.householdId === currentId) || null);
+                setCurrentHousehold(
+                    validHouseholds.find((h) => h.householdId === currentId) ||
+                        null,
+                );
             },
             (error) => {
                 console.error('Error fetching user updates: ', error);
                 setUserHouseholds([]);
                 setCurrentHousehold(null);
-            }
+            },
         );
 
         return () => unsubscribe();
     }, [user?.uid, db]);
-
 
     function handleSearchBarResult(data: Plant[]) {
         setPlants(data);

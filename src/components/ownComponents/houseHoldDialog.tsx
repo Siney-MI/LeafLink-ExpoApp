@@ -77,13 +77,18 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
             return;
         }
         try {
-            const userHouseholds = await AsyncStorage.getItem('@userHouseholds');
+            const userHouseholds =
+                await AsyncStorage.getItem('@userHouseholds');
             let currentHouseholds: string[] = [];
             if (userHouseholds) {
                 try {
                     const parsed = JSON.parse(userHouseholds);
-                    currentHouseholds = Array.isArray(parsed) 
-                        ? parsed.map(h => typeof h === 'string' ? h : h.householdId).filter(Boolean)
+                    currentHouseholds = Array.isArray(parsed)
+                        ? parsed
+                              .map((h) =>
+                                  typeof h === 'string' ? h : h.householdId,
+                              )
+                              .filter(Boolean)
                         : [];
                 } catch {
                     currentHouseholds = [];
