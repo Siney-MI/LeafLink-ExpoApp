@@ -33,7 +33,9 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
             if (householdsData) {
                 const householdObjects = JSON.parse(householdsData);
                 const householdIds = householdObjects
-                    .map((h: any) => h.householdId)
+                    .map((h: any) =>
+                        typeof h === 'string' ? h : h.householdId,
+                    )
                     .filter((id: string) => id && typeof id === 'string');
 
                 const householdsWithData = await Promise.all(
