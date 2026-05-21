@@ -4,8 +4,11 @@ import {
     addDoc,
     collection,
     doc,
+    getDocs,
     getFirestore,
+    query,
     setDoc,
+    where,
 } from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
@@ -129,6 +132,71 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
     };
 
+    const handleJoin = async () => {
+        if (!joinId.trim() || !joinPassword.trim()) {
+            Alert.alert('Fehler', 'Haushalts-ID und Passwort sind Pflichtfelder.');
+            return;
+        }
+
+        try {
+            const db = getFirestore();
+            const housesRef = collection(db, 'houses');
+            const q = query(housesRef, where('household_id', '==', joinId.trim()));
+            const querySnapshot = await getDocs(q);
+
+            if (querySnapshot.empty) {
+                Alert.alert('Fehler', 'Kein Haushalt mit dieser ID gefunden.');
+                return;
+            }
+
+            const houseDoc = querySnapshot.docs[0];
+            const houseData = houseDoc.data() as Household;
+
+            if (houseData.household_password !== joinPassword) {
+                Alert.alert('Fehler', 'Falsches Passwort für diesen Haushalt.');
+                return;
+            }
+
+            // Prüfen, ob der User bereits Mitglied ist
+            if (houseData.members?.includes(userId)) {
+                Alert.alert('Hinweis', 'Du bist bereits Mitglied in diesem Haushalt.');
+                return;
+            }
+
+            // 1. User zum members-Array des Haushalts in Firestore hinzufügen
+            const houseDocRef = doc(db, 'houses', houseDoc.id);
+            await setDoc(
+                houseDocRef,
+                {
+                    members: FieldValue.arrayUnion(userId),
+                },
+                { merge: true }
+            );
+
+            // 2. Den Haushalt lokal im AsyncStorage speichern und als aktiv setzen
+            await saveHouseholdLocally(joinId.trim(), houseData.household_name);
+
+            // 3. Dem User in Firestore den Haushalt und den aktuellen Zustand hinzufügen
+            await setDoc(
+                doc(db, 'users', userId),
+                {
+                    currentHousehold: joinId.trim(),
+                    households: FieldValue.arrayUnion(joinId.trim()),
+                },
+                { merge: true }
+            );
+
+            Alert.alert(
+                'Erfolg!',
+                `Du bist dem Haushalt "${houseData.household_name}" beigetreten!`,
+                [{ text: 'OK', onPress: onClose }]
+            );
+        } catch (error) {
+            console.error('Fehler beim Beitreten:', error);
+            Alert.alert('Fehler', 'Haushalt beitreten fehlgeschlagen.');
+        }
+    };
+
     return (
         <Modal visible={isVisible} animationType="slide" transparent={true}>
             <View style={styles.centeredView}>
@@ -248,7 +316,7 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                             onPress={
                                 mode === 'create'
                                     ? handleCreate
-                                    : () => console.log('Join')
+                                    : handleJoin
                             }
                             style={styles.submitButton}
                         >

@@ -26,9 +26,10 @@ export const AuthProvider = ({ children }: any) => {
             ); // neuen user mit email und passwort erstellen
             const user = userCredential.user;
             await setDoc(doc(db, 'users', user.uid), {
-                email: email,
-                username: username,
+                id: user.uid,
                 householdIDs: [],
+                name: username,
+                email: email,
             });
 
             return userCredential;
