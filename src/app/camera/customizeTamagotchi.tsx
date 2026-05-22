@@ -108,7 +108,7 @@ export default function CustomizeTamagotchi() {
         const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
 
         setloadingIndicatorText(
-            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
+            'Deine Pflanze muss nur noch zum Haushalt hinzugefügt werden',
         );
 
         // Aufruf auf Firestore, um die Pflanze zu speichern
@@ -155,6 +155,17 @@ export default function CustomizeTamagotchi() {
             );
             console.log('Pflanze hinzugefügt: ' + params.name);
         } catch (error) {
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                [
+                    {
+                        text: 'ok',
+                        style: 'cancel',
+                    },
+                ],
+            );
             console.log(
                 `Fehler beim Hinzufügen der Pflanze ${params.name}. \n Error: ${error}`,
             );

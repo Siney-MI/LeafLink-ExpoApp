@@ -80,7 +80,18 @@ export default function AddPlant() {
         }
 
         // Wenn keine Pflanze erkannt wurde, bricht die Methode ab
-        if (identifiedPlantname === '') {
+        if (identifiedPlantname === '' || !identifiedPlantname) {
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                [
+                    {
+                        text: 'ok',
+                        style: 'cancel',
+                    },
+                ],
+            );
             return;
         }
         // Den Namen im InputField ändern
