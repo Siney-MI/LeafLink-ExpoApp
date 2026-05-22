@@ -226,7 +226,7 @@ export default function PlantsScreen() {
                         onPress={() => setShowHouseholdModal(true)}
                         style={[styles.plusButton, { marginRight: 10 }]}
                     >
-                        <Text style={styles.plusButtonText}>➕</Text>
+                        <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
 

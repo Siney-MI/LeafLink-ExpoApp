@@ -31,7 +31,7 @@ function Root() {
                         const currentHousehold = userData.currentHousehold;
                         const households = userData.households || [];
 
-                        if (currentHousehold) { 
+                        if (currentHousehold) {
                             const currentHouseholdString =
                                 typeof currentHousehold === 'string'
                                     ? currentHousehold
@@ -41,7 +41,6 @@ function Root() {
                                 '@currentHousehold',
                                 currentHouseholdString,
                             );
-
                         } else {
                             await AsyncStorage.removeItem('@currentHousehold');
                         }
