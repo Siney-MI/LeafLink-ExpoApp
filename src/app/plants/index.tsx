@@ -8,7 +8,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 import { Picker } from '@react-native-picker/picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
     ScrollView,
@@ -17,10 +17,10 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
 import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
 import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
-import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
@@ -30,7 +30,12 @@ import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
-    const [plants, setPlants] = useState<Plant[]>([]);
+    const [allPlants, setAllPlants] = useState<Plant[]>([]); // jeder filter kriegt eigenen state
+    const [searchText, setSearchText] = useState('');
+    const [filterAlive, setFilterAlive] = useState<boolean | null>(null);
+    const [filterDaysUntilWatering, setFilterDaysUntilWatering] = useState<
+        number | null
+    >(null);
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
         name: string;
@@ -58,7 +63,7 @@ export default function PlantsScreen() {
 
     useEffect(() => {
         if (!currentHousehold?.householdId) {
-            setPlants([]);
+            setAllPlants([]);
             setLoading(false);
             return;
         }
@@ -78,7 +83,7 @@ export default function PlantsScreen() {
                     ...doc.data(),
                 })) as Plant[];
 
-                setPlants(docs);
+                setAllPlants(docs);
                 setLoading(false);
             },
             (error) => {
@@ -185,14 +190,32 @@ export default function PlantsScreen() {
         loadHouseholds();
     }, [loadHouseholds]);
 
-    function handleSearchBarResult(data: Plant[]) {
-        setPlants(data);
-    }
+    const filteredPlants = useMemo(() => {
+        let result = allPlants;
 
-    function handleFilterResult(data: Plant[]) {
-        console.log(data[0]?.Name);
-        setPlants(data);
-    }
+        // textfilter
+        if (searchText.trim() !== '') {
+            const lower = searchText.toLowerCase();
+            result = result.filter((plant) =>
+                plant.Name?.toLowerCase().includes(lower),
+            );
+        }
+
+        // alive fitler
+        if (filterAlive !== null) {
+            result = result.filter((plant) => plant.Alive === filterAlive);
+        }
+
+        if (filterDaysUntilWatering !== null) {
+            result = result.filter(
+                (plant) => plant.Days_until_watering <= filterDaysUntilWatering,
+            );
+        }
+
+        // hier weitere filter einfügen :)
+
+        return result;
+    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering]);
 
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -245,9 +268,7 @@ export default function PlantsScreen() {
                 </View>
 
                 <View style={styles.searchbar}>
-                    <SearchBarPlants
-                        returnQueryResult={handleSearchBarResult}
-                    />
+                    <SearchBarPlants onSearchTextChange={setSearchText} />
                 </View>
                 <ScrollView
                     horizontal={true}
@@ -257,31 +278,39 @@ export default function PlantsScreen() {
                 >
                     <PlantFilter
                         title="Alive"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        attribute="Alive"
-                        value={true}
-                        returnQueryResult={handleFilterResult}
+                        isActive={filterAlive === true}
+                        onToggle={() =>
+                            setFilterAlive((prev) =>
+                                prev === true ? null : true,
+                            )
+                        }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        attribute="Days_until_watering"
-                        value={7}
-                        returnQueryResult={handleFilterResult}
+                        title="Water in 1 days  "
+                        isActive={filterDaysUntilWatering === 1}
+                        onToggle={() =>
+                            setFilterDaysUntilWatering((prev) =>
+                                prev === 1 ? null : 1,
+                            )
+                        }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        attribute="Days_until_watering"
-                        value={7}
-                        returnQueryResult={handleFilterResult}
+                        title="Water in 14 days  "
+                        isActive={filterDaysUntilWatering === 14}
+                        onToggle={() =>
+                            setFilterDaysUntilWatering((prev) =>
+                                prev === 14 ? null : 14,
+                            )
+                        }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Water in 7 Days"
-                        icon="../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png"
-                        attribute="Days_until_watering"
-                        value={7}
-                        returnQueryResult={handleFilterResult}
+                        title="Water in 21 days  "
+                        isActive={filterDaysUntilWatering === 21}
+                        onToggle={() =>
+                            setFilterDaysUntilWatering((prev) =>
+                                prev === 21 ? null : 21,
+                            )
+                        }
                     ></PlantFilter>
                 </ScrollView>
             </View>
@@ -289,7 +318,7 @@ export default function PlantsScreen() {
             <FlatList
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: 20 }}
-                data={plants}
+                data={filteredPlants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
                     <>
