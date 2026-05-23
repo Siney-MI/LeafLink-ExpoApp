@@ -32,9 +32,14 @@ function Root() {
                         const households = userData.households || [];
 
                         if (currentHousehold) {
+                            const currentHouseholdString =
+                                typeof currentHousehold === 'string'
+                                    ? currentHousehold
+                                    : JSON.stringify(currentHousehold);
+
                             await AsyncStorage.setItem(
                                 '@currentHousehold',
-                                currentHousehold,
+                                currentHouseholdString,
                             );
                         } else {
                             await AsyncStorage.removeItem('@currentHousehold');
@@ -48,11 +53,6 @@ function Root() {
                         } else {
                             await AsyncStorage.removeItem('@userHouseholds');
                         }
-
-                        // await updateDoc(userDocRef, {
-                        //     currentHousehold: currentHousehold,
-                        //     households: households
-                        // });
                     }
                 } else {
                     console.log(

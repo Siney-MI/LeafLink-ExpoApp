@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { CreateHouseholdModal } from '../../components/ownComponents/createHouseHoldDialog';
+import { JoinHouseholdModal } from '../../components/ownComponents/joinHouseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
@@ -10,6 +12,10 @@ import HouseholdsScreen from '../households';
 export default function SettingScreen() {
     const { logout } = useAuth();
     const [showHouseholds, setShowHouseholds] = useState(false);
+    const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+    const [showCreateHouseholdModal, setShowCreateHouseholdModal] =
+        useState(false);
+    const { user } = useAuth();
 
     if (showHouseholds) {
         return <HouseholdsScreen onBack={() => setShowHouseholds(false)} />;
@@ -96,7 +102,10 @@ export default function SettingScreen() {
                         Haushalte
                     </ThemedText>
                     <View style={styles.actionButtonsRow}>
-                        <Pressable style={styles.smallActionBtn}>
+                        <Pressable
+                            style={styles.smallActionBtn}
+                            onPress={() => setShowHouseholdModal(true)}
+                        >
                             <Icons.login.Lib
                                 name="login"
                                 size={16}
@@ -111,7 +120,7 @@ export default function SettingScreen() {
                                 styles.smallActionBtn,
                                 { backgroundColor: colors.green.success700 },
                             ]}
-                            onPress={() => setShowHouseholds(true)}
+                            onPress={() => setShowCreateHouseholdModal(true)}
                         >
                             <Icons.plus.Lib
                                 name="plus"
@@ -164,6 +173,18 @@ export default function SettingScreen() {
                     />
                 </View>
             </ScrollView>
+
+            <JoinHouseholdModal
+                isVisible={showHouseholdModal}
+                onClose={() => setShowHouseholdModal(false)}
+                userId={user?.uid || ''}
+            />
+
+            <CreateHouseholdModal
+                isVisible={showCreateHouseholdModal}
+                onClose={() => setShowCreateHouseholdModal(false)}
+                userId={user?.uid || ''}
+            />
         </ThemedView>
     );
 }

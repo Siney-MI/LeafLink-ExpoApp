@@ -1,4 +1,10 @@
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+    collection,
+    getDocs,
+    getFirestore,
+} from '@react-native-firebase/firestore';
+import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../components/themed-text';
@@ -9,6 +15,47 @@ import { useAuth } from '../context/auth-context';
 export default function HomeScreen() {
     const { user } = useAuth();
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+
+    useEffect(() => {
+        const checkHouseholdStatus = async () => {
+            try {
+                const userHouseholds =
+                    await AsyncStorage.getItem('@userHouseholds');
+                const currentHousehold =
+                    await AsyncStorage.getItem('@currentHousehold');
+
+                if (!userHouseholds && !currentHousehold) {
+                    setShowHouseholdModal(true);
+                    return;
+                }
+
+                // Falls @userHouseholds existiert prüfe alle Haushalte ob der jetzige User Mitglied ist, standartmäßig false
+                if (userHouseholds) {
+                    const db = getFirestore();
+                    let isMemberOfAnyHousehold = false;
+
+                    const housesSnapshot = await getDocs(
+                        collection(db, 'houses'),
+                    );
+                    for (const houseDoc of housesSnapshot.docs) {
+                        const householdData = houseDoc.data();
+                        if (householdData?.members?.includes(user?.uid)) {
+                            isMemberOfAnyHousehold = true;
+                            break;
+                        }
+                    }
+
+                    setShowHouseholdModal(!isMemberOfAnyHousehold);
+                } else {
+                    setShowHouseholdModal(true);
+                }
+            } catch (error) {
+                console.error('Fehler in checkHouseholdStatus:', error);
+                setShowHouseholdModal(true);
+            }
+        };
+        checkHouseholdStatus();
+    }, [user]);
 
     // Beispieldaten ersmtal
     const stats = {

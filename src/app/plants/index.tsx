@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    doc,
     getDocs,
     getFirestore,
     onSnapshot,
     query,
+    setDoc,
     where,
 } from '@react-native-firebase/firestore';
 import { Picker } from '@react-native-picker/picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     FlatList,
     ScrollView,
@@ -17,10 +19,10 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
 import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
 import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
-import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { Spinner } from '../../components/ui/spinner';
@@ -50,10 +52,18 @@ export default function PlantsScreen() {
         if (selectedHousehold) {
             await AsyncStorage.setItem(
                 '@currentHousehold',
-                JSON.stringify(selectedHousehold),
+                selectedHousehold.householdId,
             );
             setCurrentHousehold(selectedHousehold);
         }
+
+        await setDoc(
+            doc(db, 'users', user?.uid),
+            {
+                currentHousehold: selectedHousehold?.householdId,
+            },
+            { merge: true },
+        );
     };
 
     useEffect(() => {
@@ -63,6 +73,7 @@ export default function PlantsScreen() {
             return;
         }
 
+        setLoading(true);
         const colRef = collection(db, 'Plants');
 
         const q = query(
@@ -90,100 +101,75 @@ export default function PlantsScreen() {
         return () => unsubscribe();
     }, [db, currentHousehold?.householdId]);
 
-    const loadHouseholds = useCallback(async () => {
-        try {
-            const households = await AsyncStorage.getItem('@userHouseholds');
-            const current = await AsyncStorage.getItem('@currentHousehold');
-            const db = getFirestore();
+    useEffect(() => {
+        if (!user?.uid) return;
 
-            let loadedHouseholdsWithNames: {
-                householdId: string;
-                name: string;
-            }[] = [];
-            if (households) {
-                const householdObjects = JSON.parse(households);
-                const householdIds = householdObjects
-                    .map((h: any) =>
-                        typeof h === 'string' ? h : h.householdId,
-                    )
-                    .filter((id: string) => id && typeof id === 'string');
+        const unsubscribe = onSnapshot(
+            doc(db, 'users', user.uid),
+            async (snapshot) => {
+                if (!snapshot.exists) return;
+
+                const data = snapshot.data();
+                const householdIds: string[] = data?.households || [];
+                const currentId: string = data?.currentHousehold;
+
+                await AsyncStorage.setItem(
+                    '@userHouseholds',
+                    JSON.stringify(householdIds),
+                );
+                if (currentId) {
+                    await AsyncStorage.setItem('@currentHousehold', currentId);
+                }
+
                 const fetchedHouseholds = await Promise.all(
-                    householdIds.map(async (id: string) => {
+                    // hier noch mal call für picker
+                    householdIds.map(async (id) => {
                         try {
                             const q = query(
                                 collection(db, 'houses'),
                                 where('household_id', '==', id),
                             );
-                            const querySnapshot = await getDocs(q);
-                            if (!querySnapshot.empty) {
-                                const householdDoc = querySnapshot.docs[0];
-                                const data = householdDoc.data();
-                                if (data?.members?.includes(user?.uid)) {
-                                    return {
-                                        householdId: id,
-                                        name:
-                                            data?.household_name ||
-                                            'Unbenannter Haushalt',
-                                    };
-                                }
+                            const qSnapshot = await getDocs(q);
+                            if (!qSnapshot.empty) {
+                                return {
+                                    householdId: id,
+                                    name:
+                                        qSnapshot.docs[0].data()
+                                            .household_name ||
+                                        'Unbenannter Haushalt',
+                                };
                             }
-                            return null;
                         } catch (error) {
                             console.error(
                                 'Fehler beim Laden des Haushalts:',
                                 id,
                                 error,
                             );
-                            return null;
                         }
+                        return null;
                     }),
                 );
-                loadedHouseholdsWithNames = fetchedHouseholds.filter(
-                    (h) => h !== null,
-                ) as { householdId: string; name: string }[];
-                setUserHouseholds(loadedHouseholdsWithNames);
-                // Optional: Speichere normalisierte Liste zurück
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify(loadedHouseholdsWithNames),
+
+                const validHouseholds = fetchedHouseholds.filter(
+                    (h): h is { householdId: string; name: string } =>
+                        h !== null,
                 );
-            } else {
+
+                setUserHouseholds(validHouseholds);
+                setCurrentHousehold(
+                    validHouseholds.find((h) => h.householdId === currentId) ||
+                        null,
+                );
+            },
+            (error) => {
+                console.error('Error fetching user updates: ', error);
                 setUserHouseholds([]);
-            }
+                setCurrentHousehold(null);
+            },
+        );
 
-            if (current) {
-                let parsedCurrent = null;
-                try {
-                    parsedCurrent = JSON.parse(current);
-                } catch {
-                    // Es ist ein unformattierter String (nur die ID)
-                    const currentId = current;
-                    parsedCurrent = loadedHouseholdsWithNames.find(
-                        (h) => h.householdId === currentId,
-                    );
-                    if (!parsedCurrent) {
-                        parsedCurrent = {
-                            householdId: currentId,
-                            name: 'Unbenannter Haushalt',
-                        };
-                    }
-                }
-                setCurrentHousehold(parsedCurrent);
-                await AsyncStorage.setItem(
-                    '@currentHousehold',
-                    JSON.stringify(parsedCurrent),
-                );
-            }
-        } catch (error) {
-            console.error('Fehler beim Laden der Haushalte:', error);
-            setUserHouseholds([]);
-            setCurrentHousehold(null);
-        }
-    }, [user]);
-
-    useEffect(() => {
-        loadHouseholds();
-    }, [loadHouseholds]);
+        return () => unsubscribe();
+    }, [user?.uid, db]);
 
     function handleSearchBarResult(data: Plant[]) {
         setPlants(data);
@@ -240,7 +226,7 @@ export default function PlantsScreen() {
                         onPress={() => setShowHouseholdModal(true)}
                         style={[styles.plusButton, { marginRight: 10 }]}
                     >
-                        <Text style={styles.plusButtonText}>➕</Text>
+                        <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -305,7 +291,6 @@ export default function PlantsScreen() {
                 isVisible={showHouseholdModal}
                 onClose={() => {
                     setShowHouseholdModal(false);
-                    loadHouseholds();
                 }}
                 userId={user?.uid || 'unknown_user'}
             />
