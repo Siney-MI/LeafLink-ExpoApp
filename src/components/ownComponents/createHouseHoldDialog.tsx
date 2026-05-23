@@ -45,10 +45,9 @@ export const CreateHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
     useEffect(() => {
         const checkHasHousehold = async () => {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            console.log('UserHouseholds:', !!userHouseholds);
-            setHasHousehold(!!userHouseholds);
+            const currentHousehold =
+                await AsyncStorage.getItem('@currentHousehold');
+            setHasHousehold(!!currentHousehold);
         };
         checkHasHousehold();
     }, []);
