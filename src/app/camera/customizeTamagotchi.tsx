@@ -4,6 +4,7 @@ import {
     getFirestore,
     serverTimestamp,
 } from '@react-native-firebase/firestore';
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -75,6 +76,16 @@ export default function CustomizeTamagotchi() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+
+    const MyImage = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflink/image/upload/Vase2_jzcuur.png',
+            }}
+            style={{ width: 300, height: 200 }}
+        />
+    );
+    console.log(MyImage);
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
@@ -544,15 +555,38 @@ export default function CustomizeTamagotchi() {
 
             {/* Tamagotchi preview */}
             <View style={styles.previewContainer}>
-                <View
-                    style={[
-                        styles.tamagotchiBody,
-                        {
-                            backgroundColor: bodyColor,
-                            borderRadius: bodyShape,
-                        },
-                    ]}
-                ></View>
+                <View style={{ width: 300, height: 200, position: 'relative' }}>
+                    <Image
+                        source={{
+                            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
+                        }}
+                        style={{ width: '100%', height: '100%' }}
+                        contentFit="contain"
+                    />
+                    <Image
+                        source={{
+                            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+                        }}
+                        style={{
+                            position: 'absolute',
+                            width: '100%',
+                            height: '100%',
+                        }}
+                        contentFit="contain"
+                    />
+
+                    <Image
+                        source={{
+                            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
+                        }}
+                        style={{
+                            position: 'absolute',
+                            width: '100%',
+                            height: '100%',
+                        }}
+                        contentFit="contain"
+                    />
+                </View>
                 <View
                     style={[
                         styles.tamagotchiPot,
