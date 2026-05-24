@@ -29,6 +29,7 @@ export default function PlantsLayout() {
                             color: colors.green.success700,
                         },
                         headerTitleAlign: 'center',
+                        headerBackButtonDisplayMode: 'minimal',
                     }}
                 />
             </ThemeProvider>

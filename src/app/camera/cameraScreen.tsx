@@ -2,10 +2,11 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Link } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import * as Device from 'expo-device';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -13,7 +14,16 @@ export default function Camera() {
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
     const [uriFlower, setUriFlower] = useState<string | null>(null);
+    const [currentOS, setCurrentOS] = useState<string>('iOS');
     // const [image, setImage] = useState<string | null>(null);
+
+    useEffect(() => {
+        const deviceBrand = Device.osName;
+        if (deviceBrand) {
+            setCurrentOS(deviceBrand);
+            console.log(deviceBrand);
+        }
+    }, []);
 
     const pickImageAlert = () => {
         if (!uriLeaf) {
@@ -367,7 +377,13 @@ export default function Camera() {
                     )}
                 </View>
 
-                <View style={styles.galleryShutterContainer}>
+                <View
+                    style={
+                        currentOS === 'iOS'
+                            ? styles.galleryShutterContainerIOS
+                            : styles.galleryShutterContainerAndroid
+                    }
+                >
                     {/* ShutterButton */}
                     <View style={styles.shutterContainer}>
                         <Pressable onPress={takePicture}>
@@ -474,9 +490,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
-    galleryShutterContainer: {
+    galleryShutterContainerAndroid: {
         position: 'absolute',
         bottom: 20,
+        width: '100%',
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        paddingHorizontal: 30,
+    },
+    galleryShutterContainerIOS: {
+        position: 'absolute',
+        bottom: 100,
         width: '100%',
         alignItems: 'center',
         flexDirection: 'row',
