@@ -6,6 +6,7 @@ import {
 } from '@react-native-firebase/firestore';
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../components/themed-text';
 import { colors } from '../constants/colors';
@@ -15,6 +16,7 @@ import { useAuth } from '../context/auth-context';
 export default function HomeScreen() {
     const { user } = useAuth();
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         const checkHouseholdStatus = async () => {
@@ -65,69 +67,73 @@ export default function HomeScreen() {
     };
 
     return (
-        <View>
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
-                {/* Begrüßung */}
-                <View style={styles.header}>
-                    <ThemedText type="title" style={styles.greeting}>
-                        Guten Tag!
+        <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+            {/* Begrüßung */}
+            <View style={styles.header}>
+                <ThemedText type="title" style={styles.greeting}>
+                    Guten Tag!
+                </ThemedText>
+            </View>
+
+            {/* Stat-Karten Reihe */}
+            <View style={styles.statsRow}>
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.total}
+                        </ThemedText>
+                        <Icons.leaf.Lib
+                            name="leaf"
+                            size={24}
+                            color={colors.green.success300}
+                        />
+                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen insgesamt
                     </ThemedText>
                 </View>
 
-                {/* Stat-Karten Reihe */}
-                <View style={styles.statsRow}>
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.total}
-                            </ThemedText>
-                            <Icons.leaf.Lib
-                                name="leaf"
-                                size={24}
-                                color={colors.green.success300}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen insgesamt
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.needsAttention}
                         </ThemedText>
+                        <Icons.waterAlert.Lib
+                            name={Icons.waterAlert.name}
+                            size={24}
+                            color={colors.error.red}
+                        />
                     </View>
-
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.needsAttention}
-                            </ThemedText>
-                            <Icons.waterAlert.Lib
-                                name={Icons.waterAlert.name}
-                                size={24}
-                                color={colors.error.red}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen brauchen Aufmerksamkeit
-                        </ThemedText>
-                    </View>
-
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.sick}
-                            </ThemedText>
-                            <Icons.sick.Lib
-                                name={Icons.sick.name}
-                                size={24}
-                                color={colors.text.main}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen krank
-                        </ThemedText>
-                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen brauchen Aufmerksamkeit
+                    </ThemedText>
                 </View>
 
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.sick}
+                        </ThemedText>
+                        <Icons.sick.Lib
+                            name={Icons.sick.name}
+                            size={24}
+                            color={colors.text.main}
+                        />
+                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen krank
+                    </ThemedText>
+                </View>
+            </View>
+
+            {/* Scrollbarer Aufgaben-Bereich */}
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    { paddingBottom: insets.bottom + 80 },
+                ]}
+            >
                 {/* Dringend Sektion */}
                 <View
                     style={[
@@ -249,10 +255,10 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        top: 30,
-        padding: 20,
+        paddingHorizontal: 20,
     },
     header: {
+        paddingHorizontal: 20,
         marginBottom: 20,
     },
     greeting: {
@@ -261,6 +267,7 @@ const styles = StyleSheet.create({
         color: colors.text.main,
     },
     statsRow: {
+        paddingHorizontal: 20,
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: 25,

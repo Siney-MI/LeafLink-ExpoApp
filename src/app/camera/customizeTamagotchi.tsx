@@ -7,6 +7,7 @@ import {
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     Alert,
     Modal,
@@ -62,6 +63,8 @@ export default function CustomizeTamagotchi() {
         repotDays: string;
         lightReq: string;
     }>();
+
+    const insets = useSafeAreaInsets();
 
     const db = getFirestore();
 
@@ -332,6 +335,9 @@ export default function CustomizeTamagotchi() {
                 Days_until_fertilising: Number(params.fertDays) || 0,
                 Days_until_repotting: Number(params.repotDays) || 0,
                 Days_until_watering: Number(params.waterDays) || 0,
+                Last_watered: serverTimestamp(),
+                Last_fertilised: serverTimestamp(),
+                Last_repotted: serverTimestamp(),
                 Health: 10,
                 Level: 0,
                 Light_required: Number(params.lightReq) || 0,
@@ -787,7 +793,12 @@ export default function CustomizeTamagotchi() {
             </Pressable>
 
             {/* Customization Menü */}
-            <View style={styles.menuContainer}>
+            <View
+                style={[
+                    styles.menuContainer,
+                    { paddingBottom: insets.bottom + 35 },
+                ]}
+            >
                 <View style={styles.tabRow}>
                     <TabItem
                         title="Körper"
@@ -865,7 +876,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         padding: 20,
-        paddingTop: 50,
+        paddingTop: 20,
     },
 
     headerTitle: {

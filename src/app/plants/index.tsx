@@ -19,6 +19,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
 import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
@@ -31,6 +32,7 @@ import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
+    const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
     const [plants, setPlants] = useState<Plant[]>([]);
     const [currentHousehold, setCurrentHousehold] = useState<{
@@ -274,7 +276,7 @@ export default function PlantsScreen() {
 
             <FlatList
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={plants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
@@ -331,7 +333,7 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     householdPicker: {
-        width: 150,
+        width: 10,
         height: 40,
         marginRight: 10,
     },
