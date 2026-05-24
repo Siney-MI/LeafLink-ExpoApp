@@ -14,8 +14,12 @@ function Root() {
     useEffect(() => {
         const syncStorage = async () => {
             if (loading) return; //firebase lädt noch, wir warten ab
-            if (!user) { // falls kein user da ist, cache löschen z.B nach Logout
-                await AsyncStorage.multiRemove(['@currentHousehold', '@userHouseholds']); //gezielt nur die beiden keys löschen
+            if (!user) {
+                // falls kein user da ist, cache löschen z.B nach Logout
+                await AsyncStorage.multiRemove([
+                    '@currentHousehold',
+                    '@userHouseholds',
+                ]); //gezielt nur die beiden keys löschen
                 setIsStorageSynced(true); //synchronisation ist fertig (leer)
                 return;
             }
