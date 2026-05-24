@@ -7,8 +7,8 @@ import {
 } from '@react-native-firebase/firestore';
 import { useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { Button, ButtonIcon, ButtonText } from '../../ui/button';
 import { Plant } from '../../../database/types/Plants';
+import { Button, ButtonIcon, ButtonText } from '../../ui/button';
 
 interface PlantFilterProps {
     title: string;
@@ -74,7 +74,7 @@ export function PlantFilter({
                 <ButtonIcon>
                     {' '}
                     <Image
-                        source={require('../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                        source={require('../../../../assets/images/tabIcons/plant.png')}
                     />
                 </ButtonIcon>
             </Button>
@@ -86,7 +86,7 @@ export function PlantFilter({
                 <ButtonIcon>
                     {' '}
                     <Image
-                        source={require('../../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                        source={require('../../../../assets/images/tabIcons/plant.png')}
                     />
                 </ButtonIcon>
             </Button>

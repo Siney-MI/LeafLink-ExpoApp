@@ -4,6 +4,7 @@ import {
     getFirestore,
     serverTimestamp,
 } from '@react-native-firebase/firestore';
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -75,6 +76,216 @@ export default function CustomizeTamagotchi() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+
+    const Vase1 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png',
+            }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="contain"
+        />
+    );
+
+    const Vase2 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
+            }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="contain"
+        />
+    );
+
+    const Vase3 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
+            }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="contain"
+        />
+    );
+
+    /////////// plants //////////////////
+
+    const bonsai = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const monsterra = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const grass = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const kaktus = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    ////////// eyes //////////////////
+
+    const eyes1 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const eyes2 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const eyes3 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    ////////////////// mouths //////////////////
+
+    const mouth1 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const mouth2 = () => (
+        <Image
+            source={{
+                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
+    const [vaseIndex, setVaseIndex] = useState<number>(0);
+
+    const [currentPlant, setCurrentPlant] =
+        useState<React.JSX.Element>(bonsai());
+    const [plantIndex, setPlantIndex] = useState<number>(0);
+
+    const [currentEyes, setCurrentEyes] = useState<React.JSX.Element>(eyes1());
+    const [eyesIndex, setEyesIndex] = useState<number>(0);
+
+    const [currentMouth, setCurrentMouth] =
+        useState<React.JSX.Element>(mouth1());
+    const [mouthIndex, setMouthIndex] = useState<number>(0);
+
+    const vases = [Vase1, Vase2, Vase3];
+    const plants = [bonsai, monsterra, grass, kaktus];
+    const eyes = [eyes1, eyes2, eyes3];
+    const mouths = [mouth1, mouth2];
+    //let currentVase = vases[0];
+
+    function handleChangeVase() {
+        console.log('Vase wechseln');
+        setVaseIndex((vaseIndex + 1) % vases.length);
+        console.log('Neuer Vase Index: ' + vaseIndex);
+        setCurrentVase(vases[vaseIndex]());
+    }
+
+    function handleChangePlant() {
+        console.log('Pflanze wechseln');
+        setPlantIndex((plantIndex + 1) % plants.length);
+        console.log('Neuer Pflanzen Index: ' + plantIndex);
+        setCurrentPlant(plants[plantIndex]());
+    }
+
+    function handleChangeEyes() {
+        console.log('Augen wechseln');
+        setEyesIndex((eyesIndex + 1) % eyes.length);
+        console.log('Neuer Augen Index: ' + eyesIndex);
+        setCurrentEyes(eyes[eyesIndex]());
+    }
+
+    function handleChangeMouth() {
+        console.log('Mund wechseln');
+        setMouthIndex((mouthIndex + 1) % mouths.length);
+        console.log('Neuer Mund Index: ' + mouthIndex);
+        setCurrentMouth(mouths[mouthIndex]());
+    }
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
@@ -545,15 +756,12 @@ export default function CustomizeTamagotchi() {
 
             {/* Tamagotchi preview */}
             <View style={styles.previewContainer}>
-                <View
-                    style={[
-                        styles.tamagotchiBody,
-                        {
-                            backgroundColor: bodyColor,
-                            borderRadius: bodyShape,
-                        },
-                    ]}
-                ></View>
+                <View style={{ width: 300, height: 200, position: 'relative' }}>
+                    {currentVase}
+                    {currentPlant}
+                    {currentEyes}
+                    {currentMouth}
+                </View>
                 <View
                     style={[
                         styles.tamagotchiPot,
@@ -563,6 +771,21 @@ export default function CustomizeTamagotchi() {
                     ]}
                 />
             </View>
+            <Pressable onPress={handleChangeVase}>
+                <Text>Vase wechseln</Text>
+            </Pressable>
+
+            <Pressable onPress={handleChangePlant}>
+                <Text>Pflanze wechseln</Text>
+            </Pressable>
+
+            <Pressable onPress={handleChangeEyes}>
+                <Text>Augen wechseln</Text>
+            </Pressable>
+
+            <Pressable onPress={handleChangeMouth}>
+                <Text>Mund wechseln</Text>
+            </Pressable>
 
             {/* Customization Menü */}
             <View style={styles.menuContainer}>
