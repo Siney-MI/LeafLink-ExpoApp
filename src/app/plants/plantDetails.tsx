@@ -12,7 +12,7 @@ import {
 } from '@react-native-firebase/firestore';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -29,7 +29,9 @@ export default function PlantScreen() {
     const [plant, setPlant] = useState<Plant>();
     const [loading, setLoading] = useState(true);
 
-    const [daysSinceWatering, setDaysSinceWatering] = useState<number>()
+    const [daysSinceWatering, setDaysSinceWatering] = useState<number>();
+    const [daysSinceFertilising, setDaysSinceFertilising] = useState<number>();
+    const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
 
     // loading indicator states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -82,12 +84,14 @@ export default function PlantScreen() {
     // set States
     useEffect(() => {
         if (plant) {
-            loadDaysSinceWatering();
+            updateDaysSinceWatering();
+            updateDaysSinceFertilising();
+            updateDaysSinceRepotting();
         }
     }, [plant]);
 
-    function loadDaysSinceWatering() {
-
+    // watering
+    function updateDaysSinceWatering() {
         if (!plant?.Last_watered) {
             return;
         }
@@ -107,23 +111,97 @@ export default function PlantScreen() {
         }
     }
 
+    // fertilising
+    function updateDaysSinceFertilising() {
+        if (!plant?.Last_fertilised) {
+            return;
+        }
+        console.log("update");
+        const date = new Date();
+        const lastFertilisedDays = plant?.Last_fertilised.toDate();
+        if (lastFertilisedDays) {
+            const diffMs = date.getTime() - lastFertilisedDays.getTime();
+            // Convert milliseconds into days:
+            // 1000 ms = 1 second
+            // 60 sec = 1 minute
+            // 60 min = 1 hour
+            // 24 hours = 1 day
+            const diffDays = Math.floor(
+                diffMs / (1000 * 60 * 60 * 24)
+            );
+            setDaysSinceFertilising(diffDays);
+        }
+    }
+
+    // repotting
+    function updateDaysSinceRepotting() {
+        if (!plant?.Last_repotted) {
+            return;
+        }
+        const date = new Date();
+        const lastRepottedDays = plant?.Last_repotted.toDate();
+        if (lastRepottedDays) {
+            const diffMs = date.getTime() - lastRepottedDays.getTime();
+            // Convert milliseconds into days:
+            // 1000 ms = 1 second
+            // 60 sec = 1 minute
+            // 60 min = 1 hour
+            // 24 hours = 1 day
+            const diffDays = Math.floor(
+                diffMs / (1000 * 60 * 60 * 24)
+            );
+            setDaysSinceRepotting(diffDays);
+        }
+    }
+
     // update field "Watered_last" in firestore
     async function waterPlant() {
         setShowLoadingIndicator(true);
         setloadingIndicatorText("Deine pflanze wird gegossen :)")
-
         if (!plant) {
             return;
         }
         const plantRef = doc(db, "Plants", plant?.id);
-
-        // Set the "capital" field of the city 'DC'
         await updateDoc(plantRef, {
             Last_watered: serverTimestamp()
         });
-
-
         setShowLoadingIndicator(false);
+    }
+
+    async function fertilisePlant() {
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText("Deine pflanze wird gedüngt :)")
+        if (!plant) {
+            return;
+        }
+        const plantRef = doc(db, "Plants", plant?.id);
+        await updateDoc(plantRef, {
+            Last_fertilised: serverTimestamp()
+        });
+        setShowLoadingIndicator(false);
+    }
+
+    async function repottPlant() {
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText("Deine pflanze wird umgetopft :)")
+        if (!plant) {
+            return;
+        }
+        const plantRef = doc(db, "Plants", plant?.id);
+        await updateDoc(plantRef, {
+            Last_repotted: serverTimestamp()
+        });
+        setShowLoadingIndicator(false);
+        Alert.alert(
+            'GIG',
+            'Getopft Ist Geil',
+            [
+                {
+                    text: '🤤',
+                    style: 'cancel',
+                },
+            ],
+        );
     }
 
 
@@ -157,14 +235,16 @@ export default function PlantScreen() {
             <Text style={styles.text} size="sm">
                 Species: {plant.Species}
             </Text>
+
+            {/* Gießen */}
             <Text style={styles.text} size="sm">
                 Water every {plant.Days_until_watering} Days
             </Text>
             <Text style={styles.text} size="sm">
-                Water in {daysSinceWatering !== undefined ?
+                Gießen in {daysSinceWatering !== undefined ?
                     plant.Days_until_watering - daysSinceWatering
                     : "loading"
-                } Days
+                } Tagen
             </Text>
             <Progress value={
                 daysSinceWatering !== undefined ?
@@ -177,13 +257,75 @@ export default function PlantScreen() {
                 style={styles.waterBtn}
                 onPress={waterPlant}
             >
-                <Icons.watering.Lib
-                    name={Icons.watering.name}
+                <Icons.droplet.Lib
+                    name={Icons.droplet.name}
                     size={20}
                     color={colors.green.success700}
                 />
                 <Text>
                     Gießen
+                </Text>
+            </Pressable>
+
+            {/* Düngen */}
+            <Text style={styles.text} size="sm">
+                Dünge alle {plant.Days_until_fertilising} Days
+            </Text>
+            <Text style={styles.text} size="sm">
+                Düngen in {daysSinceFertilising !== undefined ?
+                    plant.Days_until_fertilising - daysSinceFertilising
+                    : "'loading'"
+                } Tagen
+            </Text>
+            <Progress value={
+                daysSinceFertilising !== undefined ?
+                    ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100
+                    : 0
+            } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
+                <ProgressFilledTrack style={{ height: 30, borderWidth: 1 }} className="bg-emerald-600 rounded-full" />
+            </Progress>
+            <Pressable
+                style={styles.fertiliseBtn}
+                onPress={fertilisePlant}
+            >
+                <Icons.seedPlus.Lib
+                    name={Icons.seedPlus.name}
+                    size={20}
+                    color={colors.green.success700}
+                />
+                <Text>
+                    Düngen
+                </Text>
+            </Pressable>
+
+            {/* Umtopfen */}
+            <Text style={styles.text} size="sm">
+                Topf alle {plant.Days_until_repotting} Days um
+            </Text>
+            <Text style={styles.text} size="sm">
+                Umtopfen in {daysSinceRepotting !== undefined ?
+                    plant.Days_until_repotting - daysSinceRepotting
+                    : "'loading'"
+                } Tagen
+            </Text>
+            <Progress value={
+                daysSinceRepotting !== undefined ?
+                    ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100
+                    : 0
+            } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
+                <ProgressFilledTrack style={{ height: 30, borderWidth: 1 }} className="bg-amber-600 rounded-full" />
+            </Progress>
+            <Pressable
+                style={styles.repottBtn}
+                onPress={repottPlant}
+            >
+                <Icons.pot.Lib
+                    name={Icons.pot.name}
+                    size={20}
+                    color={colors.green.success700}
+                />
+                <Text>
+                    Umtopfen
                 </Text>
             </Pressable>
 
@@ -208,7 +350,25 @@ const styles = StyleSheet.create({
         color: colors.text.main,
     },
     waterBtn: {
-        backgroundColor: colors.green.lightGreen,
+        backgroundColor: colors.blue.lightBlue,
+        flexDirection: 'row',
+        gap: 10,
+        marginHorizontal: 25,
+        padding: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    fertiliseBtn: {
+        backgroundColor: colors.green.success300,
+        flexDirection: 'row',
+        gap: 10,
+        marginHorizontal: 25,
+        padding: 18,
+        borderRadius: 15,
+        alignItems: 'center',
+    },
+    repottBtn: {
+        backgroundColor: colors.orange.orange100,
         flexDirection: 'row',
         gap: 10,
         marginHorizontal: 25,

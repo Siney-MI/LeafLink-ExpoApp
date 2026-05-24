@@ -8,6 +8,8 @@ export type Plant = {
     Days_until_repotting: number;
     Days_until_watering: number;
     Last_watered: Timestamp;
+    Last_fertilised: Timestamp;
+    Last_repotted: Timestamp;
     Description: string;
     Health: number;
     Level: number;
