@@ -1,3 +1,4 @@
+import { Box, HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
@@ -10,7 +11,7 @@ import {
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
@@ -225,7 +226,13 @@ export default function PlantScreen() {
             >
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
-            {/* Pictures */}
+            {/* Pictures Carousel */}
+            <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+                <HorizontalCenteredHeroCarousel itemSpacing={8}>
+                    <Box><Text>Box1</Text></Box>
+                    <Box><Text>Box2</Text></Box>
+                </HorizontalCenteredHeroCarousel>
+            </Host>
             {/* Tamagotchi */}
 
 
@@ -333,7 +340,32 @@ export default function PlantScreen() {
                 Level: {plant.Level}
             </Text>
 
+            {/* Zum Games Screen */}
+            {/* Button geht noch nicht */}
+            <View>
+                <Link
+                    href={{
+                        pathname: '../../games',
+                        params: {},
+                    }}
+                    push
+                    asChild
+                >
 
+                    <Pressable
+                        style={styles.repottBtn}
+                    >
+                        <Icons.game.Lib
+                            name={Icons.game.name}
+                            size={20}
+                            color={colors.green.success700}
+                        />
+                        <Text>
+                            Games
+                        </Text>
+                    </Pressable>
+                </Link>
+            </View>
 
         </View>
     );
