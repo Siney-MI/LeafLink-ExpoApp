@@ -121,6 +121,7 @@ export default function CustomizeTamagotchi() {
                 Days_until_fertilising: Number(params.fertDays) || 0,
                 Days_until_repotting: Number(params.repotDays) || 0,
                 Days_until_watering: Number(params.waterDays) || 0,
+                Last_watered: serverTimestamp(),
                 Health: 10,
                 Level: 0,
                 Light_required: Number(params.lightReq) || 0,

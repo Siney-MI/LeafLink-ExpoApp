@@ -83,13 +83,20 @@ export default function PlantsScreen() {
 
         const unsubscribe = onSnapshot(
             q,
-            (snapshot) => {
+            async (snapshot) => {
                 const docs = snapshot.docs.map((doc) => ({
                     id: doc.id,
                     ...doc.data(),
                 })) as Plant[];
 
                 setPlants(docs);
+
+                //set Async-Storage @currentPlants
+                await AsyncStorage.setItem(
+                    '@currentPlants',
+                    JSON.stringify(docs),
+                );
+
                 setLoading(false);
             },
             (error) => {
@@ -158,7 +165,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                        null,
+                    null,
                 );
             },
             (error) => {

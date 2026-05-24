@@ -16,6 +16,7 @@ import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Plant } from '../../database/types/Plants';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -40,14 +41,29 @@ export default function PlantScreen() {
 
                 setPlant(plants[0]);
                 setLoading(false);
+                // loadPlantFromAsyncStorage();
             },
             (error) => {
                 console.error('Error fetching real-time updates: ', error);
+                loadPlantFromAsyncStorage()
             },
         );
 
         return () => unsubscribe();
     }, [db, params.plantId]);
+
+    // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
+    async function loadPlantFromAsyncStorage() {
+        var tempPlants = await AsyncStorage.getItem('@currentPlants');
+        if(tempPlants){
+            var tempPlantsArray: Plant[] = JSON.parse(tempPlants);
+            tempPlantsArray.forEach(plant => {
+                if(plant.id === params.plantId) {
+                    setPlant(plant);
+                }
+            });
+        }
+    }
 
     // loading
     if (loading) {
