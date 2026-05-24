@@ -249,6 +249,7 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
+        top: 30,
         padding: 20,
     },
     header: {
