@@ -1,6 +1,5 @@
 import React from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { Plant } from '../../../database/types/Plants';
 import { Button, ButtonIcon, ButtonText } from '../../ui/button';
 
 interface PlantFilterProps {
