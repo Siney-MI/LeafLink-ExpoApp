@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+    collection,
+    getDocs,
+    getFirestore,
+} from '@react-native-firebase/firestore';
+import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../components/themed-text';
 import { colors } from '../constants/colors';
@@ -9,6 +16,48 @@ import { useAuth } from '../context/auth-context';
 export default function HomeScreen() {
     const { user } = useAuth();
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+    const insets = useSafeAreaInsets();
+
+    useEffect(() => {
+        const checkHouseholdStatus = async () => {
+            try {
+                const userHouseholds =
+                    await AsyncStorage.getItem('@userHouseholds');
+                const currentHousehold =
+                    await AsyncStorage.getItem('@currentHousehold');
+
+                if (!userHouseholds && !currentHousehold) {
+                    setShowHouseholdModal(true);
+                    return;
+                }
+
+                // Falls @userHouseholds existiert prüfe alle Haushalte ob der jetzige User Mitglied ist, standartmäßig false
+                if (userHouseholds) {
+                    const db = getFirestore();
+                    let isMemberOfAnyHousehold = false;
+
+                    const housesSnapshot = await getDocs(
+                        collection(db, 'houses'),
+                    );
+                    for (const houseDoc of housesSnapshot.docs) {
+                        const householdData = houseDoc.data();
+                        if (householdData?.members?.includes(user?.uid)) {
+                            isMemberOfAnyHousehold = true;
+                            break;
+                        }
+                    }
+
+                    setShowHouseholdModal(!isMemberOfAnyHousehold);
+                } else {
+                    setShowHouseholdModal(true);
+                }
+            } catch (error) {
+                console.error('Fehler in checkHouseholdStatus:', error);
+                setShowHouseholdModal(true);
+            }
+        };
+        checkHouseholdStatus();
+    }, [user]);
 
     // Beispieldaten ersmtal
     const stats = {
@@ -18,69 +67,73 @@ export default function HomeScreen() {
     };
 
     return (
-        <View>
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
-                {/* Begrüßung */}
-                <View style={styles.header}>
-                    <ThemedText type="title" style={styles.greeting}>
-                        Guten Tag!
+        <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+            {/* Begrüßung */}
+            <View style={styles.header}>
+                <ThemedText type="title" style={styles.greeting}>
+                    Guten Tag!
+                </ThemedText>
+            </View>
+
+            {/* Stat-Karten Reihe */}
+            <View style={styles.statsRow}>
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.total}
+                        </ThemedText>
+                        <Icons.leaf.Lib
+                            name="leaf"
+                            size={24}
+                            color={colors.green.success300}
+                        />
+                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen insgesamt
                     </ThemedText>
                 </View>
 
-                {/* Stat-Karten Reihe */}
-                <View style={styles.statsRow}>
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.total}
-                            </ThemedText>
-                            <Icons.leaf.Lib
-                                name="leaf"
-                                size={24}
-                                color={colors.green.success300}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen insgesamt
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.needsAttention}
                         </ThemedText>
+                        <Icons.waterAlert.Lib
+                            name={Icons.waterAlert.name}
+                            size={24}
+                            color={colors.error.red}
+                        />
                     </View>
-
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.needsAttention}
-                            </ThemedText>
-                            <Icons.waterAlert.Lib
-                                name={Icons.waterAlert.name}
-                                size={24}
-                                color={colors.error.red}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen brauchen Aufmerksamkeit
-                        </ThemedText>
-                    </View>
-
-                    <View style={styles.statCard}>
-                        <View style={styles.statHeader}>
-                            <ThemedText style={styles.statNumber}>
-                                {stats.sick}
-                            </ThemedText>
-                            <Icons.sick.Lib
-                                name={Icons.sick.name}
-                                size={24}
-                                color={colors.text.main}
-                            />
-                        </View>
-                        <ThemedText style={styles.statLabel}>
-                            Pflanzen krank
-                        </ThemedText>
-                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen brauchen Aufmerksamkeit
+                    </ThemedText>
                 </View>
 
+                <View style={styles.statCard}>
+                    <View style={styles.statHeader}>
+                        <ThemedText style={styles.statNumber}>
+                            {stats.sick}
+                        </ThemedText>
+                        <Icons.sick.Lib
+                            name={Icons.sick.name}
+                            size={24}
+                            color={colors.text.main}
+                        />
+                    </View>
+                    <ThemedText style={styles.statLabel}>
+                        Pflanzen krank
+                    </ThemedText>
+                </View>
+            </View>
+
+            {/* Scrollbarer Aufgaben-Bereich */}
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    { paddingBottom: insets.bottom + 80 },
+                ]}
+            >
                 {/* Dringend Sektion */}
                 <View
                     style={[
@@ -202,9 +255,10 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        padding: 20,
+        paddingHorizontal: 20,
     },
     header: {
+        paddingHorizontal: 20,
         marginBottom: 20,
     },
     greeting: {
@@ -213,6 +267,7 @@ const styles = StyleSheet.create({
         color: colors.text.main,
     },
     statsRow: {
+        paddingHorizontal: 20,
         flexDirection: 'row',
         justifyContent: 'space-between',
         marginBottom: 25,

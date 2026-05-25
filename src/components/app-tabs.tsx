@@ -17,7 +17,7 @@ export default function AppTabs() {
             <NativeTabs.Trigger name="index">
                 <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/homeGoogle.png')}
+                    src={require('@/assets/images/tabIcons/home.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
@@ -33,7 +33,7 @@ export default function AppTabs() {
             <NativeTabs.Trigger name="plants">
                 <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                    src={require('@/assets/images/tabIcons/plant.png')}
                     renderingMode="template"
                 />
                 {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}

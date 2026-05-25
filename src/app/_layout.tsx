@@ -13,13 +13,18 @@ function Root() {
 
     useEffect(() => {
         const syncStorage = async () => {
+            if (loading) return; //firebase lädt noch, wir warten ab
             if (!user) {
-                await AsyncStorage.clear();
-                setIsStorageSynced(false);
+                // falls kein user da ist, cache löschen z.B nach Logout
+                await AsyncStorage.multiRemove([
+                    '@currentHousehold',
+                    '@userHouseholds',
+                ]); //gezielt nur die beiden keys löschen
+                setIsStorageSynced(true); //synchronisation ist fertig (leer)
                 return;
             }
 
-            setIsStorageSynced(false);
+            setIsStorageSynced(false); //wenn fertig geladen und user da: sync starten
             try {
                 const db = getFirestore();
                 const userDocRef = doc(db, 'users', user.uid);
@@ -32,9 +37,14 @@ function Root() {
                         const households = userData.households || [];
 
                         if (currentHousehold) {
+                            const currentHouseholdString =
+                                typeof currentHousehold === 'string'
+                                    ? currentHousehold
+                                    : JSON.stringify(currentHousehold);
+
                             await AsyncStorage.setItem(
                                 '@currentHousehold',
-                                currentHousehold,
+                                currentHouseholdString,
                             );
                         } else {
                             await AsyncStorage.removeItem('@currentHousehold');
@@ -48,11 +58,6 @@ function Root() {
                         } else {
                             await AsyncStorage.removeItem('@userHouseholds');
                         }
-
-                        // await updateDoc(userDocRef, {
-                        //     currentHousehold: currentHousehold,
-                        //     households: households
-                        // });
                     }
                 } else {
                     console.log(
@@ -63,12 +68,12 @@ function Root() {
             } catch (err) {
                 console.error('Error fetching user data from Firestore:', err);
             } finally {
-                setIsStorageSynced(true);
+                setIsStorageSynced(true); //sync erfolgreich abgeschlossen
             }
         };
 
         syncStorage();
-    }, [user]);
+    }, [user, loading]); //immer wenn user oder loading sich ändert, sync erneut starten
 
     if (loading || (user && !isStorageSynced))
         return (

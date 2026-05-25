@@ -27,7 +27,7 @@ export default function SearchBarPlants({
         >
             <InputSlot className="pl-3">
                 <Image
-                    source={require('../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                    source={require('../../../assets/images/tabIcons/plant.png')}
                     style={{ width: 30, height: 30 }}
                     resizeMode="contain"
                 />
