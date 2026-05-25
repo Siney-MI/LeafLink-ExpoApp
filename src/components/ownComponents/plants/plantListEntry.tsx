@@ -49,11 +49,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                         ></Image>
 
                         <Image
-                            source={
-                                isDead
-                                    ? require('../../../../assets/images/userImages/plants/graveyard.jpg')
-                                    : require('../../../../assets/images/userImages/plants/testImage1.png')
-                            }
+                            source={require('../../../../assets/images/userImages/plants/testImage1.png')}
                             alt="Your Plant"
                             style={[
                                 styles.rectangleImage,
