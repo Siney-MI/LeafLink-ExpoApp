@@ -11,6 +11,8 @@ interface PlantListEntryProp {
 }
 
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
+    const isDead = plant.Alive === false;
+
     return (
         <Link
             href={{
@@ -25,19 +27,38 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                     size="md"
                     variant="elevated"
                     className="m-3"
-                    style={styles.card}
+                    style={(styles.card, isDead && styles.graveyardCard)}
                 >
-                    <View style={styles.imagesContainer}>
+                    <View
+                        style={[
+                            styles.imagesContainer,
+                            isDead && styles.graveyardImagesContainer,
+                        ]}
+                    >
                         <Image
-                            source={require('../../../../assets/images/userImages/tamagotchi/testTamagotchi1.png')}
+                            source={
+                                isDead
+                                    ? require('../../../../assets/images/userImages/tamagotchi/totTamagotchi1.png')
+                                    : require('../../../../assets/images/userImages/tamagotchi/testTamagotchi1.png')
+                            }
                             alt="Your Plant"
-                            style={styles.profileImage}
+                            style={[
+                                styles.profileImage,
+                                isDead && { opacity: 0.8 },
+                            ]}
                         ></Image>
 
                         <Image
-                            source={require('../../../../assets/images/userImages/plants/testImage1.png')}
+                            source={
+                                isDead
+                                    ? require('../../../../assets/images/userImages/plants/graveyard.jpg')
+                                    : require('../../../../assets/images/userImages/plants/testImage1.png')
+                            }
                             alt="Your Plant"
-                            style={styles.rectangleImage}
+                            style={[
+                                styles.rectangleImage,
+                                isDead && { opacity: 0.5 },
+                            ]}
                         ></Image>
                     </View>
 
@@ -47,8 +68,16 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                     <Text style={styles.italicText} size="sm">
                         {plant.Species}
                     </Text>
-                    <Text style={styles.rightText} size="sm">
-                        Watering in: {plant.Days_until_watering} Days
+                    <Text
+                        style={[
+                            styles.rightText,
+                            isDead && styles.graveyardText,
+                        ]}
+                        size="sm"
+                    >
+                        {isDead
+                            ? 'Rest in Peace'
+                            : `Watering in: ${plant.Days_until_watering} Days`}
                     </Text>
                     <Text style={styles.rightText} size="sm">
                         Level: {plant.Level}
@@ -99,5 +128,16 @@ const styles = StyleSheet.create({
         // height: 100,
         width: '66%',
         borderTopRightRadius: 8,
+    },
+
+    graveyardCard: {
+        backgroundColor: '#F5F5F5',
+        borderColor: '#6e6e6e',
+    },
+    graveyardImagesContainer: {
+        backgroundColor: '#D3D3D3',
+    },
+    graveyardText: {
+        color: '#6e6e6e',
     },
 });

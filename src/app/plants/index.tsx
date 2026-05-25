@@ -32,7 +32,9 @@ export default function PlantsScreen() {
     const [loading, setLoading] = useState(true);
     const [allPlants, setAllPlants] = useState<Plant[]>([]); // jeder filter kriegt eigenen state
     const [searchText, setSearchText] = useState('');
-    const [filterAlive, setFilterAlive] = useState<boolean | null>(null);
+    const [filterAlive, setFilterAlive] = useState<'alive' | 'dead' | null>(
+        null,
+    );
     const [filterDaysUntilWatering, setFilterDaysUntilWatering] = useState<
         number | null
     >(null);
@@ -202,8 +204,10 @@ export default function PlantsScreen() {
         }
 
         // alive fitler
-        if (filterAlive !== null) {
-            result = result.filter((plant) => plant.Alive === filterAlive);
+        if (filterAlive === 'alive') {
+            result = result.filter((plant) => plant.Alive === true);
+        } else if (filterAlive === 'dead') {
+            result = result.filter((plant) => plant.Alive === false);
         }
 
         if (filterDaysUntilWatering !== null) {
@@ -278,13 +282,22 @@ export default function PlantsScreen() {
                 >
                     <PlantFilter
                         title="Alive"
-                        isActive={filterAlive === true}
+                        isActive={filterAlive === 'alive'}
                         onToggle={() =>
                             setFilterAlive((prev) =>
-                                prev === true ? null : true,
+                                prev === 'alive' ? null : 'alive',
                             )
                         }
                     ></PlantFilter>
+                    <PlantFilter
+                        title="Graveyard 🪦"
+                        isActive={filterAlive === 'dead'}
+                        onToggle={() =>
+                            setFilterAlive((prev) =>
+                                prev === 'dead' ? null : 'dead',
+                            )
+                        }
+                    />
                     <PlantFilter
                         title="Water in 1 days  "
                         isActive={filterDaysUntilWatering === 1}
