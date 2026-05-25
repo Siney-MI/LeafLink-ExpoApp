@@ -254,7 +254,7 @@ export default function PlantsScreen() {
                         onPress={() => setShowHouseholdModal(true)}
                         style={[styles.plusButton, { marginRight: 10 }]}
                     >
-                        <Text style={styles.plusButtonText}>➕</Text>
+                        <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
 
@@ -317,7 +317,7 @@ export default function PlantsScreen() {
 
             <FlatList
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={filteredPlants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
