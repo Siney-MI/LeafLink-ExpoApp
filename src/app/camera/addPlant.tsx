@@ -329,7 +329,12 @@ export default function AddPlant() {
                             </SelectTrigger>
                             <SelectPortal>
                                 <SelectBackdrop />
-                                <SelectContent style={styles.selectContent}>
+                                <SelectContent
+                                    style={[
+                                        styles.selectContent,
+                                        { paddingBottom: insets.bottom + 20 },
+                                    ]}
+                                >
                                     <SelectDragIndicatorWrapper>
                                         <SelectDragIndicator />
                                     </SelectDragIndicatorWrapper>
