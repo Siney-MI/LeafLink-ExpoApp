@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     Alert,
     Modal,
@@ -11,6 +12,19 @@ import {
     TextInput,
     View,
 } from 'react-native';
+import {
+    Select,
+    SelectBackdrop,
+    SelectContent,
+    SelectDragIndicator,
+    SelectDragIndicatorWrapper,
+    SelectInput,
+    SelectItem,
+    SelectPortal,
+    SelectTrigger,
+} from '../../components/ui/select';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -23,6 +37,7 @@ import {
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
+    const insets = useSafeAreaInsets();
     // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{
         uriLeaf: string;
@@ -50,6 +65,41 @@ export default function AddPlant() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+
+    // Array / List states
+    const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
+
+    // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
+    useEffect(() => {
+        loadHouseHoldIDs();
+    }, []);
+
+    // Setzt die inputHouseHoldID auf den Current Household und die houseHoldIDs auf die userHouseholds
+    async function loadHouseHoldIDs() {
+        // Setzt die inputHouseHoldID auf currentHousehold
+        const currentHouseholdId =
+            await AsyncStorage.getItem('@currentHousehold');
+        if (currentHouseholdId) {
+            console.log(`currentHouseholdId: ${currentHouseholdId}`);
+            setInputHouseholdId(currentHouseholdId);
+        }
+        // TODO else-Statement hinzufügen
+
+        // setzt die houseHoldIDs auf die userHouseholds
+        const userHouseholdIDsString =
+            await AsyncStorage.getItem('@userHouseholds');
+        if (userHouseholdIDsString) {
+            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
+            let userHouseholdIDsArray: string[] = JSON.parse(
+                userHouseholdIDsString,
+            );
+            setUserHouseHoldIDs(userHouseholdIDsArray);
+        }
+    }
+
+    function handleHouseholdChange(value: string) {
+        setInputHouseholdId(value);
+    }
 
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
@@ -171,7 +221,9 @@ export default function AddPlant() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
 
-            <ScrollView>
+            <ScrollView
+                contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
+            >
                 <View style={styles.imageHeader}>
                     {params.uriLeaf ? (
                         <>
@@ -261,12 +313,44 @@ export default function AddPlant() {
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Haushalt ID</Text>
-                        <TextInput
+                        {/* <TextInput
                             style={styles.textInput}
                             placeholder="Gib die Haushalts ID ein"
                             value={inputHouseholdId}
                             onChangeText={setInputHouseholdId}
-                        />
+                        /> */}
+                        <Select
+                            selectedValue={inputHouseholdId}
+                            onValueChange={handleHouseholdChange}
+                        >
+                            <SelectTrigger>
+                                <SelectInput />
+                                {/* <SelectIcon as={} /> */}
+                            </SelectTrigger>
+                            <SelectPortal>
+                                <SelectBackdrop />
+                                <SelectContent
+                                    style={[
+                                        styles.selectContent,
+                                        { paddingBottom: insets.bottom + 20 },
+                                    ]}
+                                >
+                                    <SelectDragIndicatorWrapper>
+                                        <SelectDragIndicator />
+                                    </SelectDragIndicatorWrapper>
+                                    {userHouseholdIDs?.map(
+                                        (userHouseholdID) => (
+                                            <SelectItem
+                                                key={userHouseholdID}
+                                                label={userHouseholdID}
+                                                value={userHouseholdID}
+                                                style={styles.selectItem}
+                                            />
+                                        ),
+                                    )}
+                                </SelectContent>
+                            </SelectPortal>
+                        </Select>
                     </View>
 
                     <View style={styles.inputWrapper}>
@@ -315,7 +399,7 @@ export default function AddPlant() {
                     </View>
                 </View>
 
-                <View style={{ paddingBottom: 40 }}>
+                <View>
                     <Link
                         href={{
                             pathname: '../../camera/customizeTamagotchi',
@@ -433,6 +517,14 @@ const styles = StyleSheet.create({
         padding: 12,
         fontSize: 15,
         color: colors.text.secondary,
+    },
+    selectContent: {
+        width: '100%',
+    },
+    selectItem: {
+        width: '100%',
+        borderStyle: 'solid',
+        borderBottomWidth: 1,
     },
     row: {
         flexDirection: 'row',
