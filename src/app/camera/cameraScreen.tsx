@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -13,7 +14,7 @@ export default function Camera() {
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
     const [uriFlower, setUriFlower] = useState<string | null>(null);
-    // const [image, setImage] = useState<string | null>(null);
+    const insets = useSafeAreaInsets();
 
     const pickImageAlert = () => {
         if (!uriLeaf) {
@@ -276,7 +277,12 @@ export default function Camera() {
 
                 {/* navigate to the addPlant-Page */}
 
-                <View style={styles.footer}>
+                <View
+                    style={[
+                        styles.footer,
+                        { paddingBottom: insets.bottom + 20 },
+                    ]}
+                >
                     <Link
                         href={{
                             pathname: '../../camera/addPlant',
@@ -367,7 +373,12 @@ export default function Camera() {
                     )}
                 </View>
 
-                <View style={styles.galleryShutterContainer}>
+                <View
+                    style={[
+                        styles.galleryShutterContainer,
+                        { bottom: insets.bottom > 0 ? insets.bottom + 66 : 20 },
+                    ]}
+                >
                     {/* ShutterButton */}
                     <View style={styles.shutterContainer}>
                         <Pressable onPress={takePicture}>
@@ -476,7 +487,6 @@ const styles = StyleSheet.create({
 
     galleryShutterContainer: {
         position: 'absolute',
-        bottom: 20,
         width: '100%',
         alignItems: 'center',
         flexDirection: 'row',

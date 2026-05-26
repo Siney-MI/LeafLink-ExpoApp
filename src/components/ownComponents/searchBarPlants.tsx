@@ -1,46 +1,20 @@
-import {
-    collection,
-    getDocs,
-    getFirestore,
-    query,
-    where,
-} from '@react-native-firebase/firestore';
 import { useState } from 'react';
 import { Image, StyleSheet } from 'react-native';
-import { Plant } from '../../database/types/Plants';
 import { Input, InputField, InputSlot } from '../ui/input';
 
 interface SearchBarProps {
-    returnQueryResult: any;
+    onSearchTextChange: (text: string) => void;
 }
 
-export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
-    const [searchInput, setSearchInput] = useState<string>();
+export default function SearchBarPlants({
+    onSearchTextChange,
+}: SearchBarProps) {
+    const [searchInput, setSearchInput] = useState('');
 
-    let plants: Plant[] = [];
-
-    async function startQuery() {
-        const db = getFirestore();
-
-        // firebase version of string.Contains(searchInput) --> from: https://stackoverflow.com/questions/46568142/google-firestore-query-on-substring-of-a-property-value-text-search
-        const q = query(
-            collection(db, 'Plants'),
-            where('Name', '>=', searchInput),
-            where('Name', '<=', searchInput + '\uf8ff'),
-        );
-
-        const querySnapshot = await getDocs(q);
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            let plant: Plant = {
-                id: doc.id,
-                ...doc.data(),
-            } as Plant;
-            plants.push(plant);
-        });
-
-        returnQueryResult(plants);
-    }
+    const handleChange = (text: string) => {
+        setSearchInput(text);
+        onSearchTextChange(text);
+    };
 
     return (
         <Input
@@ -53,7 +27,7 @@ export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
         >
             <InputSlot className="pl-3">
                 <Image
-                    source={require('../../../assets/images/tabIcons/psychiatry_70dp_000000_FILL0_wght400_GRAD0_opsz48.png')}
+                    source={require('../../../assets/images/tabIcons/plant.png')}
                     style={{ width: 30, height: 30 }}
                     resizeMode="contain"
                 />
@@ -61,9 +35,7 @@ export default function SearchBarPlants({ returnQueryResult }: SearchBarProps) {
             <InputField
                 placeholder="Find your plant..."
                 value={searchInput}
-                onChangeText={setSearchInput}
-                onSubmitEditing={startQuery}
-                //style={styles.inputField}
+                onChangeText={handleChange}
             />
         </Input>
     );

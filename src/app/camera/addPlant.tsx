@@ -1,12 +1,7 @@
-import {
-    addDoc,
-    collection,
-    getFirestore,
-    serverTimestamp,
-} from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { Link, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     Alert,
     Modal,
@@ -17,8 +12,20 @@ import {
     TextInput,
     View,
 } from 'react-native';
+import {
+    Select,
+    SelectBackdrop,
+    SelectContent,
+    SelectDragIndicator,
+    SelectDragIndicatorWrapper,
+    SelectInput,
+    SelectItem,
+    SelectPortal,
+    SelectTrigger,
+} from '../../components/ui/select';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { getPlantCareInfo } from '../../utils/gemini-api';
@@ -30,6 +37,7 @@ import {
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
+    const insets = useSafeAreaInsets();
     // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{
         uriLeaf: string;
@@ -50,12 +58,7 @@ export default function AddPlant() {
         useState<number>(0);
     const [inputDaysUntilWatering, setInputDaysUntilWatering] =
         useState<number>(0);
-    const inputHealth: number = 10;
-    const inputLevel: number = 0;
     const [inputLightRequired, setInputLightRequired] = useState<number>(0);
-
-    // Boolean states
-    const inputAlive: boolean = true;
 
     // Helper states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -63,80 +66,39 @@ export default function AddPlant() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
-    const db = getFirestore();
+    // Array / List states
+    const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
 
-    async function savePlant() {
-        // show loading-indicator
-        setShowLoadingIndicator(true);
-        setloadingIndicatorText('Deine Pflanzenbilder werden hochgeladen');
+    // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
+    useEffect(() => {
+        loadHouseHoldIDs();
+    }, []);
 
-        // first upload the images and get the urls to store them in firestore
-        const { cloudinaryLeafURL, cloudinaryFlowerURL } = await uploadImages();
+    // Setzt die inputHouseHoldID auf den Current Household und die houseHoldIDs auf die userHouseholds
+    async function loadHouseHoldIDs() {
+        // Setzt die inputHouseHoldID auf currentHousehold
+        const currentHouseholdId =
+            await AsyncStorage.getItem('@currentHousehold');
+        if (currentHouseholdId) {
+            console.log(`currentHouseholdId: ${currentHouseholdId}`);
+            setInputHouseholdId(currentHouseholdId);
+        }
+        // TODO else-Statement hinzufügen
 
-        setloadingIndicatorText(
-            'Deine Pflanze muss nur noch zum Haushault hinzugefügt werden',
-        );
-
-        // Aufruf auf Firestore, um die Pflanze zu speichern
-        try {
-            await addDoc(collection(db, 'Plants'), {
-                Name: inputName,
-                Description: inputDescription,
-                Alive: inputAlive,
-                Created_at: serverTimestamp(),
-                Days_until_fertilising: inputDaysUntilFertilising,
-                Days_until_repotting: inputDaysUntilRepotting,
-                Days_until_watering: inputDaysUntilWatering,
-                Health: inputHealth,
-                Level: inputLevel,
-                Light_required: inputLightRequired,
-                Room_position: inputRoomPosition,
-                Species: inputSpecies,
-                householdId: inputHouseholdId,
-                cloudinaryLeafURL: cloudinaryLeafURL,
-                cloudinaryFlowerURL: cloudinaryFlowerURL,
-            });
-
-            // hide loading-indicator
-            setShowLoadingIndicator(false);
-
-            Alert.alert(
-                'Plant added',
-                'Yay! Your Plant has been added to your household :)',
-                [
-                    {
-                        text: 'Great!',
-                        style: 'cancel',
-                    },
-                ],
+        // setzt die houseHoldIDs auf die userHouseholds
+        const userHouseholdIDsString =
+            await AsyncStorage.getItem('@userHouseholds');
+        if (userHouseholdIDsString) {
+            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
+            let userHouseholdIDsArray: string[] = JSON.parse(
+                userHouseholdIDsString,
             );
-            console.log('Plant added: ' + inputName);
-        } catch (error) {
-            console.log(`Failed to Add plant ${inputName}. \n Error: ${error}`);
+            setUserHouseHoldIDs(userHouseholdIDsArray);
         }
     }
 
-    // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
-    async function uploadImages(): Promise<{
-        cloudinaryLeafURL: string;
-        cloudinaryFlowerURL: string;
-    }> {
-        // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        let cloudinaryLeafURL: string = '';
-        let cloudinaryFlowerURL: string = '';
-
-        if (params.uriLeaf) {
-            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
-        }
-
-        // wenn ein Bild von der Blüte gemacht wurde, hochladen
-        if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(
-                params.uriFlower,
-            );
-        }
-
-        return { cloudinaryLeafURL, cloudinaryFlowerURL };
+    function handleHouseholdChange(value: string) {
+        setInputHouseholdId(value);
     }
 
     async function identifyPlantWithAPI() {
@@ -168,7 +130,18 @@ export default function AddPlant() {
         }
 
         // Wenn keine Pflanze erkannt wurde, bricht die Methode ab
-        if (identifiedPlantname === '') {
+        if (identifiedPlantname === '' || !identifiedPlantname) {
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                [
+                    {
+                        text: 'ok',
+                        style: 'cancel',
+                    },
+                ],
+            );
             return;
         }
         // Den Namen im InputField ändern
@@ -248,7 +221,9 @@ export default function AddPlant() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
 
-            <ScrollView>
+            <ScrollView
+                contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
+            >
                 <View style={styles.imageHeader}>
                     {params.uriLeaf ? (
                         <>
@@ -338,12 +313,44 @@ export default function AddPlant() {
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Haushalt ID</Text>
-                        <TextInput
+                        {/* <TextInput
                             style={styles.textInput}
                             placeholder="Gib die Haushalts ID ein"
                             value={inputHouseholdId}
                             onChangeText={setInputHouseholdId}
-                        />
+                        /> */}
+                        <Select
+                            selectedValue={inputHouseholdId}
+                            onValueChange={handleHouseholdChange}
+                        >
+                            <SelectTrigger>
+                                <SelectInput />
+                                {/* <SelectIcon as={} /> */}
+                            </SelectTrigger>
+                            <SelectPortal>
+                                <SelectBackdrop />
+                                <SelectContent
+                                    style={[
+                                        styles.selectContent,
+                                        { paddingBottom: insets.bottom + 20 },
+                                    ]}
+                                >
+                                    <SelectDragIndicatorWrapper>
+                                        <SelectDragIndicator />
+                                    </SelectDragIndicatorWrapper>
+                                    {userHouseholdIDs?.map(
+                                        (userHouseholdID) => (
+                                            <SelectItem
+                                                key={userHouseholdID}
+                                                label={userHouseholdID}
+                                                value={userHouseholdID}
+                                                style={styles.selectItem}
+                                            />
+                                        ),
+                                    )}
+                                </SelectContent>
+                            </SelectPortal>
+                        </Select>
                     </View>
 
                     <View style={styles.inputWrapper}>
@@ -390,23 +397,36 @@ export default function AddPlant() {
                             }
                         />
                     </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Licht benötigt (%)</Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="65"
-                            keyboardType="numeric"
-                            value={String(inputLightRequired)}
-                            onChangeText={(text) =>
-                                setInputLightRequired(Number(text) || 0)
-                            }
-                        />
-                    </View>
                 </View>
-                <Pressable style={styles.saveBtn} onPress={savePlant}>
-                    <Text style={styles.saveBtnText}>Pflanze speichern</Text>
-                </Pressable>
+
+                <View>
+                    <Link
+                        href={{
+                            pathname: '../../camera/customizeTamagotchi',
+                            params: {
+                                uriLeaf: params.uriLeaf,
+                                uriFlower: params.uriFlower,
+                                name: inputName,
+                                description: inputDescription,
+                                species: inputSpecies,
+                                roomPosition: inputRoomPosition,
+                                householdId: inputHouseholdId,
+                                waterDays: inputDaysUntilWatering,
+                                fertDays: inputDaysUntilFertilising,
+                                repotDays: inputDaysUntilRepotting,
+                                lightReq: inputLightRequired,
+                            },
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable style={styles.saveBtn}>
+                            <Text style={styles.saveBtnText}>
+                                Weiter zur Gestaltung ➔
+                            </Text>
+                        </Pressable>
+                    </Link>
+                </View>
             </ScrollView>
         </View>
     );
@@ -497,6 +517,14 @@ const styles = StyleSheet.create({
         padding: 12,
         fontSize: 15,
         color: colors.text.secondary,
+    },
+    selectContent: {
+        width: '100%',
+    },
+    selectItem: {
+        width: '100%',
+        borderStyle: 'solid',
+        borderBottomWidth: 1,
     },
     row: {
         flexDirection: 'row',
