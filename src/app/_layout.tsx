@@ -6,6 +6,8 @@ import AppTabs from '../components/app-tabs';
 import AuthScreen from '../components/auth/AuthScreen';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
+import { Stack } from 'expo-router';
+import { colors } from '../constants/colors';
 
 function Root() {
     const { user, loading } = useAuth();
