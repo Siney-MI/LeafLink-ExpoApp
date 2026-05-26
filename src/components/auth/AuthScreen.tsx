@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
+import { TutorialIntroDialog } from '../ownComponents/tutorial/TutorialIntroDialog';
+import { TutorialScreen } from '../ownComponents/tutorial/TutorialScreen';
 
 export default function AuthScreen() {
     const { login, guest, signUp } = useAuth();
@@ -19,6 +21,24 @@ export default function AuthScreen() {
     const [passConfirm, setPassConfirm] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
+    const [showTutorialDialog, setShowTutorialDialog] = useState(true);
+    const [showTutorialScreen, setShowTutorialScreen] = useState(false);
+
+    const handleDeclineTutorial = () => {
+        setShowTutorialDialog(false);
+        console.log('Tutorial abgelehnt');
+    };
+
+    const handleCloseTutorial = () => {
+        setShowTutorialScreen(false);
+        console.log('Tutorial geschlossen');
+    };
+
+    const handleStartTutorial = () => {
+        setShowTutorialDialog(false);
+        setShowTutorialScreen(true);
+        console.log('Tutorial gestartet');
+    };
 
     useEffect(() => {
         if (!toast) return;
@@ -43,11 +63,10 @@ export default function AuthScreen() {
             <View style={styles.loginContainer}>
                 <View style={styles.header}>
                     <Image
-                        source={require('../../../assets/images/logo/leaf_back.png')}
+                        source={require('../../../assets/images/logo/LeafLink.gif')}
                         style={styles.logo}
                     />
                 </View>
-                <Text style={styles.title}>LeafLink</Text>
             </View>
 
             <View style={{ width: '100%' }}>
@@ -206,6 +225,17 @@ export default function AuthScreen() {
                     <Text style={styles.toastText}>{toast}</Text>
                 </View>
             )}
+
+            <TutorialIntroDialog
+                visible={showTutorialDialog}
+                onAccept={handleStartTutorial}
+                onDecline={handleDeclineTutorial}
+            />
+
+            <TutorialScreen
+                visible={showTutorialScreen}
+                onClose={handleCloseTutorial}
+            />
         </View>
     );
 }
@@ -220,8 +250,8 @@ const styles = StyleSheet.create({
     },
     loginContainer: {
         paddingHorizontal: 30,
-        paddingTop: 100,
-        paddingBottom: 40,
+        paddingTop: 50,
+        paddingBottom: 30,
         justifyContent: 'center',
     },
     header: {
@@ -229,8 +259,8 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     logo: {
-        width: 100,
-        height: 100,
+        width: 270,
+        height: 270,
         resizeMode: 'contain',
     },
     title: {
@@ -244,7 +274,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         color: colors.text.secondary,
         marginBottom: 20,
-        fontSize: 16,
+        fontSize: 20,
         fontWeight: '500',
     },
     inputStyle: {
