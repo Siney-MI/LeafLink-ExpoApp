@@ -1,17 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc, getFirestore } from '@react-native-firebase/firestore';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import AppTabs from '../components/app-tabs';
 import AuthScreen from '../components/auth/AuthScreen';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
-import { Stack } from 'expo-router';
-import { colors } from '../constants/colors';
+import { GluestackUIProvider } from '../components/ui/gluestack-ui-provider';
+import { AnimatedSplashOverlay } from '../components/animated-icon';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 
 function Root() {
     const { user, loading } = useAuth();
     const [isStorageSynced, setIsStorageSynced] = useState(false);
+    const colorScheme = useColorScheme();
 
     useEffect(() => {
         const syncStorage = async () => {
@@ -87,12 +89,18 @@ function Root() {
     if (!user) {
         return <AuthScreen />;
     }
+
     return (
-        <>
-            <View style={{ flex: 1 }}>
-                <AppTabs />
-            </View>
-        </>
+        <GluestackUIProvider mode="light">
+            <ThemeProvider
+                value={colorScheme === 'light' ? DefaultTheme : DefaultTheme}
+            >
+                <AnimatedSplashOverlay />
+                <View style={{ flex: 1 }}>
+                    <AppTabs />
+                </View>
+            </ThemeProvider>
+        </GluestackUIProvider>
     );
 }
 
