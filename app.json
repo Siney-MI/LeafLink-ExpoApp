@@ -4,7 +4,7 @@
     "slug": "leaflink",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/test.png",
     "scheme": "leaflink",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -73,7 +73,8 @@
           "barcodeScannerEnabled": false
         }
       ],
-      "expo-image"
+      "expo-image",
+      "react-native-video"
     ],
     "experiments": {
       "typedRoutes": true,
