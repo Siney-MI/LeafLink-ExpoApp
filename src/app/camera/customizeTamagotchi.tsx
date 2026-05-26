@@ -386,117 +386,35 @@ export default function CustomizeTamagotchi() {
     const renderContent = () => {
         if (activeTab === 'Körper') {
             return (
-                <ScrollView
-                    horizontal
-                    contentContainerStyle={styles.optionsScroll}
-                >
-                    {/* damit man nach rechts und llinks schieben kann */}
+                <View style={styles.switchLayerRow}>
                     <Pressable
-                        onPress={() => setBodyShape('Rund')}
-                        style={[
-                            styles.optionCard,
-                            bodyShape === 'Rund' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeVase}
+                        style={styles.switchLayer}
                     >
-                        <View
-                            style={[
-                                styles.placeholderMini,
-                                {
-                                    backgroundColor: bodyColor,
-                                    borderRadius: 30,
-                                },
-                            ]}
-                        />
-                        <Text
-                            style={[
-                                styles.optionText,
-                                bodyShape === 'Rund' && styles.optionTextActive,
-                            ]}
-                        >
-                            Rund
-                        </Text>
+                        <Text>Vase</Text>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => setBodyShape('Oval')}
-                        style={[
-                            styles.optionCard,
-                            bodyShape === 'Oval' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangePlant}
+                        style={styles.switchLayer}
                     >
-                        <View
-                            style={[
-                                styles.placeholderMini,
-                                {
-                                    backgroundColor: bodyColor,
-                                    borderRadius: 10,
-                                },
-                            ]}
-                        />
-                        <Text
-                            style={[
-                                styles.optionText,
-                                bodyShape === 'Oval' && styles.optionTextActive,
-                            ]}
-                        >
-                            Oval
-                        </Text>
+                        <Text>Pflanze</Text>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => setBodyShape('Pummel')}
-                        style={[
-                            styles.optionCard,
-                            bodyShape === 'Pummel' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeEyes}
+                        style={styles.switchLayer}
                     >
-                        <View
-                            style={[
-                                styles.placeholderMini,
-                                {
-                                    backgroundColor: bodyColor,
-                                    borderRadius: 10,
-                                },
-                            ]}
-                        />
-                        <Text
-                            style={[
-                                styles.optionText,
-                                bodyShape === 'Pummel' &&
-                                    styles.optionTextActive,
-                            ]}
-                        >
-                            Pummel
-                        </Text>
+                        <Text>Augen</Text>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => setBodyShape('Eckig')}
-                        style={[
-                            styles.optionCard,
-                            bodyShape === 'Eckig' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeMouth}
+                        style={styles.switchLayer}
                     >
-                        <View
-                            style={[
-                                styles.placeholderMini,
-                                {
-                                    backgroundColor: bodyColor,
-                                    borderRadius: 10,
-                                },
-                            ]}
-                        />
-                        <Text
-                            style={[
-                                styles.optionText,
-                                bodyShape === 'Eckig' &&
-                                    styles.optionTextActive,
-                            ]}
-                        >
-                            Eckig
-                        </Text>
+                        <Text>Mund</Text>
                     </Pressable>
-                </ScrollView>
+                </View>
             );
         }
         if (activeTab === 'Blätter') {
@@ -770,21 +688,6 @@ export default function CustomizeTamagotchi() {
                     ]}
                 />
             </View>
-            <Pressable onPress={handleChangeVase}>
-                <Text>Vase wechseln</Text>
-            </Pressable>
-
-            <Pressable onPress={handleChangePlant}>
-                <Text>Pflanze wechseln</Text>
-            </Pressable>
-
-            <Pressable onPress={handleChangeEyes}>
-                <Text>Augen wechseln</Text>
-            </Pressable>
-
-            <Pressable onPress={handleChangeMouth}>
-                <Text>Mund wechseln</Text>
-            </Pressable>
 
             {/* Customization Menü */}
             <View style={styles.menuContainer}>
@@ -904,6 +807,7 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 30,
         padding: 20,
         paddingBottom: 35,
+        marginTop: 20,
         elevation: 10,
         shadowColor: colors.black.black,
         shadowOpacity: 0.1,
@@ -1042,5 +946,23 @@ const styles = StyleSheet.create({
         color: colors.text.secondary,
         fontWeight: '600',
         fontSize: 15,
+    },
+
+    switchLayer: {
+        flex: 1,
+        minHeight: 66,
+        backgroundColor: colors.green.success300,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 12,
+        paddingHorizontal: 10,
+        paddingVertical: 10,
+    },
+
+    switchLayerRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 10,
+        width: '100%',
     },
 });
