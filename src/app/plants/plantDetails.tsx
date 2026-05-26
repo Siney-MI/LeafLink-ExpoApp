@@ -1,4 +1,4 @@
-import { Box, HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
+import { HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
@@ -11,13 +11,15 @@ import {
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
+import { Image } from 'expo-image';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
+import { Skeleton } from '../../components/ui/skeleton';
 import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
@@ -29,10 +31,12 @@ export default function PlantScreen() {
 
     const [plant, setPlant] = useState<Plant>();
     const [loading, setLoading] = useState(true);
+    const [loadingImage, setLoadingImage] = useState<boolean>(true);
 
     const [daysSinceWatering, setDaysSinceWatering] = useState<number>();
     const [daysSinceFertilising, setDaysSinceFertilising] = useState<number>();
     const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
+    const [urlImages, setUrlImages] = useState<string[]>([]);
 
     // loading indicator states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -88,6 +92,7 @@ export default function PlantScreen() {
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
+            loadImageUrls();
         }
     }, [plant]);
 
@@ -205,6 +210,23 @@ export default function PlantScreen() {
         );
     }
 
+    async function loadImageUrls() {
+        if (!plant) {
+            return;
+        }
+        setLoadingImage(true);
+
+        var imageURLs: string[] = [];
+        if (plant.cloudinaryLeafURL.startsWith('https://res.cloudinary.com/leaflinkbht/image/upload/')) {
+            imageURLs.push(plant.cloudinaryLeafURL);
+        }
+        if (plant.cloudinaryFlowerURL.startsWith('https://res.cloudinary.com/leaflinkbht/image/upload/')) {
+            imageURLs.push(plant.cloudinaryFlowerURL);
+        }
+        
+        setUrlImages(imageURLs);
+        setLoadingImage(false);
+    }
 
     // loading
     if (loading) {
@@ -217,7 +239,7 @@ export default function PlantScreen() {
     }
 
     return (
-        <View>
+        <ScrollView style={styles.card}>
             {/* Loading Indicator */}
             <Modal
                 transparent={true}
@@ -227,12 +249,28 @@ export default function PlantScreen() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
             {/* Pictures Carousel */}
-            <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-                <HorizontalCenteredHeroCarousel itemSpacing={8}>
-                    <Box><Text>Box1</Text></Box>
-                    <Box><Text>Box2</Text></Box>
-                </HorizontalCenteredHeroCarousel>
-            </Host>
+            {/* Show skeleton when images are still loading */}
+            {/* {loadingImage ?
+                <Skeleton variant="sharp" className="h-[100px]" />
+                :
+                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+                    <HorizontalCenteredHeroCarousel itemSpacing={8}>
+                        {urlImages.length > 0 ?
+                            urlImages.map(url =>
+                                <Image
+                                    key={url}
+                                    source={{ uri: url }}
+                                    style={{ width: 300, height: 300 }}
+                                    onLoadStart={() => { setLoadingImage(true) }}
+                                    onLoadEnd={() => { setLoadingImage(false) }}></Image>
+                            )
+                            :
+                            <></>
+
+                        }
+                    </HorizontalCenteredHeroCarousel>
+                </Host>
+            } */}
             {/* Tamagotchi */}
 
 
@@ -258,7 +296,7 @@ export default function PlantScreen() {
                     ((plant.Days_until_watering - daysSinceWatering) / plant.Days_until_watering) * 100
                     : 0
             } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
-                <ProgressFilledTrack style={{ height: 30, borderWidth: 1 }} className="bg-cyan-600 rounded-full" />
+                <ProgressFilledTrack style={styles.progressFillWater} />
             </Progress>
             <Pressable
                 style={styles.waterBtn}
@@ -289,7 +327,7 @@ export default function PlantScreen() {
                     ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100
                     : 0
             } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
-                <ProgressFilledTrack style={{ height: 30, borderWidth: 1 }} className="bg-emerald-600 rounded-full" />
+                <ProgressFilledTrack style={styles.progressFillFertilize} />
             </Progress>
             <Pressable
                 style={styles.fertiliseBtn}
@@ -320,7 +358,7 @@ export default function PlantScreen() {
                     ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100
                     : 0
             } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
-                <ProgressFilledTrack style={{ height: 30, borderWidth: 1 }} className="bg-amber-600 rounded-full" />
+                <ProgressFilledTrack style={styles.progressFillRepot} />
             </Progress>
             <Pressable
                 style={styles.repottBtn}
@@ -342,7 +380,7 @@ export default function PlantScreen() {
 
             {/* Zum Games Screen */}
             {/* Button geht noch nicht */}
-            <View>
+            {/* <View>
                 <Link
                     href={{
                         pathname: '../../games',
@@ -365,47 +403,133 @@ export default function PlantScreen() {
                         </Text>
                     </Pressable>
                 </Link>
-            </View>
+            </View> */}
 
-        </View>
+        </ScrollView>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
         backgroundColor: colors.background.white,
-        margin: 8,
-        padding: 16,
-        borderRadius: 8,
+        marginVertical: 12,
+        marginHorizontal: 16,
+        padding: 20,
+        borderRadius: 24,
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 4,
+        },
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        elevation: 4,
     },
+
     text: {
         color: colors.text.main,
+        marginBottom: 6,
+        marginTop: 2,
+        fontSize: 15,
+        lineHeight: 22,
     },
+
+    progressContainer: {
+        marginTop: 8,
+        marginBottom: 18,
+    },
+
+    progressBar: {
+        width: '100%',
+        height: 16,
+        backgroundColor: '#E5E7EB',
+        borderRadius: 999,
+        overflow: 'hidden',
+        marginTop: 8,
+        marginBottom: 6,
+    },
+
+    progressFillWater: {
+        height: '100%',
+        backgroundColor: '#06B6D4',
+        borderRadius: 999,
+    },
+
+    progressFillFertilize: {
+        height: '100%',
+        backgroundColor: '#10B981',
+        borderRadius: 999,
+    },
+
+    progressFillRepot: {
+        height: '100%',
+        backgroundColor: '#F59E0B',
+        borderRadius: 999,
+    },
+
     waterBtn: {
         backgroundColor: colors.blue.lightBlue,
         flexDirection: 'row',
-        gap: 10,
-        marginHorizontal: 25,
-        padding: 18,
-        borderRadius: 15,
+        gap: 12,
+        marginHorizontal: 12,
+        marginTop: 12,
+        marginBottom: 24,
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        borderRadius: 18,
         alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        elevation: 3,
     },
+
     fertiliseBtn: {
         backgroundColor: colors.green.success300,
         flexDirection: 'row',
-        gap: 10,
-        marginHorizontal: 25,
-        padding: 18,
-        borderRadius: 15,
+        gap: 12,
+        marginHorizontal: 12,
+        marginTop: 12,
+        marginBottom: 24,
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        borderRadius: 18,
         alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        elevation: 3,
     },
+
     repottBtn: {
         backgroundColor: colors.orange.orange100,
         flexDirection: 'row',
-        gap: 10,
-        marginHorizontal: 25,
-        padding: 18,
-        borderRadius: 15,
+        gap: 12,
+        marginHorizontal: 12,
+        marginTop: 12,
+        marginBottom: 24,
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        borderRadius: 18,
         alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+        elevation: 3,
     },
 });

@@ -61,3 +61,9 @@ export async function uploadImageToCloudinary(
     }
     return '';
 }
+
+export async function fetchImageFromCloudinary(url: string) {
+    const response = await fetch(
+        url,
+    );
+}
