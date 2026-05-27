@@ -5,7 +5,7 @@ import {
     getFirestore,
 } from '@react-native-firebase/firestore';
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
@@ -127,6 +127,7 @@ export default function HausScreen() {
             </View>
             <View style={styles.separator} />
 
+
             {/* Scrollbarer Aufgaben-Bereich */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -145,6 +146,7 @@ export default function HausScreen() {
                         },
                     ]}
                 >
+
                     <View style={styles.sectionHeader}>
                         <Icons.waterAlert.Lib
                             name={Icons.waterAlert.name}
@@ -160,6 +162,8 @@ export default function HausScreen() {
                             Dringend
                         </ThemedText>
                     </View>
+
+                    
 
                     {/* Task Item */}
                     <View style={styles.taskItem}>
@@ -192,16 +196,30 @@ export default function HausScreen() {
                                 </ThemedText>
                             </View>
                         </View>
-                        <Icons.plus.Lib
+                        {/* <Icons.plus.Lib
                             name={Icons.plus.name}
                             size={24}
                             color={colors.green.success300}
-                        />
+                        /> */}
                     </View>
                 </View>
 
+                <View>
+                    <Text style={styles.title}>Sorry!</Text>
+                        <Text style={styles.subtitle}>
+                            Hier bauen wir noch!
+                        </Text>
+                        <View style={styles.gifWrapper}>
+                            <Image
+                                source={require('../../../assets/images/ani/Kohl.gif')}
+                                style={styles.gifStyle}
+                            />
+                        </View>
+                        </View>
+
+
                 {/* Anstehende Aufgaben Sektion */}
-                <View style={styles.sectionCard}>
+                {/* <View style={styles.sectionCard}>
                     <ThemedText style={styles.sectionTitle}>
                         Anstehende Aufgaben
                     </ThemedText>
@@ -233,9 +251,8 @@ export default function HausScreen() {
                             color="#CCC"
                         />
                     </View>
-                </View>
-            </ScrollView>
-
+                </View> */}
+                </ScrollView>
             {showHouseholdModal && (
                 <HouseholdModal
                     isVisible={showHouseholdModal}
@@ -243,6 +260,7 @@ export default function HausScreen() {
                     userId={user?.uid || ''}
                 />
             )}
+            
         </View>
     );
 }
@@ -367,5 +385,32 @@ const styles = StyleSheet.create({
         backgroundColor: colors.green.detailA,
         marginHorizontal: 20,
         marginBottom: 10,
+    },
+    content: {
+        paddingHorizontal: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    title: {
+        fontSize: 28,
+        fontWeight: '700',
+        color: colors.text.main,
+        marginBottom: 10,
+        textAlign: 'center',
+    },
+    subtitle: {
+        fontSize: 16,
+        color: colors.text.secondary,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    gifWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 10,
+    },
+    gifStyle: {
+        width: 280,
+        height: 200,
     },
 });
