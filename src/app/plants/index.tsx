@@ -213,34 +213,44 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView
-            style={{ flex: 1, backgroundColor: colors.background.background }}
-        >
-            <View>
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 10,
-                    }}
-                >
+        <ThemedView style={{
+            flex: 1,
+            backgroundColor: colors.background.background
+        }}>
+
+            {/* Header Bereich */}
+            <View style={styles.headerWrapper}>
+                
+                {/* Titel & Plus-Button */}
+                <View style={styles.mainTitleRow}>
                     <ThemedText style={styles.text}>Mein Garten</ThemedText>
+                </View>
+
+            {/* Haushalts-Auswahl & Plus Button*/}
+                <View style={styles.householdRow}>
+                    <Text style={
+                        styles.householdLabel}>
+                        Haushalt:
+                    </Text>
                     {userHouseholds.length > 1 ? (
+                        <View style={styles.pickerContainer}>
                         <Picker
                             selectedValue={currentHousehold?.householdId}
                             onValueChange={handleHouseholdChange}
                             style={[styles.householdPicker, { flex: 1 }]}
-                            dropdownIconColor={colors.text.main}
+                            dropdownIconColor={colors.green.success700}
+                            mode="dropdown"
                         >
                             {userHouseholds.map((household) => (
                                 <Picker.Item
                                     key={household.householdId}
                                     label={household.name}
                                     value={household.householdId}
+                                    style={styles.pickerItem}
                                 />
                             ))}
                         </Picker>
+                        </View>
                     ) : (
                         <ThemedText
                             style={styles.householdName}
@@ -252,11 +262,12 @@ export default function PlantsScreen() {
                     )}
                     <TouchableOpacity
                         onPress={() => setShowHouseholdModal(true)}
-                        style={[styles.plusButton, { marginRight: 10 }]}
+                        style={styles.plusButton}
                     >
                         <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
+
 
                 <View style={styles.searchbar}>
                     <SearchBarPlants onSearchTextChange={setSearchText} />
@@ -342,28 +353,50 @@ export default function PlantsScreen() {
 }
 
 const styles = StyleSheet.create({
+    headerWrapper: {
+        backgroundColor: colors.background.background,
+        paddingTop: 10,
+    },
+    mainTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        marginBottom: 4,
+    },
+    mainTitleText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+
     plusButton: {
-        backgroundColor: '#0a5800',
-        width: 26,
-        height: 26,
+        backgroundColor: colors.green.success700,
+        width: 36,
+        height: 36,
         borderRadius: 18,
         justifyContent: 'center',
         alignItems: 'center',
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 3,
+        elevation: 2,
     },
     plusButtonText: {
         color: 'white',
         fontWeight: 'bold',
+        fontSize: 20,
+        marginTop: -2,
     },
     container: {
         backgroundColor: colors.background.white,
         borderRadius: 8,
     },
     text: {
-        height: 60,
         color: colors.text.main,
         fontSize: 30,
-        paddingInline: 20,
-        paddingBlock: 15,
+        paddingVertical: 10,
+        fontWeight: 'bold',
     },
     searchbar: {
         paddingInline: 15,
@@ -374,14 +407,38 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     householdPicker: {
-        width: 10,
+        width: '100%',
         height: 40,
-        marginRight: 10,
+        color: colors.green.success700
     },
     householdName: {
-        fontSize: 20,
+        fontSize: 16,
         color: colors.text.main,
-        marginRight: 10,
-        maxWidth: 150,
+        fontWeight: 'bold',
+    },
+    householdRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        marginBottom: 16,
+        gap: 12,
+    },
+    householdLabel: {
+        fontSize: 14,
+        color: colors.text.secondary,
+        fontWeight: '500',
+    },
+
+    pickerContainer: {
+        flex: 1,
+        height: 38,
+        justifyContent: 'center',
+        backgroundColor: colors.background.white,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.green.detailA || colors.background.white, 
+    },
+    pickerItem: {
+        fontSize: 14,
     },
 });
