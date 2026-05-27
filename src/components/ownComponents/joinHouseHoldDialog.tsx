@@ -9,7 +9,7 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
     Alert,
     Modal,
@@ -21,6 +21,7 @@ import {
     View,
 } from 'react-native';
 
+import { useFocusEffect } from 'expo-router';
 import { colors } from '../../constants/colors';
 
 interface Props {
@@ -44,14 +45,14 @@ export const JoinHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
     const [hasHousehold, setHasHousehold] = useState(false);
 
-    useEffect(() => {
+    useFocusEffect(() => {
         const checkHasHousehold = async () => {
             const currentHousehold =
                 await AsyncStorage.getItem('@currentHousehold');
             setHasHousehold(!!currentHousehold);
         };
         checkHasHousehold();
-    }, []);
+    });
 
     const saveHouseholdLocally = async (
         householdId: string,

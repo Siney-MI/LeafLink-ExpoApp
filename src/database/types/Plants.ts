@@ -7,6 +7,9 @@ export type Plant = {
     Days_until_fertilising: number;
     Days_until_repotting: number;
     Days_until_watering: number;
+    Last_watered: Timestamp;
+    Last_fertilised: Timestamp;
+    Last_repotted: Timestamp;
     Description: string;
     Health: number;
     Level: number;
@@ -14,4 +17,6 @@ export type Plant = {
     Name: string;
     Room_position: string;
     Species: string;
+    cloudinaryFlowerURL: string;
+    cloudinaryLeafURL: string;
 };
