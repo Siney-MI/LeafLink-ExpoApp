@@ -13,7 +13,7 @@ import {
 
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -178,7 +178,7 @@ export default function PlantScreen() {
         await updateDoc(plantRef, {
             Last_fertilised: serverTimestamp(),
         });
-       setTimeout(() => {
+        setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
     }
@@ -295,7 +295,7 @@ export default function PlantScreen() {
                     <View>
                         <Text style={styles.actionTitle}>
                             Gießen
-                            </Text>
+                        </Text>
                         <Text style={styles.subText}>
                             Alle {plant.Days_until_watering}Tage
                         </Text>
@@ -303,9 +303,9 @@ export default function PlantScreen() {
                     <Pressable style={[styles.actionBtn, styles.waterBtn]}
                         onPress={waterPlant}>
                         <Icons.droplet.Lib
-                        name={Icons.droplet.name}
-                        size={18}
-                        color={colors.blue.blue}
+                            name={Icons.droplet.name}
+                            size={18}
+                            color={colors.blue.blue}
                         />
                         <Text style={styles.btnText}>Gießen</Text>
                     </Pressable>
@@ -313,17 +313,24 @@ export default function PlantScreen() {
 
                 <View>
                     <Progress
-                        value={daysSinceWatering !== undefined ? 
-                            ((plant.Days_until_watering - daysSinceWatering) / 
-                            plant.Days_until_watering) * 100 : 0}
+                        value={daysSinceWatering !== undefined ?
+                            ((plant.Days_until_watering - daysSinceWatering) /
+                                plant.Days_until_watering) * 100 : 0}
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
                         <ProgressFilledTrack style={styles.progressFillWater} />
                     </Progress>
-                    <Text style={styles.countdownText}>
-                        In {daysSinceWatering !== undefined ? plant.Days_until_watering - daysSinceWatering : '--'} Tagen fällig
-                    </Text>
+                    {daysSinceWatering !== undefined && plant.Days_until_watering - daysSinceWatering > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceWatering !== undefined ? plant.Days_until_watering - daysSinceWatering : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceWatering !== undefined ? daysSinceWatering - plant.Days_until_watering : '--'} Tagen überfällig
+                        </Text>
+                    }
                 </View>
             </View>
 
@@ -337,28 +344,35 @@ export default function PlantScreen() {
                     </View>
                     <Pressable style={[styles.actionBtn, styles.fertiliseBtn]} onPress={fertilisePlant}>
                         <Icons.apple.Lib
-                        name={Icons.apple.name}
-                        size={18}
-                        color={colors.green.success700}
+                            name={Icons.apple.name}
+                            size={18}
+                            color={colors.green.success700}
                         />
                         <Text style={styles.btnText}>
                             Düngen
                         </Text>
                     </Pressable>
                 </View>
-                
+
                 <View>
                     <Progress
-                        value={daysSinceFertilising !== undefined ? 
+                        value={daysSinceFertilising !== undefined ?
                             ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100 : 0}
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
                         <ProgressFilledTrack style={styles.progressFillFertilize} />
                     </Progress>
-                    <Text style={styles.countdownText}>
-                        In {daysSinceFertilising !== undefined ? plant.Days_until_fertilising - daysSinceFertilising : '--'} Tagen fällig
-                    </Text>
+                    {daysSinceFertilising !== undefined && plant.Days_until_fertilising - daysSinceFertilising > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceFertilising !== undefined ? plant.Days_until_fertilising - daysSinceFertilising : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceFertilising !== undefined ? daysSinceFertilising - plant.Days_until_fertilising : '--'} Tagen überfällig
+                        </Text>
+                    }
                 </View>
             </View>
 
@@ -371,28 +385,35 @@ export default function PlantScreen() {
                     </View>
                     <Pressable style={[styles.actionBtn, styles.repottBtn]} onPress={repottPlant}>
                         <Icons.pot.Lib
-                        name={Icons.pot.name}
-                        size={18}
-                        color= {colors.error.brown}
+                            name={Icons.pot.name}
+                            size={18}
+                            color={colors.error.brown}
                         />
                         <Text style={styles.btnText}>
                             Umtopfen
                         </Text>
                     </Pressable>
                 </View>
-                
+
                 <View>
                     <Progress
-                        value={daysSinceRepotting !== undefined ? 
+                        value={daysSinceRepotting !== undefined ?
                             ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100 : 0}
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
                         <ProgressFilledTrack style={styles.progressFillRepot} />
                     </Progress>
-                    <Text style={styles.countdownText}>
-                        In {daysSinceRepotting !== undefined ? plant.Days_until_repotting - daysSinceRepotting : '--'} Tagen fällig
-                    </Text>
+                    {daysSinceRepotting !== undefined && plant.Days_until_repotting - daysSinceRepotting > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceRepotting !== undefined ? plant.Days_until_repotting - daysSinceRepotting : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceRepotting !== undefined ? daysSinceRepotting - plant.Days_until_repotting : '--'} Tagen überfällig
+                        </Text>
+                    }
                 </View>
             </View>
 
@@ -434,7 +455,7 @@ const styles = StyleSheet.create({
     },
 
 
-// Header Styles
+    // Header Styles
     headerContainer: {
         marginBottom: 20,
         backgroundColor: colors.background.white,
@@ -518,17 +539,17 @@ const styles = StyleSheet.create({
         color: colors.black.black,
     },
 
-    waterBtn: { 
-        backgroundColor: colors.blue.lightBlue 
-    },      
+    waterBtn: {
+        backgroundColor: colors.blue.lightBlue
+    },
 
-    fertiliseBtn: { 
+    fertiliseBtn: {
         backgroundColor: colors.green.detailA
     },
 
-    repottBtn: { 
+    repottBtn: {
         backgroundColor: colors.orange.orange
-    },  
+    },
 
     // Progressbars & Countdown
     countdownText: {
