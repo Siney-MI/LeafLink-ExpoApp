@@ -132,7 +132,7 @@ export default function ChooseScreen() {
             </View>
             <View style={styles.gifWrapper}>
                 <Image
-                    source={require('../../../assets/images/ani/plantGrow.gif')}
+                    source={require('../../../assets/images/ani/Kohl.gif')}
                     style={styles.gifStyle}
                 />
             </View>
@@ -213,8 +213,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     gifStyle: {
-        width: 150,
-        height: 150,
+        width: 300,
+        height: 300,
         resizeMode: 'contain',
     },
 });

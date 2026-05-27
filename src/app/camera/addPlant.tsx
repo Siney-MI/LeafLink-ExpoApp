@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
     Alert,
     Modal,
@@ -36,6 +37,7 @@ import {
 import getPerenualWateringInformation from '../../utils/perenual';
 
 export default function AddPlant() {
+    const insets = useSafeAreaInsets();
     // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{
         uriLeaf: string;
@@ -219,7 +221,9 @@ export default function AddPlant() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
 
-            <ScrollView>
+            <ScrollView
+                contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
+            >
                 <View style={styles.imageHeader}>
                     {params.uriLeaf ? (
                         <>
@@ -325,7 +329,12 @@ export default function AddPlant() {
                             </SelectTrigger>
                             <SelectPortal>
                                 <SelectBackdrop />
-                                <SelectContent style={styles.selectContent}>
+                                <SelectContent
+                                    style={[
+                                        styles.selectContent,
+                                        { paddingBottom: insets.bottom + 20 },
+                                    ]}
+                                >
                                     <SelectDragIndicatorWrapper>
                                         <SelectDragIndicator />
                                     </SelectDragIndicatorWrapper>
@@ -390,7 +399,7 @@ export default function AddPlant() {
                     </View>
                 </View>
 
-                <View style={{ paddingBottom: 40 }}>
+                <View>
                     <Link
                         href={{
                             pathname: '../../camera/customizeTamagotchi',
