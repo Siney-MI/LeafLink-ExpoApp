@@ -12,7 +12,8 @@ export const colors = {
     },
 
     orange: {
-        orange100: '#FFE9D5',
+        orange:'#f6d8bc',
+        orange100: '#f6d1af',
         orange400: '#FB9D4B',
     },
 

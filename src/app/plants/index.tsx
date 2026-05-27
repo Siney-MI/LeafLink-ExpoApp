@@ -277,7 +277,7 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Graveyard 🪦"
+                        title="Graveyard"
                         isActive={filterAlive === 'dead'}
                         onToggle={() =>
                             setFilterAlive((prev) =>
