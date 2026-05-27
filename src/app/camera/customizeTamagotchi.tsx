@@ -262,31 +262,35 @@ export default function CustomizeTamagotchi() {
     //let currentVase = vases[0];
 
     function handleChangeVase() {
-        console.log('Vase wechseln');
-        setVaseIndex((vaseIndex + 1) % vases.length);
-        console.log('Neuer Vase Index: ' + vaseIndex);
-        setCurrentVase(vases[vaseIndex]());
+        //console.log('Vase wechseln');
+        const newIndex = (vaseIndex + 1) % vases.length;
+        setVaseIndex(newIndex);
+        //console.log('Neuer Vase Index: ' + newIndex);
+        setCurrentVase(vases[newIndex]());
     }
 
     function handleChangePlant() {
-        console.log('Pflanze wechseln');
-        setPlantIndex((plantIndex + 1) % plants.length);
-        console.log('Neuer Pflanzen Index: ' + plantIndex);
-        setCurrentPlant(plants[plantIndex]());
+        //console.log('Pflanze wechseln');
+        const newIndex = (plantIndex + 1) % plants.length;
+        setPlantIndex(newIndex);
+        //console.log('Neuer Pflanzen Index: ' + newIndex);
+        setCurrentPlant(plants[newIndex]());
     }
 
     function handleChangeEyes() {
-        console.log('Augen wechseln');
-        setEyesIndex((eyesIndex + 1) % eyes.length);
-        console.log('Neuer Augen Index: ' + eyesIndex);
-        setCurrentEyes(eyes[eyesIndex]());
+        //console.log('Augen wechseln');
+        const newIndex = (eyesIndex + 1) % eyes.length;
+        setEyesIndex(newIndex);
+        //console.log('Neuer Augen Index: ' + newIndex);
+        setCurrentEyes(eyes[newIndex]());
     }
 
     function handleChangeMouth() {
-        console.log('Mund wechseln');
-        setMouthIndex((mouthIndex + 1) % mouths.length);
-        console.log('Neuer Mund Index: ' + mouthIndex);
-        setCurrentMouth(mouths[mouthIndex]());
+        //console.log('Mund wechseln');
+        const newIndex = (mouthIndex + 1) % mouths.length;
+        setMouthIndex(newIndex);
+        //console.log('Neuer Mund Index: ' + newIndex);
+        setCurrentMouth(mouths[newIndex]());
     }
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
@@ -396,28 +400,28 @@ export default function CustomizeTamagotchi() {
                         onPress={handleChangeVase}
                         style={styles.switchLayer}
                     >
-                        <Text>Vase</Text>
+                        <Text>Vase wechseln</Text>
                     </Pressable>
 
                     <Pressable
                         onPress={handleChangePlant}
                         style={styles.switchLayer}
                     >
-                        <Text>Pflanze</Text>
+                        <Text>Pflanze wechseln</Text>
                     </Pressable>
 
                     <Pressable
                         onPress={handleChangeEyes}
                         style={styles.switchLayer}
                     >
-                        <Text>Augen</Text>
+                        <Text>Augen wechseln</Text>
                     </Pressable>
 
                     <Pressable
                         onPress={handleChangeMouth}
                         style={styles.switchLayer}
                     >
-                        <Text>Mund</Text>
+                        <Text>Mund wechseln</Text>
                     </Pressable>
                 </View>
             );
@@ -708,7 +712,7 @@ export default function CustomizeTamagotchi() {
                         isActive={activeTab === 'Körper'}
                         onPress={() => setActiveTab('Körper')}
                     />
-                    <TabItem
+                    {/* <TabItem
                         title="Blätter"
                         icon="leaf"
                         isActive={activeTab === 'Blätter'}
@@ -725,7 +729,7 @@ export default function CustomizeTamagotchi() {
                         icon="image"
                         isActive={activeTab === 'Farbe'}
                         onPress={() => setActiveTab('Farbe')}
-                    />
+                    /> */}
                 </View>
 
                 <View style={styles.contentArea}>{renderContent()}</View>
