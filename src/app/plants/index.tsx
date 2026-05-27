@@ -9,7 +9,6 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { Picker } from '@react-native-picker/picker';
 import { useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
@@ -17,7 +16,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -26,10 +25,22 @@ import PlantListEntry from '../../components/ownComponents/plants/plantListEntry
 import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
+import {
+    Select,
+    SelectBackdrop,
+    SelectContent,
+    SelectDragIndicator,
+    SelectDragIndicatorWrapper,
+    SelectInput,
+    SelectItem,
+    SelectPortal,
+    SelectTrigger,
+} from '../../components/ui/select';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
+
 
 export default function PlantsScreen() {
     const insets = useSafeAreaInsets();
@@ -213,50 +224,76 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView
-            style={{ flex: 1, backgroundColor: colors.background.background }}
-        >
-            <View>
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 10,
-                    }}
-                >
+        <ThemedView style={{
+            flex: 1,
+            backgroundColor: colors.background.background
+        }}>
+
+            {/* Header*/}
+            <View style={styles.headerWrapper}>
+                
+                {/* Titel*/}
+                <View style={styles.mainTitleRow}>
                     <ThemedText style={styles.text}>Mein Garten</ThemedText>
+                </View>
+
+            {/* Haushalts-Auswahl & Plus Button*/}
+                <View style={styles.householdRow}>
+                    <Text style={
+                        styles.householdLabel}>
+                        Haushalt:
+                    </Text>
                     {userHouseholds.length > 1 ? (
-                        <Picker
-                            selectedValue={currentHousehold?.householdId}
-                            onValueChange={handleHouseholdChange}
-                            style={[styles.householdPicker, { flex: 1 }]}
-                            dropdownIconColor={colors.text.main}
-                        >
-                            {userHouseholds.map((household) => (
-                                <Picker.Item
-                                    key={household.householdId}
-                                    label={household.name}
-                                    value={household.householdId}
-                                />
-                            ))}
-                        </Picker>
+                        <View style={styles.gluestackSelectWrapper}>
+                            <Select
+                                selectedValue={currentHousehold?.householdId}
+                                onValueChange={handleHouseholdChange}
+                            >
+                                <SelectTrigger variant="outline" size="md" style={styles.selectTrigger}>
+                                    <SelectInput 
+                                        placeholder="Auswählen" 
+                                        value={currentHousehold?.name}
+                                        style={styles.selectInputText}
+                                    />
+                                    <Text style={styles.dropdownArrow}>▼</Text>
+                                </SelectTrigger>
+                                <SelectPortal>
+                                    <SelectBackdrop />
+                                    <SelectContent>
+                                        <SelectDragIndicatorWrapper>
+                                            <SelectDragIndicator />
+                                        </SelectDragIndicatorWrapper>
+                                        {userHouseholds.map((household) => (
+                                            <SelectItem
+                                                key={household.householdId}
+                                                label={household.name}
+                                                value={household.householdId}
+                                            />
+                                        ))}
+                                    </SelectContent>
+                                </SelectPortal>
+                            </Select>
+                        </View>
                     ) : (
-                        <ThemedText
-                            style={styles.householdName}
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                        >
-                            {currentHousehold?.name}
-                        </ThemedText>
+                        <View style={{ flex: 1, justifyContent: 'center' }}>
+                            <ThemedText
+                                style={styles.householdName}
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                            >
+                                {currentHousehold?.name || 'Kein Haushalt'}
+                            </ThemedText>
+                        </View>
                     )}
+
                     <TouchableOpacity
                         onPress={() => setShowHouseholdModal(true)}
-                        style={[styles.plusButton, { marginRight: 10 }]}
+                        style={styles.plusButton}
                     >
                         <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
+
 
                 <View style={styles.searchbar}>
                     <SearchBarPlants onSearchTextChange={setSearchText} />
@@ -277,7 +314,7 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Graveyard 🪦"
+                        title="Graveyard"
                         isActive={filterAlive === 'dead'}
                         onToggle={() =>
                             setFilterAlive((prev) =>
@@ -342,28 +379,51 @@ export default function PlantsScreen() {
 }
 
 const styles = StyleSheet.create({
+    headerWrapper: {
+        backgroundColor: colors.background.background,
+        paddingTop: 10,
+    },
+    mainTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        marginTop: 8,
+        marginBottom: 4,
+    },
+    mainTitleText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+
     plusButton: {
-        backgroundColor: '#0a5800',
-        width: 26,
-        height: 26,
-        borderRadius: 18,
+        backgroundColor: colors.green.success700,
+        width: 38,
+        height: 38,
+        borderRadius: 19,
         justifyContent: 'center',
         alignItems: 'center',
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.08,
+        shadowRadius: 2,
+        elevation: 2,
     },
     plusButtonText: {
         color: 'white',
         fontWeight: 'bold',
+        fontSize: 22,
+        marginTop: -2,
     },
     container: {
         backgroundColor: colors.background.white,
         borderRadius: 8,
     },
     text: {
-        height: 60,
         color: colors.text.main,
         fontSize: 30,
-        paddingInline: 20,
-        paddingBlock: 15,
+        paddingVertical: 4,
+        fontWeight: 'bold',
     },
     searchbar: {
         paddingInline: 15,
@@ -373,15 +433,50 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 20,
     },
-    householdPicker: {
-        width: 10,
-        height: 40,
-        marginRight: 10,
-    },
     householdName: {
-        fontSize: 20,
+        fontSize: 16,
         color: colors.text.main,
-        marginRight: 10,
-        maxWidth: 150,
+        fontWeight: 'bold',
+    },
+    householdRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        marginBottom: 16,
+        gap: 12,
+        zIndex: 10,
+    },
+    householdLabel: {
+        fontSize: 15,
+        color: colors.text.secondary,
+        fontWeight: '500',
+    },
+
+    gluestackSelectWrapper: {
+        flex: 1,
+    },
+    selectTrigger: {
+        height: 38,
+        backgroundColor: colors.background.white,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: colors.green.detailA || colors.background.white,
+        paddingHorizontal: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    selectInputText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: colors.green.success700,
+        padding: 0,
+        height: '100%',
+    },
+    dropdownArrow: {
+        fontSize: 10,
+        color: colors.green.success700,
+        opacity: 0.6,
+        marginLeft: 8,
     },
 });

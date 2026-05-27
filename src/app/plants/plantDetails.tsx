@@ -13,7 +13,7 @@ import {
 
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -118,7 +118,6 @@ export default function PlantScreen() {
         if (!plant?.Last_fertilised) {
             return;
         }
-        console.log('update');
         const date = new Date();
         const lastFertilisedDays = plant?.Last_fertilised.toDate();
         if (lastFertilisedDays) {
@@ -155,7 +154,7 @@ export default function PlantScreen() {
     // update field "Watered_last" in firestore
     async function waterPlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText('Deine pflanze wird gegossen :)');
+        setloadingIndicatorText('Deine Pflanze wird gegossen :)');
         if (!plant) {
             return;
         }
@@ -163,12 +162,14 @@ export default function PlantScreen() {
         await updateDoc(plantRef, {
             Last_watered: serverTimestamp(),
         });
-        setShowLoadingIndicator(false);
+        setTimeout(() => {
+            setShowLoadingIndicator(false);
+        }, 1000);
     }
 
     async function fertilisePlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText('Deine pflanze wird gedüngt :)');
+        setloadingIndicatorText('Deine Pflanze wird gedüngt :)');
         if (!plant) {
             return;
         }
@@ -176,12 +177,14 @@ export default function PlantScreen() {
         await updateDoc(plantRef, {
             Last_fertilised: serverTimestamp(),
         });
-        setShowLoadingIndicator(false);
+        setTimeout(() => {
+            setShowLoadingIndicator(false);
+        }, 1000);
     }
 
     async function repottPlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText('Deine pflanze wird umgetopft :)');
+        setloadingIndicatorText('Deine Pflanze wird umgetopft :)');
         if (!plant) {
             return;
         }
@@ -189,13 +192,9 @@ export default function PlantScreen() {
         await updateDoc(plantRef, {
             Last_repotted: serverTimestamp(),
         });
-        setShowLoadingIndicator(false);
-        Alert.alert('GIG', 'Getopft Ist Geil', [
-            {
-                text: '🤤',
-                style: 'cancel',
-            },
-        ]);
+        setTimeout(() => {
+            setShowLoadingIndicator(false);
+        }, 1000);
     }
 
     async function loadImageUrls() {
@@ -269,116 +268,153 @@ export default function PlantScreen() {
             } */}
             {/* Tamagotchi */}
 
-            <Heading size="md" className="mb-1">
-                {plant.Name}
-            </Heading>
-            <Text style={styles.text} size="sm">
-                Species: {plant.Species}
-            </Text>
+            {/* Header Pflanzentitel etc*/}
+            <View style={styles.headerContainer}>
+                <Heading size="xl" style={styles.plantName}>
+                    {plant.Name}
+                </Heading>
+                <Text style={styles.speciesText}>
+                    <Icons.flower.Lib
+                        name={Icons.flower.name}
+                        size={14}
+                        color={colors.green.success700}
+                    />{' '}
+                    {plant.Species}
+                </Text>
+                <View style={styles.levelBadge}>
+                    <Text style={styles.levelText}>
+                        LVL
+                        {plant.Level}</Text>
+                </View>
+            </View>
 
             {/* Gießen */}
-            <Text style={styles.text} size="sm">
-                Water every {plant.Days_until_watering} Days
-            </Text>
-            <Text style={styles.text} size="sm">
-                Gießen in{' '}
-                {daysSinceWatering !== undefined
-                    ? plant.Days_until_watering - daysSinceWatering
-                    : 'loading'}{' '}
-                Tagen
-            </Text>
-            <Progress
-                value={
-                    daysSinceWatering !== undefined
-                        ? ((plant.Days_until_watering - daysSinceWatering) /
-                              plant.Days_until_watering) *
-                          100
-                        : 0
-                }
-                className="h-3 w-full rounded-full bg-gray-200"
-                orientation="horizontal"
-            >
-                <ProgressFilledTrack style={styles.progressFillWater} />
-            </Progress>
-            <Pressable style={styles.waterBtn} onPress={waterPlant}>
-                <Icons.droplet.Lib
-                    name={Icons.droplet.name}
-                    size={20}
-                    color={colors.green.success700}
-                />
-                <Text>Gießen</Text>
-            </Pressable>
+            <View style={styles.actionCard}>
+                <View style={styles.cardTopRow}>
+                    <View>
+                        <Text style={styles.actionTitle}>
+                            Gießen
+                        </Text>
+                        <Text style={styles.subText}>
+                            Alle {plant.Days_until_watering}Tage
+                        </Text>
+                    </View>
+                    <Pressable style={[styles.actionBtn, styles.waterBtn]}
+                        onPress={waterPlant}>
+                        <Icons.droplet.Lib
+                            name={Icons.droplet.name}
+                            size={18}
+                            color={colors.blue.blue}
+                        />
+                        <Text style={styles.btnText}>Gießen</Text>
+                    </Pressable>
+                </View>
+
+                <View>
+                    <Progress
+                        value={daysSinceWatering !== undefined ?
+                            ((plant.Days_until_watering - daysSinceWatering) /
+                                plant.Days_until_watering) * 100 : 0}
+                        className="h-2 w-full rounded-full bg-gray-100"
+                        orientation="horizontal"
+                    >
+                        <ProgressFilledTrack style={styles.progressFillWater} />
+                    </Progress>
+                    {daysSinceWatering !== undefined && plant.Days_until_watering - daysSinceWatering > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceWatering !== undefined ? plant.Days_until_watering - daysSinceWatering : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceWatering !== undefined ? daysSinceWatering - plant.Days_until_watering : '--'} Tagen überfällig
+                        </Text>
+                    }
+                </View>
+            </View>
+
 
             {/* Düngen */}
-            <Text style={styles.text} size="sm">
-                Dünge alle {plant.Days_until_fertilising} Days
-            </Text>
-            <Text style={styles.text} size="sm">
-                Düngen in{' '}
-                {daysSinceFertilising !== undefined
-                    ? plant.Days_until_fertilising - daysSinceFertilising
-                    : "'loading'"}{' '}
-                Tagen
-            </Text>
-            <Progress
-                value={
-                    daysSinceFertilising !== undefined
-                        ? ((plant.Days_until_fertilising -
-                              daysSinceFertilising) /
-                              plant.Days_until_fertilising) *
-                          100
-                        : 0
-                }
-                className="h-3 w-full rounded-full bg-gray-200"
-                orientation="horizontal"
-            >
-                <ProgressFilledTrack style={styles.progressFillFertilize} />
-            </Progress>
-            <Pressable style={styles.fertiliseBtn} onPress={fertilisePlant}>
-                <Icons.seedPlus.Lib
-                    name={Icons.seedPlus.name}
-                    size={20}
-                    color={colors.green.success700}
-                />
-                <Text>Düngen</Text>
-            </Pressable>
+            <View style={styles.actionCard}>
+                <View style={styles.cardTopRow}>
+                    <View>
+                        <Text style={styles.actionTitle}>Düngen</Text>
+                        <Text style={styles.subText}>Alle {plant.Days_until_fertilising} Tage</Text>
+                    </View>
+                    <Pressable style={[styles.actionBtn, styles.fertiliseBtn]} onPress={fertilisePlant}>
+                        <Icons.apple.Lib
+                            name={Icons.apple.name}
+                            size={18}
+                            color={colors.green.success700}
+                        />
+                        <Text style={styles.btnText}>
+                            Düngen
+                        </Text>
+                    </Pressable>
+                </View>
+
+                <View>
+                    <Progress
+                        value={daysSinceFertilising !== undefined ?
+                            ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100 : 0}
+                        className="h-2 w-full rounded-full bg-gray-100"
+                        orientation="horizontal"
+                    >
+                        <ProgressFilledTrack style={styles.progressFillFertilize} />
+                    </Progress>
+                    {daysSinceFertilising !== undefined && plant.Days_until_fertilising - daysSinceFertilising > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceFertilising !== undefined ? plant.Days_until_fertilising - daysSinceFertilising : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceFertilising !== undefined ? daysSinceFertilising - plant.Days_until_fertilising : '--'} Tagen überfällig
+                        </Text>
+                    }
+                </View>
+            </View>
 
             {/* Umtopfen */}
-            <Text style={styles.text} size="sm">
-                Topf alle {plant.Days_until_repotting} Days um
-            </Text>
-            <Text style={styles.text} size="sm">
-                Umtopfen in{' '}
-                {daysSinceRepotting !== undefined
-                    ? plant.Days_until_repotting - daysSinceRepotting
-                    : "'loading'"}{' '}
-                Tagen
-            </Text>
-            <Progress
-                value={
-                    daysSinceRepotting !== undefined
-                        ? ((plant.Days_until_repotting - daysSinceRepotting) /
-                              plant.Days_until_repotting) *
-                          100
-                        : 0
-                }
-                className="h-3 w-full rounded-full bg-gray-200"
-                orientation="horizontal"
-            >
-                <ProgressFilledTrack style={styles.progressFillRepot} />
-            </Progress>
-            <Pressable style={styles.repottBtn} onPress={repottPlant}>
-                <Icons.pot.Lib
-                    name={Icons.pot.name}
-                    size={20}
-                    color={colors.green.success700}
-                />
-                <Text>Umtopfen</Text>
-            </Pressable>
+            <View style={styles.actionCard}>
+                <View style={styles.cardTopRow}>
+                    <View>
+                        <Text style={styles.actionTitle}>Umtopfen</Text>
+                        <Text style={styles.subText}>Alle {plant.Days_until_repotting} Tage</Text>
+                    </View>
+                    <Pressable style={[styles.actionBtn, styles.repottBtn]} onPress={repottPlant}>
+                        <Icons.pot.Lib
+                            name={Icons.pot.name}
+                            size={18}
+                            color={colors.error.brown}
+                        />
+                        <Text style={styles.btnText}>
+                            Umtopfen
+                        </Text>
+                    </Pressable>
+                </View>
 
-            <Text style={styles.text} size="sm">
-                Level: {plant.Level}
-            </Text>
+                <View>
+                    <Progress
+                        value={daysSinceRepotting !== undefined ?
+                            ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100 : 0}
+                        className="h-2 w-full rounded-full bg-gray-100"
+                        orientation="horizontal"
+                    >
+                        <ProgressFilledTrack style={styles.progressFillRepot} />
+                    </Progress>
+                    {daysSinceRepotting !== undefined && plant.Days_until_repotting - daysSinceRepotting > 0 ?
+
+                        <Text style={styles.countdownText}>
+                            In {daysSinceRepotting !== undefined ? plant.Days_until_repotting - daysSinceRepotting : '--'} Tagen fällig
+                        </Text>
+                        :
+                        <Text style={styles.countdownText}>
+                            Seit {daysSinceRepotting !== undefined ? daysSinceRepotting - plant.Days_until_repotting : '--'} Tagen überfällig
+                        </Text>
+                    }
+                </View>
+            </View>
 
             {/* Zum Games Screen */}
             {/* Button geht noch nicht */}
@@ -412,125 +448,132 @@ export default function PlantScreen() {
 
 const styles = StyleSheet.create({
     card: {
+        flex: 1,
+        backgroundColor: colors.background.background,
+        padding: 16,
+    },
+
+
+    // Header Styles
+    headerContainer: {
+        marginBottom: 20,
         backgroundColor: colors.background.white,
-        marginVertical: 12,
-        marginHorizontal: 16,
-        padding: 20,
-        borderRadius: 24,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 4,
-        },
-        shadowOpacity: 0.08,
-        shadowRadius: 10,
-        elevation: 4,
+        padding: 16,
+        borderRadius: 20,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.04,
+        shadowRadius: 8,
+        elevation: 2,
     },
-
-    text: {
+    plantName: {
+        fontSize: 22,
+        fontWeight: 'bold',
         color: colors.text.main,
-        marginBottom: 6,
+    },
+    speciesText: {
+        fontSize: 14,
+        color: colors.text.secondary,
+        marginTop: 4,
+        fontStyle: 'italic',
+    },
+    levelBadge: {
+        position: 'absolute',
+        right: 16,
+        top: 20,
+        backgroundColor: colors.green.success700,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 99,
+    },
+    levelText: {
+        color: colors.background.white,
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+
+    // Sektion Karten Gießen, Düngen, Umtopfen
+    actionCard: {
+        backgroundColor: colors.green.lightGreen,
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 14,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    cardTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+    },
+    actionTitle: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+    subText: {
+        fontSize: 12,
+        color: colors.text.secondary,
         marginTop: 2,
-        fontSize: 15,
-        lineHeight: 22,
     },
 
-    progressContainer: {
-        marginTop: 8,
-        marginBottom: 18,
+    // Buttons (
+    actionBtn: {
+        flexDirection: 'row',
+        gap: 6,
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        minWidth: 110,
+    },
+    btnText: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: colors.black.black,
     },
 
-    progressBar: {
-        width: '100%',
-        height: 16,
-        backgroundColor: '#E5E7EB',
-        borderRadius: 999,
-        overflow: 'hidden',
-        marginTop: 8,
-        marginBottom: 6,
+    waterBtn: {
+        backgroundColor: colors.blue.lightBlue
+    },
+
+    fertiliseBtn: {
+        backgroundColor: colors.green.detailA
+    },
+
+    repottBtn: {
+        backgroundColor: colors.orange.orange
+    },
+
+    // Progressbars & Countdown
+    countdownText: {
+        fontSize: 12,
+        fontWeight: '500',
+        color: colors.text.secondary,
+        marginTop: 6,
+        textAlign: 'right',
     },
 
     progressFillWater: {
         height: '100%',
-        backgroundColor: '#06B6D4',
-        borderRadius: 999,
+        backgroundColor: colors.blue.blue,
+        borderRadius: 99,
     },
-
     progressFillFertilize: {
         height: '100%',
-        backgroundColor: '#10B981',
-        borderRadius: 999,
+        backgroundColor: colors.green.success700,
+        borderRadius: 99,
     },
-
     progressFillRepot: {
         height: '100%',
-        backgroundColor: '#F59E0B',
-        borderRadius: 999,
+        backgroundColor: colors.orange.orange400,
+        borderRadius: 99,
     },
 
-    waterBtn: {
-        backgroundColor: colors.blue.lightBlue,
-        flexDirection: 'row',
-        gap: 12,
-        marginHorizontal: 12,
-        marginTop: 12,
-        marginBottom: 24,
-        paddingVertical: 16,
-        paddingHorizontal: 20,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 3,
-        },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-        elevation: 3,
-    },
 
-    fertiliseBtn: {
-        backgroundColor: colors.green.success300,
-        flexDirection: 'row',
-        gap: 12,
-        marginHorizontal: 12,
-        marginTop: 12,
-        marginBottom: 24,
-        paddingVertical: 16,
-        paddingHorizontal: 20,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 3,
-        },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-        elevation: 3,
-    },
-
-    repottBtn: {
-        backgroundColor: colors.orange.orange100,
-        flexDirection: 'row',
-        gap: 12,
-        marginHorizontal: 12,
-        marginTop: 12,
-        marginBottom: 24,
-        paddingVertical: 16,
-        paddingHorizontal: 20,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 3,
-        },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
-        elevation: 3,
-    },
 });
