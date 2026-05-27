@@ -118,7 +118,6 @@ export default function PlantScreen() {
         if (!plant?.Last_fertilised) {
             return;
         }
-        console.log('update');
         const date = new Date();
         const lastFertilisedDays = plant?.Last_fertilised.toDate();
         if (lastFertilisedDays) {
