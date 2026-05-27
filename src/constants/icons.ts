@@ -44,6 +44,8 @@ export const Icons = {
     sparkles: { Lib: Ionicons, name: 'sparkles' },
     fullFlower: { Lib: MaterialCommunityIcons, name: 'flower' },
     login: { Lib: MaterialIcons, name: 'login' },
+    eye: { Lib: FontAwesome, name: 'eye' },
+    mouth: { Lib: MaterialCommunityIcons, name: 'eye-closed' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen

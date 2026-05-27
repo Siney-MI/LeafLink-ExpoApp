@@ -8,6 +8,7 @@ export const colors = {
         success300: '#66B584',
         success700: '#206F3E',
         lightGreen: '#E8F3E8',
+        darkGreen: '#1B4332',
     },
 
     orange: {
@@ -19,6 +20,7 @@ export const colors = {
         main: '#171717',
         secondary: '#525252',
         gray: '#E6E6E6',
+        blueGray: '#C2D1D4',
     },
 
     error: {

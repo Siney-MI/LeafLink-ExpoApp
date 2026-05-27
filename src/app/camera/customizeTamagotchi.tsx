@@ -396,32 +396,97 @@ export default function CustomizeTamagotchi() {
         if (activeTab === 'Körper') {
             return (
                 <View style={styles.switchLayerRow}>
+
+                    {/* VASE */}
                     <Pressable
                         onPress={handleChangeVase}
                         style={styles.switchLayer}
                     >
-                        <Text>Vase wechseln</Text>
+                        <Icons.pot.Lib
+                            name="pot-outline"
+                            size={18}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Vase{"\n"}wechseln
+                        </Text>
+
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                                <View style={[styles.dot, vaseIndex === 0 && styles.dotActive]} />
+                                <View style={[styles.dot, vaseIndex === 1 && styles.dotActive]} />
+                                <View style={[styles.dot, vaseIndex === 2 && styles.dotActive]} />
+                        </View>
                     </Pressable>
 
+                    {/* PFLANZE*/}
                     <Pressable
                         onPress={handleChangePlant}
                         style={styles.switchLayer}
                     >
-                        <Text>Pflanze wechseln</Text>
+                        <Icons.flower.Lib
+                            name="flower"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Pflanze{"\n"}wechseln
+                        </Text>
+
+                        {/* Punkte*/}
+                        <View style={styles.dotContainer}>
+                            <View style={[styles.dot, plantIndex === 0 && styles.dotActive]} />
+                                <View style={[styles.dot, plantIndex === 1 && styles.dotActive]} />
+                                <View style={[styles.dot, plantIndex === 2 && styles.dotActive]} />
+                                <View style={[styles.dot, plantIndex === 3 && styles.dotActive]} />
+                        </View>
                     </Pressable>
 
+                    {/* AUGEN*/}
                     <Pressable
                         onPress={handleChangeEyes}
                         style={styles.switchLayer}
                     >
-                        <Text>Augen wechseln</Text>
+                        <Icons.eye.Lib
+                            name="eye"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Augen{"\n"}wechseln
+                        </Text>
+
+                        {/* Punkte*/}
+                        <View style={styles.dotContainer}>
+                            <View style={[styles.dot, eyesIndex === 0 && styles.dotActive]} />
+                                <View style={[styles.dot, eyesIndex === 1 && styles.dotActive]} />
+                                <View style={[styles.dot, eyesIndex === 2 && styles.dotActive]} />
+                            
+                        </View>
                     </Pressable>
 
+                    {/* MUND*/}
                     <Pressable
                         onPress={handleChangeMouth}
                         style={styles.switchLayer}
                     >
-                        <Text>Mund wechseln</Text>
+                        <Icons.mouth.Lib
+                            name="eye-closed"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Mund{"\n"}wechseln
+                        </Text>
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                            <View style={[styles.dot, mouthIndex === 0 && styles.dotActive]} />
+                                <View style={[styles.dot, mouthIndex === 1 && styles.dotActive]} />
+                        </View>
                     </Pressable>
                 </View>
             );
@@ -707,8 +772,8 @@ export default function CustomizeTamagotchi() {
             >
                 <View style={styles.tabRow}>
                     <TabItem
-                        title="Körper"
-                        icon="heart"
+                        title="Avatar"
+                        icon="leaf"
                         isActive={activeTab === 'Körper'}
                         onPress={() => setActiveTab('Körper')}
                     />
@@ -962,21 +1027,53 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
 
-    switchLayer: {
-        flex: 1,
-        minHeight: 66,
-        backgroundColor: colors.green.success300,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 12,
-        paddingHorizontal: 10,
-        paddingVertical: 10,
-    },
 
     switchLayerRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        gap: 10,
+        gap: 6,
         width: '100%',
+    },
+
+    switchLayerText: {
+        color: colors.green.success700,
+        fontSize: 11,
+        fontWeight: '600',
+        textAlign: 'center',
+        lineHeight: 14,
+    },
+    switchLayer: {
+        flex: 1,
+        minHeight: 100, 
+        backgroundColor: colors.green.lightGreen,
+        alignItems: 'center',
+        justifyContent: 'space-between', 
+        borderRadius: 16,
+        paddingHorizontal: 4,
+        paddingVertical: 10,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.04,
+        shadowRadius: 3,
+        elevation: 2,
+    },
+
+    dotContainer: {
+        flexDirection: 'row',
+        gap: 4,
+        marginTop: 6,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    dot: {
+        width: 5,
+        height: 5,
+        borderRadius: 2.5,
+        backgroundColor: colors.text.blueGray, // Inaktiver Punkt
+    },
+    dotActive: {
+        backgroundColor: colors.green.success700, // Aktiver Punkt
+        width: 6,
+        height: 6,
     },
 });
