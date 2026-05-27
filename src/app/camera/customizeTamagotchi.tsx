@@ -396,7 +396,6 @@ export default function CustomizeTamagotchi() {
         if (activeTab === 'Körper') {
             return (
                 <View style={styles.switchLayerRow}>
-
                     {/* VASE */}
                     <Pressable
                         onPress={handleChangeVase}
@@ -409,14 +408,29 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Vase{"\n"}wechseln
+                            Vase{'\n'}wechseln
                         </Text>
 
                         {/* Punkte */}
                         <View style={styles.dotContainer}>
-                                <View style={[styles.dot, vaseIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, vaseIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, vaseIndex === 2 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 2 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -432,15 +446,35 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Pflanze{"\n"}wechseln
+                            Pflanze{'\n'}wechseln
                         </Text>
 
                         {/* Punkte*/}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, plantIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 2 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 3 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 2 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 3 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -456,15 +490,29 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Augen{"\n"}wechseln
+                            Augen{'\n'}wechseln
                         </Text>
 
                         {/* Punkte*/}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, eyesIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, eyesIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, eyesIndex === 2 && styles.dotActive]} />
-                            
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 2 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -480,12 +528,22 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Mund{"\n"}wechseln
+                            Mund{'\n'}wechseln
                         </Text>
                         {/* Punkte */}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, mouthIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, mouthIndex === 1 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    mouthIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    mouthIndex === 1 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
                 </View>
@@ -1027,7 +1085,6 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
 
-
     switchLayerRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -1044,10 +1101,10 @@ const styles = StyleSheet.create({
     },
     switchLayer: {
         flex: 1,
-        minHeight: 100, 
+        minHeight: 100,
         backgroundColor: colors.green.lightGreen,
         alignItems: 'center',
-        justifyContent: 'space-between', 
+        justifyContent: 'space-between',
         borderRadius: 16,
         paddingHorizontal: 4,
         paddingVertical: 10,

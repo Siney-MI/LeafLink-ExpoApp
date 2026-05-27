@@ -284,7 +284,8 @@ export default function PlantScreen() {
                 <View style={styles.levelBadge}>
                     <Text style={styles.levelText}>
                         LVL
-                        {plant.Level}</Text>
+                        {plant.Level}
+                    </Text>
                 </View>
             </View>
 
@@ -292,15 +293,15 @@ export default function PlantScreen() {
             <View style={styles.actionCard}>
                 <View style={styles.cardTopRow}>
                     <View>
-                        <Text style={styles.actionTitle}>
-                            Gießen
-                        </Text>
+                        <Text style={styles.actionTitle}>Gießen</Text>
                         <Text style={styles.subText}>
                             Alle {plant.Days_until_watering}Tage
                         </Text>
                     </View>
-                    <Pressable style={[styles.actionBtn, styles.waterBtn]}
-                        onPress={waterPlant}>
+                    <Pressable
+                        style={[styles.actionBtn, styles.waterBtn]}
+                        onPress={waterPlant}
+                    >
                         <Icons.droplet.Lib
                             name={Icons.droplet.name}
                             size={18}
@@ -312,66 +313,99 @@ export default function PlantScreen() {
 
                 <View>
                     <Progress
-                        value={daysSinceWatering !== undefined ?
-                            ((plant.Days_until_watering - daysSinceWatering) /
-                                plant.Days_until_watering) * 100 : 0}
+                        value={
+                            daysSinceWatering !== undefined
+                                ? ((plant.Days_until_watering -
+                                      daysSinceWatering) /
+                                      plant.Days_until_watering) *
+                                  100
+                                : 0
+                        }
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
                         <ProgressFilledTrack style={styles.progressFillWater} />
                     </Progress>
-                    {daysSinceWatering !== undefined && plant.Days_until_watering - daysSinceWatering > 0 ?
-
+                    {daysSinceWatering !== undefined &&
+                    plant.Days_until_watering - daysSinceWatering > 0 ? (
                         <Text style={styles.countdownText}>
-                            In {daysSinceWatering !== undefined ? plant.Days_until_watering - daysSinceWatering : '--'} Tagen fällig
+                            In{' '}
+                            {daysSinceWatering !== undefined
+                                ? plant.Days_until_watering - daysSinceWatering
+                                : '--'}{' '}
+                            Tagen fällig
                         </Text>
-                        :
+                    ) : (
                         <Text style={styles.countdownText}>
-                            Seit {daysSinceWatering !== undefined ? daysSinceWatering - plant.Days_until_watering : '--'} Tagen überfällig
+                            Seit{' '}
+                            {daysSinceWatering !== undefined
+                                ? daysSinceWatering - plant.Days_until_watering
+                                : '--'}{' '}
+                            Tagen überfällig
                         </Text>
-                    }
+                    )}
                 </View>
             </View>
-
 
             {/* Düngen */}
             <View style={styles.actionCard}>
                 <View style={styles.cardTopRow}>
                     <View>
                         <Text style={styles.actionTitle}>Düngen</Text>
-                        <Text style={styles.subText}>Alle {plant.Days_until_fertilising} Tage</Text>
+                        <Text style={styles.subText}>
+                            Alle {plant.Days_until_fertilising} Tage
+                        </Text>
                     </View>
-                    <Pressable style={[styles.actionBtn, styles.fertiliseBtn]} onPress={fertilisePlant}>
+                    <Pressable
+                        style={[styles.actionBtn, styles.fertiliseBtn]}
+                        onPress={fertilisePlant}
+                    >
                         <Icons.apple.Lib
                             name={Icons.apple.name}
                             size={18}
                             color={colors.green.success700}
                         />
-                        <Text style={styles.btnText}>
-                            Düngen
-                        </Text>
+                        <Text style={styles.btnText}>Düngen</Text>
                     </Pressable>
                 </View>
 
                 <View>
                     <Progress
-                        value={daysSinceFertilising !== undefined ?
-                            ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100 : 0}
+                        value={
+                            daysSinceFertilising !== undefined
+                                ? ((plant.Days_until_fertilising -
+                                      daysSinceFertilising) /
+                                      plant.Days_until_fertilising) *
+                                  100
+                                : 0
+                        }
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
-                        <ProgressFilledTrack style={styles.progressFillFertilize} />
+                        <ProgressFilledTrack
+                            style={styles.progressFillFertilize}
+                        />
                     </Progress>
-                    {daysSinceFertilising !== undefined && plant.Days_until_fertilising - daysSinceFertilising > 0 ?
-
+                    {daysSinceFertilising !== undefined &&
+                    plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
                         <Text style={styles.countdownText}>
-                            In {daysSinceFertilising !== undefined ? plant.Days_until_fertilising - daysSinceFertilising : '--'} Tagen fällig
+                            In{' '}
+                            {daysSinceFertilising !== undefined
+                                ? plant.Days_until_fertilising -
+                                  daysSinceFertilising
+                                : '--'}{' '}
+                            Tagen fällig
                         </Text>
-                        :
+                    ) : (
                         <Text style={styles.countdownText}>
-                            Seit {daysSinceFertilising !== undefined ? daysSinceFertilising - plant.Days_until_fertilising : '--'} Tagen überfällig
+                            Seit{' '}
+                            {daysSinceFertilising !== undefined
+                                ? daysSinceFertilising -
+                                  plant.Days_until_fertilising
+                                : '--'}{' '}
+                            Tagen überfällig
                         </Text>
-                    }
+                    )}
                 </View>
             </View>
 
@@ -380,39 +414,58 @@ export default function PlantScreen() {
                 <View style={styles.cardTopRow}>
                     <View>
                         <Text style={styles.actionTitle}>Umtopfen</Text>
-                        <Text style={styles.subText}>Alle {plant.Days_until_repotting} Tage</Text>
+                        <Text style={styles.subText}>
+                            Alle {plant.Days_until_repotting} Tage
+                        </Text>
                     </View>
-                    <Pressable style={[styles.actionBtn, styles.repottBtn]} onPress={repottPlant}>
+                    <Pressable
+                        style={[styles.actionBtn, styles.repottBtn]}
+                        onPress={repottPlant}
+                    >
                         <Icons.pot.Lib
                             name={Icons.pot.name}
                             size={18}
                             color={colors.error.brown}
                         />
-                        <Text style={styles.btnText}>
-                            Umtopfen
-                        </Text>
+                        <Text style={styles.btnText}>Umtopfen</Text>
                     </Pressable>
                 </View>
 
                 <View>
                     <Progress
-                        value={daysSinceRepotting !== undefined ?
-                            ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100 : 0}
+                        value={
+                            daysSinceRepotting !== undefined
+                                ? ((plant.Days_until_repotting -
+                                      daysSinceRepotting) /
+                                      plant.Days_until_repotting) *
+                                  100
+                                : 0
+                        }
                         className="h-2 w-full rounded-full bg-gray-100"
                         orientation="horizontal"
                     >
                         <ProgressFilledTrack style={styles.progressFillRepot} />
                     </Progress>
-                    {daysSinceRepotting !== undefined && plant.Days_until_repotting - daysSinceRepotting > 0 ?
-
+                    {daysSinceRepotting !== undefined &&
+                    plant.Days_until_repotting - daysSinceRepotting > 0 ? (
                         <Text style={styles.countdownText}>
-                            In {daysSinceRepotting !== undefined ? plant.Days_until_repotting - daysSinceRepotting : '--'} Tagen fällig
+                            In{' '}
+                            {daysSinceRepotting !== undefined
+                                ? plant.Days_until_repotting -
+                                  daysSinceRepotting
+                                : '--'}{' '}
+                            Tagen fällig
                         </Text>
-                        :
+                    ) : (
                         <Text style={styles.countdownText}>
-                            Seit {daysSinceRepotting !== undefined ? daysSinceRepotting - plant.Days_until_repotting : '--'} Tagen überfällig
+                            Seit{' '}
+                            {daysSinceRepotting !== undefined
+                                ? daysSinceRepotting -
+                                  plant.Days_until_repotting
+                                : '--'}{' '}
+                            Tagen überfällig
                         </Text>
-                    }
+                    )}
                 </View>
             </View>
 
@@ -452,7 +505,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background.background,
         padding: 16,
     },
-
 
     // Header Styles
     headerContainer: {
@@ -539,15 +591,15 @@ const styles = StyleSheet.create({
     },
 
     waterBtn: {
-        backgroundColor: colors.blue.lightBlue
+        backgroundColor: colors.blue.lightBlue,
     },
 
     fertiliseBtn: {
-        backgroundColor: colors.green.detailA
+        backgroundColor: colors.green.detailA,
     },
 
     repottBtn: {
-        backgroundColor: colors.orange.orange
+        backgroundColor: colors.orange.orange,
     },
 
     // Progressbars & Countdown
@@ -574,6 +626,4 @@ const styles = StyleSheet.create({
         backgroundColor: colors.orange.orange400,
         borderRadius: 99,
     },
-
-
 });

@@ -25,7 +25,13 @@ import {
 } from '../../components/ui/select';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, getDocs, getFirestore, query, where } from '@react-native-firebase/firestore';
+import {
+    collection,
+    getDocs,
+    getFirestore,
+    query,
+    where,
+} from '@react-native-firebase/firestore';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -40,7 +46,7 @@ import getPerenualWateringInformation from '../../utils/perenual';
 type HouseholdIdName = {
     id: string;
     name: string;
-}
+};
 
 export default function AddPlant() {
     const insets = useSafeAreaInsets();
@@ -74,7 +80,8 @@ export default function AddPlant() {
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
-    const [userHouseholdIdAndNames, setUserHouseHoldIdAndNames] = useState<HouseholdIdName[]>();
+    const [userHouseholdIdAndNames, setUserHouseHoldIdAndNames] =
+        useState<HouseholdIdName[]>();
 
     // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
     useEffect(() => {
@@ -103,28 +110,27 @@ export default function AddPlant() {
             setUserHouseHoldIDs(userHouseholdIDsArray);
 
             // Laden des Haushaltnamen --> bisher nur online möglich
-            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray)
+            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
         }
     }
 
-    async function loadHouseHoldNamesFromFirestore(userHouseholdIDsArray: string[]) {
+    async function loadHouseHoldNamesFromFirestore(
+        userHouseholdIDsArray: string[],
+    ) {
         const db = getFirestore();
-        const householfRef = collection(db, "houses");
+        const householfRef = collection(db, 'houses');
 
         const householdIdAndNames: HouseholdIdName[] = await Promise.all(
             userHouseholdIDsArray.map(async (id) => {
-                const q = query(
-                    householfRef,
-                    where("household_id", "==", id)
-                );
+                const q = query(householfRef, where('household_id', '==', id));
 
                 const result = await getDocs(q);
 
                 return {
                     id,
-                    name: result.docs[0]?.data()?.household_name ?? "Unknown",
+                    name: result.docs[0]?.data()?.household_name ?? 'Unknown',
                 };
-            })
+            }),
         );
 
         setUserHouseHoldIdAndNames(householdIdAndNames);
@@ -352,58 +358,77 @@ export default function AddPlant() {
                             value={inputHouseholdId}
                             onChangeText={setInputHouseholdId}
                         /> */}
-                        {userHouseholdIdAndNames && userHouseholdIdAndNames?.length > 0 &&
-
-                            <Select
-                                selectedLabel={userHouseholdIdAndNames[0].name}
-                                selectedValue={userHouseholdIdAndNames[0].id}
-                                onValueChange={handleHouseholdChange}
-                            >
-                                <SelectTrigger>
-                                    <SelectInput />
-                                    {/* <SelectIcon as={} /> */}
-                                </SelectTrigger>
-                                <SelectPortal>
-                                    <SelectBackdrop />
-                                    <SelectContent
-                                        style={[
-                                            styles.selectContent,
-                                            { paddingBottom: insets.bottom + 20 },
-                                        ]}
-                                    >
-                                        <SelectDragIndicatorWrapper>
-                                            <SelectDragIndicator />
-                                        </SelectDragIndicatorWrapper>
-                                        {userHouseholdIdAndNames && userHouseholdIDs ?
-                                            userHouseholdIdAndNames?.map(
-                                                (idAndName) => (
-                                                    
-                                                    <SelectItem
-                                                        key={idAndName.id}
-                                                        label={idAndName.name}
-                                                        value={idAndName.id}
-                                                        style={styles.selectItem}
-                                                    />
-                                                    
-                                                ),
-                                            )
-                                            :
-                                            userHouseholdIDs?.map(
-                                                (userHouseholdID) => (
-                                                    <>
-                                                        <SelectItem
-                                                            key={userHouseholdID}
-                                                            label={userHouseholdID}
-                                                            value={userHouseholdID}
-                                                            style={styles.selectItem}
-                                                        />
-                                                    </>
-                                                ),
-                                            )}
-                                    </SelectContent>
-                                </SelectPortal>
-                            </Select>
-                        }
+                        {userHouseholdIdAndNames &&
+                            userHouseholdIdAndNames?.length > 0 && (
+                                <Select
+                                    selectedLabel={
+                                        userHouseholdIdAndNames[0].name
+                                    }
+                                    selectedValue={
+                                        userHouseholdIdAndNames[0].id
+                                    }
+                                    onValueChange={handleHouseholdChange}
+                                >
+                                    <SelectTrigger>
+                                        <SelectInput />
+                                        {/* <SelectIcon as={} /> */}
+                                    </SelectTrigger>
+                                    <SelectPortal>
+                                        <SelectBackdrop />
+                                        <SelectContent
+                                            style={[
+                                                styles.selectContent,
+                                                {
+                                                    paddingBottom:
+                                                        insets.bottom + 20,
+                                                },
+                                            ]}
+                                        >
+                                            <SelectDragIndicatorWrapper>
+                                                <SelectDragIndicator />
+                                            </SelectDragIndicatorWrapper>
+                                            {userHouseholdIdAndNames &&
+                                            userHouseholdIDs
+                                                ? userHouseholdIdAndNames?.map(
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
+                                                : userHouseholdIDs?.map(
+                                                      (userHouseholdID) => (
+                                                          <>
+                                                              <SelectItem
+                                                                  key={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  label={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  value={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  style={
+                                                                      styles.selectItem
+                                                                  }
+                                                              />
+                                                          </>
+                                                      ),
+                                                  )}
+                                        </SelectContent>
+                                    </SelectPortal>
+                                </Select>
+                            )}
                     </View>
 
                     <View style={styles.inputWrapper}>

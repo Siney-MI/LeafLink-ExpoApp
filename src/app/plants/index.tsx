@@ -16,7 +16,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -40,7 +40,6 @@ import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
-
 
 export default function PlantsScreen() {
     const insets = useSafeAreaInsets();
@@ -224,34 +223,35 @@ export default function PlantsScreen() {
     }
 
     return (
-        <ThemedView style={{
-            flex: 1,
-            backgroundColor: colors.background.background
-        }}>
-
+        <ThemedView
+            style={{
+                flex: 1,
+                backgroundColor: colors.background.background,
+            }}
+        >
             {/* Header*/}
             <View style={styles.headerWrapper}>
-                
                 {/* Titel*/}
                 <View style={styles.mainTitleRow}>
                     <ThemedText style={styles.text}>Mein Garten</ThemedText>
                 </View>
 
-            {/* Haushalts-Auswahl & Plus Button*/}
+                {/* Haushalts-Auswahl & Plus Button*/}
                 <View style={styles.householdRow}>
-                    <Text style={
-                        styles.householdLabel}>
-                        Haushalt:
-                    </Text>
+                    <Text style={styles.householdLabel}>Haushalt:</Text>
                     {userHouseholds.length > 1 ? (
                         <View style={styles.gluestackSelectWrapper}>
                             <Select
                                 selectedValue={currentHousehold?.householdId}
                                 onValueChange={handleHouseholdChange}
                             >
-                                <SelectTrigger variant="outline" size="md" style={styles.selectTrigger}>
-                                    <SelectInput 
-                                        placeholder="Auswählen" 
+                                <SelectTrigger
+                                    variant="outline"
+                                    size="md"
+                                    style={styles.selectTrigger}
+                                >
+                                    <SelectInput
+                                        placeholder="Auswählen"
                                         value={currentHousehold?.name}
                                         style={styles.selectInputText}
                                     />
@@ -293,7 +293,6 @@ export default function PlantsScreen() {
                         <Text style={styles.plusButtonText}>+</Text>
                     </TouchableOpacity>
                 </View>
-
 
                 <View style={styles.searchbar}>
                     <SearchBarPlants onSearchTextChange={setSearchText} />
