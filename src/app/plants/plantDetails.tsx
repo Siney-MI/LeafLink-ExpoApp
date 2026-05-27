@@ -1,4 +1,3 @@
-import { HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
@@ -11,15 +10,14 @@ import {
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { Image } from 'expo-image';
-import { Link, useLocalSearchParams } from 'expo-router';
+
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
-import { Skeleton } from '../../components/ui/skeleton';
 import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
@@ -31,12 +29,12 @@ export default function PlantScreen() {
 
     const [plant, setPlant] = useState<Plant>();
     const [loading, setLoading] = useState(true);
-    const [loadingImage, setLoadingImage] = useState<boolean>(true);
+    // const [loadingImage, setLoadingImage] = useState<boolean>(true);
 
     const [daysSinceWatering, setDaysSinceWatering] = useState<number>();
     const [daysSinceFertilising, setDaysSinceFertilising] = useState<number>();
     const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
-    const [urlImages, setUrlImages] = useState<string[]>([]);
+    // const [urlImages, setUrlImages] = useState<string[]>([]);
 
     // loading indicator states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -75,10 +73,10 @@ export default function PlantScreen() {
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
     async function loadPlantFromAsyncStorage() {
-        var tempPlants = await AsyncStorage.getItem('@currentPlants');
+        let tempPlants = await AsyncStorage.getItem('@currentPlants');
         if (tempPlants) {
-            var tempPlantsArray: Plant[] = JSON.parse(tempPlants);
-            tempPlantsArray.forEach(plant => {
+            let tempPlantsArray: Plant[] = JSON.parse(tempPlants);
+            tempPlantsArray.forEach((plant) => {
                 if (plant.id === params.plantId) {
                     setPlant(plant);
                 }
@@ -110,9 +108,7 @@ export default function PlantScreen() {
             // 60 sec = 1 minute
             // 60 min = 1 hour
             // 24 hours = 1 day
-            const diffDays = Math.floor(
-                diffMs / (1000 * 60 * 60 * 24)
-            );
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             setDaysSinceWatering(diffDays);
         }
     }
@@ -122,7 +118,7 @@ export default function PlantScreen() {
         if (!plant?.Last_fertilised) {
             return;
         }
-        console.log("update");
+        console.log('update');
         const date = new Date();
         const lastFertilisedDays = plant?.Last_fertilised.toDate();
         if (lastFertilisedDays) {
@@ -132,9 +128,7 @@ export default function PlantScreen() {
             // 60 sec = 1 minute
             // 60 min = 1 hour
             // 24 hours = 1 day
-            const diffDays = Math.floor(
-                diffMs / (1000 * 60 * 60 * 24)
-            );
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             setDaysSinceFertilising(diffDays);
         }
     }
@@ -153,9 +147,7 @@ export default function PlantScreen() {
             // 60 sec = 1 minute
             // 60 min = 1 hour
             // 24 hours = 1 day
-            const diffDays = Math.floor(
-                diffMs / (1000 * 60 * 60 * 24)
-            );
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             setDaysSinceRepotting(diffDays);
         }
     }
@@ -163,69 +155,73 @@ export default function PlantScreen() {
     // update field "Watered_last" in firestore
     async function waterPlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText("Deine pflanze wird gegossen :)")
+        setloadingIndicatorText('Deine pflanze wird gegossen :)');
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, "Plants", plant?.id);
+        const plantRef = doc(db, 'Plants', plant?.id);
         await updateDoc(plantRef, {
-            Last_watered: serverTimestamp()
+            Last_watered: serverTimestamp(),
         });
         setShowLoadingIndicator(false);
     }
 
     async function fertilisePlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText("Deine pflanze wird gedüngt :)")
+        setloadingIndicatorText('Deine pflanze wird gedüngt :)');
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, "Plants", plant?.id);
+        const plantRef = doc(db, 'Plants', plant?.id);
         await updateDoc(plantRef, {
-            Last_fertilised: serverTimestamp()
+            Last_fertilised: serverTimestamp(),
         });
         setShowLoadingIndicator(false);
     }
 
     async function repottPlant() {
         setShowLoadingIndicator(true);
-        setloadingIndicatorText("Deine pflanze wird umgetopft :)")
+        setloadingIndicatorText('Deine pflanze wird umgetopft :)');
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, "Plants", plant?.id);
+        const plantRef = doc(db, 'Plants', plant?.id);
         await updateDoc(plantRef, {
-            Last_repotted: serverTimestamp()
+            Last_repotted: serverTimestamp(),
         });
         setShowLoadingIndicator(false);
-        Alert.alert(
-            'GIG',
-            'Getopft Ist Geil',
-            [
-                {
-                    text: '🤤',
-                    style: 'cancel',
-                },
-            ],
-        );
+        Alert.alert('GIG', 'Getopft Ist Geil', [
+            {
+                text: '🤤',
+                style: 'cancel',
+            },
+        ]);
     }
 
     async function loadImageUrls() {
         if (!plant) {
             return;
         }
-        setLoadingImage(true);
+        // setLoadingImage(true);
 
-        var imageURLs: string[] = [];
-        if (plant.cloudinaryLeafURL.startsWith('https://res.cloudinary.com/leaflinkbht/image/upload/')) {
+        let imageURLs: string[] = [];
+        if (
+            plant.cloudinaryLeafURL.startsWith(
+                'https://res.cloudinary.com/leaflinkbht/image/upload/',
+            )
+        ) {
             imageURLs.push(plant.cloudinaryLeafURL);
         }
-        if (plant.cloudinaryFlowerURL.startsWith('https://res.cloudinary.com/leaflinkbht/image/upload/')) {
+        if (
+            plant.cloudinaryFlowerURL.startsWith(
+                'https://res.cloudinary.com/leaflinkbht/image/upload/',
+            )
+        ) {
             imageURLs.push(plant.cloudinaryFlowerURL);
         }
-        
-        setUrlImages(imageURLs);
-        setLoadingImage(false);
+
+        // setUrlImages(imageURLs);
+        // setLoadingImage(false);
     }
 
     // loading
@@ -273,7 +269,6 @@ export default function PlantScreen() {
             } */}
             {/* Tamagotchi */}
 
-
             <Heading size="md" className="mb-1">
                 {plant.Name}
             </Heading>
@@ -286,30 +281,32 @@ export default function PlantScreen() {
                 Water every {plant.Days_until_watering} Days
             </Text>
             <Text style={styles.text} size="sm">
-                Gießen in {daysSinceWatering !== undefined ?
-                    plant.Days_until_watering - daysSinceWatering
-                    : "loading"
-                } Tagen
+                Gießen in{' '}
+                {daysSinceWatering !== undefined
+                    ? plant.Days_until_watering - daysSinceWatering
+                    : 'loading'}{' '}
+                Tagen
             </Text>
-            <Progress value={
-                daysSinceWatering !== undefined ?
-                    ((plant.Days_until_watering - daysSinceWatering) / plant.Days_until_watering) * 100
-                    : 0
-            } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
+            <Progress
+                value={
+                    daysSinceWatering !== undefined
+                        ? ((plant.Days_until_watering - daysSinceWatering) /
+                              plant.Days_until_watering) *
+                          100
+                        : 0
+                }
+                className="h-3 w-full rounded-full bg-gray-200"
+                orientation="horizontal"
+            >
                 <ProgressFilledTrack style={styles.progressFillWater} />
             </Progress>
-            <Pressable
-                style={styles.waterBtn}
-                onPress={waterPlant}
-            >
+            <Pressable style={styles.waterBtn} onPress={waterPlant}>
                 <Icons.droplet.Lib
                     name={Icons.droplet.name}
                     size={20}
                     color={colors.green.success700}
                 />
-                <Text>
-                    Gießen
-                </Text>
+                <Text>Gießen</Text>
             </Pressable>
 
             {/* Düngen */}
@@ -317,30 +314,33 @@ export default function PlantScreen() {
                 Dünge alle {plant.Days_until_fertilising} Days
             </Text>
             <Text style={styles.text} size="sm">
-                Düngen in {daysSinceFertilising !== undefined ?
-                    plant.Days_until_fertilising - daysSinceFertilising
-                    : "'loading'"
-                } Tagen
+                Düngen in{' '}
+                {daysSinceFertilising !== undefined
+                    ? plant.Days_until_fertilising - daysSinceFertilising
+                    : "'loading'"}{' '}
+                Tagen
             </Text>
-            <Progress value={
-                daysSinceFertilising !== undefined ?
-                    ((plant.Days_until_fertilising - daysSinceFertilising) / plant.Days_until_fertilising) * 100
-                    : 0
-            } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
+            <Progress
+                value={
+                    daysSinceFertilising !== undefined
+                        ? ((plant.Days_until_fertilising -
+                              daysSinceFertilising) /
+                              plant.Days_until_fertilising) *
+                          100
+                        : 0
+                }
+                className="h-3 w-full rounded-full bg-gray-200"
+                orientation="horizontal"
+            >
                 <ProgressFilledTrack style={styles.progressFillFertilize} />
             </Progress>
-            <Pressable
-                style={styles.fertiliseBtn}
-                onPress={fertilisePlant}
-            >
+            <Pressable style={styles.fertiliseBtn} onPress={fertilisePlant}>
                 <Icons.seedPlus.Lib
                     name={Icons.seedPlus.name}
                     size={20}
                     color={colors.green.success700}
                 />
-                <Text>
-                    Düngen
-                </Text>
+                <Text>Düngen</Text>
             </Pressable>
 
             {/* Umtopfen */}
@@ -348,30 +348,32 @@ export default function PlantScreen() {
                 Topf alle {plant.Days_until_repotting} Days um
             </Text>
             <Text style={styles.text} size="sm">
-                Umtopfen in {daysSinceRepotting !== undefined ?
-                    plant.Days_until_repotting - daysSinceRepotting
-                    : "'loading'"
-                } Tagen
+                Umtopfen in{' '}
+                {daysSinceRepotting !== undefined
+                    ? plant.Days_until_repotting - daysSinceRepotting
+                    : "'loading'"}{' '}
+                Tagen
             </Text>
-            <Progress value={
-                daysSinceRepotting !== undefined ?
-                    ((plant.Days_until_repotting - daysSinceRepotting) / plant.Days_until_repotting) * 100
-                    : 0
-            } className="w-full h-3 bg-gray-200 rounded-full" orientation="horizontal" >
+            <Progress
+                value={
+                    daysSinceRepotting !== undefined
+                        ? ((plant.Days_until_repotting - daysSinceRepotting) /
+                              plant.Days_until_repotting) *
+                          100
+                        : 0
+                }
+                className="h-3 w-full rounded-full bg-gray-200"
+                orientation="horizontal"
+            >
                 <ProgressFilledTrack style={styles.progressFillRepot} />
             </Progress>
-            <Pressable
-                style={styles.repottBtn}
-                onPress={repottPlant}
-            >
+            <Pressable style={styles.repottBtn} onPress={repottPlant}>
                 <Icons.pot.Lib
                     name={Icons.pot.name}
                     size={20}
                     color={colors.green.success700}
                 />
-                <Text>
-                    Umtopfen
-                </Text>
+                <Text>Umtopfen</Text>
             </Pressable>
 
             <Text style={styles.text} size="sm">
@@ -404,7 +406,6 @@ export default function PlantScreen() {
                     </Pressable>
                 </Link>
             </View> */}
-
         </ScrollView>
     );
 }

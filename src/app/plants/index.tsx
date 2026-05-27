@@ -166,7 +166,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                    null,
+                        null,
                 );
             },
             (error) => {

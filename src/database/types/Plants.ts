@@ -18,5 +18,5 @@ export type Plant = {
     Room_position: string;
     Species: string;
     cloudinaryFlowerURL: string;
-    cloudinaryLeafURL: string
+    cloudinaryLeafURL: string;
 };
