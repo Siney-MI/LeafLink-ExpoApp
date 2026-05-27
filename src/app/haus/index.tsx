@@ -211,7 +211,7 @@ export default function HausScreen() {
                         </Text>
                         <View style={styles.gifWrapper}>
                             <Image
-                                source={require('../../../assets/images/ani/Kohl.gif')}
+                                source={require('../../../assets/images/ani/test.gif')}
                                 style={styles.gifStyle}
                             />
                         </View>
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
     },
     gifStyle: {
-        width: 280,
-        height: 200,
+        width: 100,
+        height: 100,
     },
 });
