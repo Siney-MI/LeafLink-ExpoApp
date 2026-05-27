@@ -377,14 +377,14 @@ export default function AddPlant() {
                                         {userHouseholdIdAndNames && userHouseholdIDs ?
                                             userHouseholdIdAndNames?.map(
                                                 (idAndName) => (
-                                                    <>
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={idAndName.name}
-                                                            value={idAndName.id}
-                                                            style={styles.selectItem}
-                                                        />
-                                                    </>
+                                                    
+                                                    <SelectItem
+                                                        key={idAndName.id}
+                                                        label={idAndName.name}
+                                                        value={idAndName.id}
+                                                        style={styles.selectItem}
+                                                    />
+                                                    
                                                 ),
                                             )
                                             :
