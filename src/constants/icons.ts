@@ -32,6 +32,7 @@ export const Icons = {
     smile: { Lib: AntDesign, name: 'smileo' },
     plus: { Lib: AntDesign, name: 'plus' },
     droplet: { Lib: Feather, name: 'droplet' },
+    seedPlus: { Lib: MaterialCommunityIcons, name: 'seed-plus' },
     play: { Lib: Feather, name: 'play' },
     pot: { Lib: MaterialCommunityIcons, name: 'pot-outline' },
     flower: { Lib: Entypo, name: 'flower' },

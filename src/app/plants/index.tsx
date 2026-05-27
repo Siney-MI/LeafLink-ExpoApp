@@ -91,7 +91,7 @@ export default function PlantsScreen() {
 
         const unsubscribe = onSnapshot(
             q,
-            (snapshot) => {
+            async (snapshot) => {
                 const docs = snapshot.docs.map((doc) => ({
                     id: doc.id,
                     ...doc.data(),
@@ -230,7 +230,7 @@ export default function PlantsScreen() {
                         <Picker
                             selectedValue={currentHousehold?.householdId}
                             onValueChange={handleHouseholdChange}
-                            style={(styles.householdPicker, { flex: 1 })}
+                            style={[styles.householdPicker, { flex: 1 }]}
                             dropdownIconColor={colors.text.main}
                         >
                             {userHouseholds.map((household) => (
