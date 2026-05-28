@@ -127,7 +127,6 @@ export default function HausScreen() {
             </View>
             <View style={styles.separator} />
 
-
             {/* Scrollbarer Aufgaben-Bereich */}
             <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -146,7 +145,6 @@ export default function HausScreen() {
                         },
                     ]}
                 >
-
                     <View style={styles.sectionHeader}>
                         <Icons.waterAlert.Lib
                             name={Icons.waterAlert.name}
@@ -162,8 +160,6 @@ export default function HausScreen() {
                             Dringend
                         </ThemedText>
                     </View>
-
-                    
 
                     {/* Task Item */}
                     <View style={styles.taskItem}>
@@ -206,17 +202,14 @@ export default function HausScreen() {
 
                 <View>
                     <Text style={styles.title}>Sorry!</Text>
-                        <Text style={styles.subtitle}>
-                            Hier bauen wir noch!
-                        </Text>
-                        <View style={styles.gifWrapper}>
-                            <Image
-                                source={require('../../../assets/images/ani/test.gif')}
-                                style={styles.gifStyle}
-                            />
-                        </View>
-                        </View>
-
+                    <Text style={styles.subtitle}>Hier bauen wir noch!</Text>
+                    <View style={styles.gifWrapper}>
+                        <Image
+                            source={require('../../../assets/images/ani/test.gif')}
+                            style={styles.gifStyle}
+                        />
+                    </View>
+                </View>
 
                 {/* Anstehende Aufgaben Sektion */}
                 {/* <View style={styles.sectionCard}>
@@ -252,7 +245,7 @@ export default function HausScreen() {
                         />
                     </View>
                 </View> */}
-                </ScrollView>
+            </ScrollView>
             {showHouseholdModal && (
                 <HouseholdModal
                     isVisible={showHouseholdModal}
@@ -260,7 +253,6 @@ export default function HausScreen() {
                     userId={user?.uid || ''}
                 />
             )}
-            
         </View>
     );
 }

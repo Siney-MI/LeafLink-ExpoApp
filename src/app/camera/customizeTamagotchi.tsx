@@ -69,7 +69,7 @@ export default function CustomizeTamagotchi() {
     const db = getFirestore();
 
     const [activeTab, setActiveTab] = useState('Körper');
-    const [leafShape, setLeafShape] = useState('Normal');
+    // const [leafShape, setLeafShape] = useState('Normal');
     const [potShape, setPotShape] = useState('Klassisch');
     const [bodyColor, setBodyColor] = useState<string>(colors.green.success300);
     const [potColor, setPotColor] = useState<string>(colors.error.brown);
@@ -79,10 +79,48 @@ export default function CustomizeTamagotchi() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
+    const vase1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png';
+    const vase2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png';
+    const vase3Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png';
+
+    const bonsaiUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png';
+    const monsterraUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png';
+    const grassUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png';
+    const kaktusUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png';
+
+    const eyes1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png';
+    const eyes2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png';
+    const eyes3Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png';
+
+    const mouth1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png';
+    const mouth2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png';
+
+    const hat1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/hut1_lshtfg.png';
+
+    const glasses1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille1_zfmaau.png';
+    const glasses2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille2_k04ztb.png';
+    const kartoffelUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584617/Kartoffel_wkdui9.png';
+
     const Vase1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png',
+                uri: vase1Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
@@ -92,7 +130,7 @@ export default function CustomizeTamagotchi() {
     const Vase2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
+                uri: vase2Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
@@ -102,7 +140,7 @@ export default function CustomizeTamagotchi() {
     const Vase3 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
+                uri: vase3Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
@@ -114,7 +152,7 @@ export default function CustomizeTamagotchi() {
     const bonsai = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+                uri: bonsaiUri,
             }}
             style={{
                 position: 'absolute',
@@ -128,7 +166,7 @@ export default function CustomizeTamagotchi() {
     const monsterra = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
+                uri: monsterraUri,
             }}
             style={{
                 position: 'absolute',
@@ -142,7 +180,7 @@ export default function CustomizeTamagotchi() {
     const grass = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
+                uri: grassUri,
             }}
             style={{
                 position: 'absolute',
@@ -156,7 +194,21 @@ export default function CustomizeTamagotchi() {
     const kaktus = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+                uri: kaktusUri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const kartoffel = () => (
+        <Image
+            source={{
+                uri: kartoffelUri,
             }}
             style={{
                 position: 'absolute',
@@ -172,7 +224,7 @@ export default function CustomizeTamagotchi() {
     const eyes1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
+                uri: eyes1Uri,
             }}
             style={{
                 position: 'absolute',
@@ -186,7 +238,7 @@ export default function CustomizeTamagotchi() {
     const eyes2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
+                uri: eyes2Uri,
             }}
             style={{
                 position: 'absolute',
@@ -200,7 +252,7 @@ export default function CustomizeTamagotchi() {
     const eyes3 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
+                uri: eyes3Uri,
             }}
             style={{
                 position: 'absolute',
@@ -216,7 +268,7 @@ export default function CustomizeTamagotchi() {
     const mouth1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
+                uri: mouth1Uri,
             }}
             style={{
                 position: 'absolute',
@@ -230,7 +282,7 @@ export default function CustomizeTamagotchi() {
     const mouth2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+                uri: mouth2Uri,
             }}
             style={{
                 position: 'absolute',
@@ -241,8 +293,64 @@ export default function CustomizeTamagotchi() {
         />
     );
 
+    /////////// hats //////////////////
+
+    const hat1 = () => (
+        <Image
+            source={{
+                uri: hat1Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    /////// glasses //////////////////
+
+    const glasses1 = () => (
+        <Image
+            source={{
+                uri: glasses1Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const glasses2 = () => (
+        <Image
+            source={{
+                uri: glasses2Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const emptyElement = () => <View />;
+
     const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
     const [vaseIndex, setVaseIndex] = useState<number>(0);
+
+    const [currentHat, setCurrentHat] =
+        useState<React.JSX.Element>(emptyElement());
+    const [hatIndex, setHatIndex] = useState<number>(0);
+
+    const [currentGlasses, setCurrentGlasses] =
+        useState<React.JSX.Element>(emptyElement());
+    const [glassesIndex, setGlassesIndex] = useState<number>(0);
 
     const [currentPlant, setCurrentPlant] =
         useState<React.JSX.Element>(bonsai());
@@ -256,10 +364,11 @@ export default function CustomizeTamagotchi() {
     const [mouthIndex, setMouthIndex] = useState<number>(0);
 
     const vases = [Vase1, Vase2, Vase3];
-    const plants = [bonsai, monsterra, grass, kaktus];
+    const plants = [bonsai, monsterra, grass, kaktus, kartoffel];
     const eyes = [eyes1, eyes2, eyes3];
     const mouths = [mouth1, mouth2];
-    //let currentVase = vases[0];
+    const hats = [emptyElement, hat1];
+    const glasses = [emptyElement, glasses1, glasses2];
 
     function handleChangeVase() {
         //console.log('Vase wechseln');
@@ -291,6 +400,22 @@ export default function CustomizeTamagotchi() {
         setMouthIndex(newIndex);
         //console.log('Neuer Mund Index: ' + newIndex);
         setCurrentMouth(mouths[newIndex]());
+    }
+
+    function handleChangeHat() {
+        //console.log('Hut wechseln');
+        const newIndex = (hatIndex + 1) % hats.length;
+        setHatIndex(newIndex);
+        //console.log('Neuer Hut Index: ' + newIndex);
+        setCurrentHat(hats[newIndex]());
+    }
+
+    function handleChangeGlasses() {
+        //console.log('Brille wechseln');
+        const newIndex = (glassesIndex + 1) % glasses.length;
+        setGlassesIndex(newIndex);
+        //console.log('Neuer Brillen Index: ' + newIndex);
+        setCurrentGlasses(glasses[newIndex]());
     }
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
@@ -351,7 +476,7 @@ export default function CustomizeTamagotchi() {
                 cloudinaryFlowerURL: cloudinaryFlowerURL,
                 tamagotchi: {
                     bodyShape: skipCustomization ? 'Rund' : 'Rund', // körperform vorerst raus genommen und durch pixellayers ersetzt
-                    leafShape: skipCustomization ? 'Normal' : leafShape,
+                    leafShape: skipCustomization ? 'Normal' : 'leafShape', //blattform vorerst raus genommen und durch pixellayers ersetzt
                     potShape: skipCustomization ? 'Klassisch' : potShape,
                     bodyColor: skipCustomization
                         ? colors.green.success300
@@ -396,7 +521,6 @@ export default function CustomizeTamagotchi() {
         if (activeTab === 'Körper') {
             return (
                 <View style={styles.switchLayerRow}>
-
                     {/* VASE */}
                     <Pressable
                         onPress={handleChangeVase}
@@ -409,14 +533,29 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Vase{"\n"}wechseln
+                            Vase{'\n'}wechseln
                         </Text>
 
                         {/* Punkte */}
                         <View style={styles.dotContainer}>
-                                <View style={[styles.dot, vaseIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, vaseIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, vaseIndex === 2 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    vaseIndex === 2 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -432,15 +571,41 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Pflanze{"\n"}wechseln
+                            Pflanze{'\n'}wechseln
                         </Text>
 
                         {/* Punkte*/}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, plantIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 2 && styles.dotActive]} />
-                                <View style={[styles.dot, plantIndex === 3 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 2 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 3 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 4 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -456,15 +621,29 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Augen{"\n"}wechseln
+                            Augen{'\n'}wechseln
                         </Text>
 
                         {/* Punkte*/}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, eyesIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, eyesIndex === 1 && styles.dotActive]} />
-                                <View style={[styles.dot, eyesIndex === 2 && styles.dotActive]} />
-                            
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    eyesIndex === 2 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -480,12 +659,22 @@ export default function CustomizeTamagotchi() {
                             style={{ marginBottom: 4 }}
                         />
                         <Text style={styles.switchLayerText}>
-                            Mund{"\n"}wechseln
+                            Mund{'\n'}wechseln
                         </Text>
                         {/* Punkte */}
                         <View style={styles.dotContainer}>
-                            <View style={[styles.dot, mouthIndex === 0 && styles.dotActive]} />
-                                <View style={[styles.dot, mouthIndex === 1 && styles.dotActive]} />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    mouthIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    mouthIndex === 1 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
                 </View>
@@ -493,47 +682,74 @@ export default function CustomizeTamagotchi() {
         }
         if (activeTab === 'Blätter') {
             return (
-                <ScrollView
-                    horizontal
-                    contentContainerStyle={styles.optionsScroll}
-                >
+                <View style={styles.switchLayerRow}>
                     <Pressable
-                        onPress={() => setLeafShape('Normal')}
-                        style={[
-                            styles.optionCard,
-                            leafShape === 'Normal' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeHat}
+                        style={styles.switchLayer}
                     >
-                        <Text
-                            style={[
-                                styles.optionText,
-                                leafShape === 'Normal' &&
-                                    styles.optionTextActive,
-                            ]}
-                        >
-                            Normal
+                        <Icons.mouth.Lib
+                            name="eye-closed"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Hut{'\n'}wechseln
                         </Text>
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    hatIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    hatIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                        </View>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => setLeafShape('Palme')}
-                        style={[
-                            styles.optionCard,
-                            leafShape === 'Palme' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeGlasses}
+                        style={styles.switchLayer}
                     >
-                        <Text
-                            style={[
-                                styles.optionText,
-                                leafShape === 'Palme' &&
-                                    styles.optionTextActive,
-                            ]}
-                        >
-                            Palme
+                        <Icons.mouth.Lib
+                            name="eye-closed"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Brille{'\n'}wechseln
                         </Text>
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 2 && styles.dotActive,
+                                ]}
+                            />
+                        </View>
                     </Pressable>
 
-                    <Pressable
+                    {/* <Pressable
                         onPress={() => setLeafShape('Fächer')}
                         style={[
                             styles.optionCard,
@@ -567,8 +783,8 @@ export default function CustomizeTamagotchi() {
                         >
                             Kaktus
                         </Text>
-                    </Pressable>
-                </ScrollView>
+                    </Pressable> */}
+                </View>
             );
         }
 
@@ -752,6 +968,8 @@ export default function CustomizeTamagotchi() {
                     {currentPlant}
                     {currentEyes}
                     {currentMouth}
+                    {currentHat}
+                    {currentGlasses}
                 </View>
                 <View
                     style={[
@@ -777,12 +995,14 @@ export default function CustomizeTamagotchi() {
                         isActive={activeTab === 'Körper'}
                         onPress={() => setActiveTab('Körper')}
                     />
-                    {/* <TabItem
-                        title="Blätter"
+
+                    <TabItem
+                        title="Accessoires"
                         icon="leaf"
                         isActive={activeTab === 'Blätter'}
                         onPress={() => setActiveTab('Blätter')}
                     />
+                    {/* 
                     <TabItem
                         title="Topf"
                         icon="archive"
@@ -1027,7 +1247,6 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
 
-
     switchLayerRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -1044,10 +1263,10 @@ const styles = StyleSheet.create({
     },
     switchLayer: {
         flex: 1,
-        minHeight: 100, 
+        minHeight: 100,
         backgroundColor: colors.green.lightGreen,
         alignItems: 'center',
-        justifyContent: 'space-between', 
+        justifyContent: 'space-between',
         borderRadius: 16,
         paddingHorizontal: 4,
         paddingVertical: 10,
