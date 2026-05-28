@@ -30,15 +30,16 @@ const styles = StyleSheet.create({
         borderColor: '#66B584',
         borderRadius: 50,
         borderWidth: 1,
-        width: 150,
+        width: 160,
         height: 45,
+        textAlign: "auto"
     },
     pressedButton: {
         backgroundColor: '#66B584',
         borderColor: '#036629',
         borderRadius: 50,
         borderWidth: 1,
-        width: 150,
+        width: 160,
         height: 45,
     },
     buttonText: {

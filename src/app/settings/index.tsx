@@ -65,7 +65,7 @@ export default function SettingScreen() {
                         <View style={styles.profileInfo}>
                             <View style={styles.nameRow}>
                                 <ThemedText style={styles.userName}>
-                                    Lonk
+                                    Test User
                                 </ThemedText>
                                 <Icons.penToSquare.Lib
                                     name="pen-to-square"

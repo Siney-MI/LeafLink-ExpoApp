@@ -304,7 +304,7 @@ export default function PlantsScreen() {
                     style={styles.scrollView}
                 >
                     <PlantFilter
-                        title="Alive"
+                        title="Am Leben"
                         isActive={filterAlive === 'alive'}
                         onToggle={() =>
                             setFilterAlive((prev) =>
@@ -313,7 +313,7 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Graveyard"
+                        title="Friedhof"
                         isActive={filterAlive === 'dead'}
                         onToggle={() =>
                             setFilterAlive((prev) =>
@@ -322,7 +322,7 @@ export default function PlantsScreen() {
                         }
                     />
                     <PlantFilter
-                        title="Water in 1 days  "
+                        title="Morgen gießen"
                         isActive={filterDaysUntilWatering === 1}
                         onToggle={() =>
                             setFilterDaysUntilWatering((prev) =>
@@ -331,7 +331,7 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Water in 14 days  "
+                        title="In 14 Tagen gießen"
                         isActive={filterDaysUntilWatering === 14}
                         onToggle={() =>
                             setFilterDaysUntilWatering((prev) =>
@@ -340,7 +340,7 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="Water in 21 days  "
+                        title="In 21 Tagen gießen"
                         isActive={filterDaysUntilWatering === 21}
                         onToggle={() =>
                             setFilterDaysUntilWatering((prev) =>

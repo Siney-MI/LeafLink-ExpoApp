@@ -295,7 +295,7 @@ export default function PlantScreen() {
                     <View>
                         <Text style={styles.actionTitle}>Gießen</Text>
                         <Text style={styles.subText}>
-                            Alle {plant.Days_until_watering}Tage
+                            Alle {plant.Days_until_watering} Tage
                         </Text>
                     </View>
                     <Pressable
