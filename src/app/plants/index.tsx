@@ -236,7 +236,12 @@ export default function PlantsScreen() {
                     <ThemedText style={styles.text}>Mein Garten</ThemedText>
                 </View>
 
-                {/* Haushalts-Auswahl & Plus Button*/}
+
+                <View style={styles.searchbar}>
+                    <SearchBarPlants onSearchTextChange={setSearchText} />
+                </View>
+
+                {/* Haushalts-Auswahl*/}
                 <View style={styles.householdRow}>
                     <Text style={styles.householdLabel}>Haushalt:</Text>
                     {userHouseholds.length > 1 ? (
@@ -286,17 +291,9 @@ export default function PlantsScreen() {
                         </View>
                     )}
 
-                    <TouchableOpacity
-                        onPress={() => setShowHouseholdModal(true)}
-                        style={styles.plusButton}
-                    >
-                        <Text style={styles.plusButtonText}>+</Text>
-                    </TouchableOpacity>
                 </View>
 
-                <View style={styles.searchbar}>
-                    <SearchBarPlants onSearchTextChange={setSearchText} />
-                </View>
+                
                 <ScrollView
                     horizontal={true}
                     showsHorizontalScrollIndicator={false}
@@ -425,6 +422,7 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
     searchbar: {
+        marginTop: 10,
         paddingInline: 15,
     },
     scrollView: {
@@ -443,7 +441,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         marginBottom: 16,
         gap: 12,
-        zIndex: 10,
+        marginTop: 10,
     },
     householdLabel: {
         fontSize: 15,

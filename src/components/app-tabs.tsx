@@ -23,15 +23,15 @@ export default function AppTabs() {
             </NativeTabs.Trigger>
 
             <NativeTabs.Trigger name="camera">
-                <NativeTabs.Trigger.Label>Camera</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>Erkennen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/camera.png')}
+                    src={require('@/assets/images/tabIcons/search.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
 
             <NativeTabs.Trigger name="plants">
-                <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>Pflanzen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/plant.png')}
                     renderingMode="template"
@@ -40,7 +40,7 @@ export default function AppTabs() {
             </NativeTabs.Trigger>
 
             <NativeTabs.Trigger name="settings">
-                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>Einstellungen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/settings.png')}
                     renderingMode="template"
