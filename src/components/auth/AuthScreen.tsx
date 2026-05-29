@@ -68,7 +68,6 @@ export default function AuthScreen() {
 
     return (
         <KeyboardAvoidingView 
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'} //fügt padding ein was genauso hoch ist wie tastatur
             style={styles.global}
         >
         <ScrollView
@@ -131,16 +130,30 @@ export default function AuthScreen() {
                 </Pressable>
                 </View>
 
+
                 {isRegistering && (
+                <View style={styles.passwordInputContainer}>
                     <TextInput
                         placeholder="Passwort bestätigen"
                         placeholderTextColor={textColor2}
                         value={passConfirm}
                         onChangeText={setPassConfirm}
-                        secureTextEntry
-                        style={styles.inputStyle}
+                        secureTextEntry={!showPassword}
+                    style={styles.passwordTextInput}
+                    /> 
+
+                 <Pressable 
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.iconStyle}
+                >
+                    <currentIcon.Lib
+                        name={currentIcon.name} 
+                        size={22} 
+                        color={colors.text.secondary} 
                     />
-                )}
+                </Pressable>
+                </View>
+                 )}
 
                 {!isRegistering && (
                     <View style={styles.forgotPasswordContainer}>
