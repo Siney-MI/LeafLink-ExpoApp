@@ -49,11 +49,21 @@ export async function getPlantCareInfo(plantName: string): Promise<{
         }
         console.log(response.text);
 
-        const responseJson = JSON.parse(response.text);
-        const water_d: number = responseJson.water_d;
-        const fert_d: number = responseJson.fert_d;
-        const repot_d: number = responseJson.repot_d;
-        const light_percentage: number = responseJson.light_percentage;
+        var responseJson = JSON.parse(response.text);
+
+        // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
+        if (
+            Number.isNaN(Number(responseJson.water_d)) ||
+            Number.isNaN(Number(responseJson.fert_d)) ||
+            Number.isNaN(Number(responseJson.repot_d)) ||
+            Number.isNaN(Number(responseJson.light_percentage))
+        ) {
+            responseJson = getPlantCareInfo(plantName);
+        }
+        const water_d: number = Number(responseJson.water_d);
+        const fert_d: number = Number(responseJson.fert_d);
+        const repot_d: number = Number(responseJson.repot_d);
+        const light_percentage: number = Number(responseJson.light_percentage);
 
         return { water_d, fert_d, repot_d, light_percentage };
     } catch (error) {
