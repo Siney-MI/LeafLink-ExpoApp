@@ -67,7 +67,7 @@ export default function AuthScreen() {
     const currentIcon = showPassword ? Icons.eyeShown : Icons.eyeHidden ;
 
     return (
-        <KeyboardAvoidingView 
+        <KeyboardAvoidingView   
             style={styles.global}
         >
         <ScrollView
