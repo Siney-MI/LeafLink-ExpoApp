@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -65,6 +65,7 @@ export default function CustomizeTamagotchi() {
     }>();
 
     const insets = useSafeAreaInsets();
+    const router = useRouter(); // expo router, um nach pflanzen hinzufuegen automatisch zum 'addPlant screen' zu gelangen
 
     const db = getFirestore();
 
@@ -369,7 +370,10 @@ export default function CustomizeTamagotchi() {
                 [
                     {
                         text: 'Super!',
-                        style: 'cancel',
+                        onPress: () => {
+                            router.dismissAll(); //stack abbbauen
+                            router.replace('/camera/addPlant'); // zum addplant screen kommen
+                        },
                     },
                 ],
             );
@@ -566,7 +570,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Normal' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Normal
@@ -584,7 +588,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Palme' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Palme
@@ -602,7 +606,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Fächer' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Fächer
@@ -620,7 +624,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Kaktus' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kaktus
@@ -653,7 +657,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Klassisch' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Klassisch
@@ -723,7 +727,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Kasten' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kasten
@@ -752,7 +756,7 @@ export default function CustomizeTamagotchi() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     bodyColor === color &&
-                                        styles.colorCircleActive,
+                                    styles.colorCircleActive,
                                 ]}
                             />
                         ))}
@@ -772,7 +776,7 @@ export default function CustomizeTamagotchi() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     potColor === color &&
-                                        styles.colorCircleActive,
+                                    styles.colorCircleActive,
                                 ]}
                             />
                         ))}
