@@ -4,9 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -59,7 +59,7 @@ export default function Camera() {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
-            quality: 1,
+            quality: 0.7,
         });
 
         if (!result.canceled && !uriLeaf) {
