@@ -48,6 +48,9 @@ export const Icons = {
     mouth: { Lib: MaterialCommunityIcons, name: 'eye-closed' },
     eyeHidden: { Lib: AntDesign, name: 'eye-invisible' },
     eyeShown: { Lib: AntDesign, name: 'eye' },
+    arrowRight: { Lib: FontAwesome6, name: 'arrow-right' },
+    refresh: { Lib: MaterialCommunityIcons, name: 'refresh' },
+    retake: { Lib: MaterialIcons, name: 'flip-camera-ios' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen

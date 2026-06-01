@@ -311,7 +311,6 @@ const styles = StyleSheet.create({
     logo: {
         width: 240,
         height: 240,
-        resizeMode: 'contain',
     },
     title: {
         fontSize: 36,
