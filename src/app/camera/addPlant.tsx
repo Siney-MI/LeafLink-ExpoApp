@@ -219,6 +219,8 @@ export default function AddPlant() {
                         const plantCareInfo =
                             await getPlantCareInfo(identifiedPlantname);
 
+                        console.log(`Hier! Info: ${plantCareInfo}`)
+
                         setInputDaysUntilWatering(plantCareInfo.water_d);
                         setInputDaysUntilFertilising(plantCareInfo.fert_d);
                         setInputDaysUntilRepotting(plantCareInfo.repot_d);
@@ -231,6 +233,8 @@ export default function AddPlant() {
                             plantCareInfo.fert_d,
                             plantCareInfo.repot_d,
                             plantCareInfo.light_percentage,
+                            plantCareInfo.room_position,
+                            plantCareInfo.soil_type,
                         );
 
                         // Loading-Indicator hiden
