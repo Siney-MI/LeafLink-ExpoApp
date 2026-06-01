@@ -15,8 +15,7 @@ import {
     ScrollView,
     StyleSheet,
     Text,
-    TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -297,9 +296,19 @@ export default function PlantsScreen() {
                 <ScrollView
                     horizontal={true}
                     showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ columnGap: 10 }}
+                    contentContainerStyle={styles.filterScrollContent}
                     style={styles.scrollView}
                 >
+
+                    <PlantFilter
+                        title="Alle"
+                        isActive={filterAlive === null && filterDaysUntilWatering === null}
+                        onToggle={() => {
+                        setFilterAlive(null);
+                        setFilterDaysUntilWatering(null);
+                        }}
+                    />
+
                     <PlantFilter
                         title="Am Leben"
                         isActive={filterAlive === 'alive'}
@@ -426,9 +435,13 @@ const styles = StyleSheet.create({
         paddingInline: 15,
     },
     scrollView: {
-        paddingInline: 15,
-        paddingTop: 20,
-        paddingBottom: 20,
+        marginTop: 4,
+        marginBottom: 10,
+    },
+    filterScrollContent: {
+        paddingHorizontal: 16, 
+        columnGap: 8,
+        alignItems: 'center',
     },
     householdName: {
         fontSize: 16,

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Image, StyleSheet } from 'react-native';
-import { Button, ButtonIcon, ButtonText } from '../../ui/button';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
 
 interface PlantFilterProps {
     title: string;
@@ -8,41 +9,72 @@ interface PlantFilterProps {
     onToggle: () => void;
 }
 
+
+
 export function PlantFilter({ title, isActive, onToggle }: PlantFilterProps) {
+    const renderIcon = () => {
+       let iconData: typeof Icons[keyof typeof Icons] = Icons.leaf;
+        if (title === 'Alle'){
+            iconData = Icons.thumbnails;
+        } else if (title === 'Am Leben') {
+            iconData = Icons.smile;
+        } else if (title === 'Friedhof' ) {
+            iconData = Icons.grave;
+        } else if (title.includes('gießen')) {
+            iconData = Icons.droplet;
+        }
+
+        const { Lib: IconComponent, name } = iconData;
+        const iconColor = isActive ? colors.green.darkGreen : colors.text.main;
+
+        return <IconComponent name={name} size={18} color={iconColor} style={styles.iconStyle} />;
+    };
+
     return (
-        <Button
+        <TouchableOpacity
+            activeOpacity={0.7}
             onPress={onToggle}
-            style={isActive ? styles.pressedButton : styles.button}
+            style={[styles.button, isActive && styles.pressedButton]}
         >
-            <ButtonText style={styles.buttonText}>{title}</ButtonText>
-            <ButtonIcon>
-                <Image
-                    source={require('../../../../assets/images/tabIcons/plant.png')}
-                />
-            </ButtonIcon>
-        </Button>
+                {renderIcon()}
+
+        <Text style={[styles.buttonText, isActive && styles.textActive]}>
+                {title}
+            </Text>
+        </TouchableOpacity>
     );
 }
 
 const styles = StyleSheet.create({
     button: {
-        backgroundColor: '#F5FaF4',
-        borderColor: '#66B584',
-        borderRadius: 50,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.background.white,
+        borderColor: colors.green.detailA,
+        borderRadius: 24,
         borderWidth: 1,
-        width: 160,
-        height: 45,
-        textAlign: "auto"
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        alignSelf: 'flex-start',
     },
     pressedButton: {
-        backgroundColor: '#66B584',
-        borderColor: '#036629',
-        borderRadius: 50,
-        borderWidth: 1,
-        width: 160,
-        height: 45,
+        backgroundColor: colors.green.lightGreen,
+        borderColor: colors.green.success700,
+      
+    },
+    iconText: {
+        fontSize: 14,
+        marginRight: 4,
+    },
+    iconStyle: {
+        marginRight: 6,
     },
     buttonText: {
-        color: '#171717',
+        color: colors.text.main,
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    textActive: {
+        color: colors.green.darkGreen,
     },
 });
