@@ -11,8 +11,10 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
+import { HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
+import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { ThemedText } from '../../components/themed-text';
@@ -29,12 +31,14 @@ export default function PlantScreen() {
 
     const [plant, setPlant] = useState<Plant>();
     const [loading, setLoading] = useState(true);
-    // const [loadingImage, setLoadingImage] = useState<boolean>(true);
 
+    // Attribute der Pflanze
     const [daysSinceWatering, setDaysSinceWatering] = useState<number>();
     const [daysSinceFertilising, setDaysSinceFertilising] = useState<number>();
     const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
-    // const [urlImages, setUrlImages] = useState<string[]>([]);
+
+    // Bilder
+    const [urlImages, setUrlImages] = useState<string[]>([]);
 
     // loading indicator states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -201,7 +205,6 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        // setLoadingImage(true);
 
         let imageURLs: string[] = [];
         if (
@@ -219,8 +222,8 @@ export default function PlantScreen() {
             imageURLs.push(plant.cloudinaryFlowerURL);
         }
 
-        // setUrlImages(imageURLs);
-        // setLoadingImage(false);
+        setUrlImages(imageURLs);
+        console.log(`Images URL: ${urlImages}`)
     }
 
     // loading
@@ -244,28 +247,28 @@ export default function PlantScreen() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
             {/* Pictures Carousel */}
-            {/* Show skeleton when images are still loading */}
-            {/* {loadingImage ?
-                <Skeleton variant="sharp" className="h-[100px]" />
-                :
-                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-                    <HorizontalCenteredHeroCarousel itemSpacing={8}>
-                        {urlImages.length > 0 ?
-                            urlImages.map(url =>
-                                <Image
-                                    key={url}
-                                    source={{ uri: url }}
-                                    style={{ width: 300, height: 300 }}
-                                    onLoadStart={() => { setLoadingImage(true) }}
-                                    onLoadEnd={() => { setLoadingImage(false) }}></Image>
-                            )
-                            :
-                            <></>
 
-                        }
-                    </HorizontalCenteredHeroCarousel>
-                </Host>
-            } */}
+            { urlImages.length >= 1 &&
+
+                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+                <HorizontalCenteredHeroCarousel itemSpacing={8}>
+                    {urlImages.length > 0 ?
+                        urlImages.map(url =>
+                            <Image
+                                key={url}
+                                source={{ uri: url }}
+                                style={{ width: 300, height: 300 }}
+                                >
+
+                                </Image>
+                        )
+                        :
+                        <></>
+
+                    }
+                </HorizontalCenteredHeroCarousel>
+            </Host>
+            }
             {/* Tamagotchi */}
 
             {/* Header Pflanzentitel etc*/}
@@ -316,9 +319,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceWatering !== undefined
                                 ? ((plant.Days_until_watering -
-                                      daysSinceWatering) /
-                                      plant.Days_until_watering) *
-                                  100
+                                    daysSinceWatering) /
+                                    plant.Days_until_watering) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -327,7 +330,7 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillWater} />
                     </Progress>
                     {daysSinceWatering !== undefined &&
-                    plant.Days_until_watering - daysSinceWatering > 0 ? (
+                        plant.Days_until_watering - daysSinceWatering > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceWatering !== undefined
@@ -374,9 +377,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceFertilising !== undefined
                                 ? ((plant.Days_until_fertilising -
-                                      daysSinceFertilising) /
-                                      plant.Days_until_fertilising) *
-                                  100
+                                    daysSinceFertilising) /
+                                    plant.Days_until_fertilising) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -387,12 +390,12 @@ export default function PlantScreen() {
                         />
                     </Progress>
                     {daysSinceFertilising !== undefined &&
-                    plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
+                        plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceFertilising !== undefined
                                 ? plant.Days_until_fertilising -
-                                  daysSinceFertilising
+                                daysSinceFertilising
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -401,7 +404,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceFertilising !== undefined
                                 ? daysSinceFertilising -
-                                  plant.Days_until_fertilising
+                                plant.Days_until_fertilising
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
@@ -436,9 +439,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceRepotting !== undefined
                                 ? ((plant.Days_until_repotting -
-                                      daysSinceRepotting) /
-                                      plant.Days_until_repotting) *
-                                  100
+                                    daysSinceRepotting) /
+                                    plant.Days_until_repotting) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -447,12 +450,12 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillRepot} />
                     </Progress>
                     {daysSinceRepotting !== undefined &&
-                    plant.Days_until_repotting - daysSinceRepotting > 0 ? (
+                        plant.Days_until_repotting - daysSinceRepotting > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceRepotting !== undefined
                                 ? plant.Days_until_repotting -
-                                  daysSinceRepotting
+                                daysSinceRepotting
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -461,7 +464,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceRepotting !== undefined
                                 ? daysSinceRepotting -
-                                  plant.Days_until_repotting
+                                plant.Days_until_repotting
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
