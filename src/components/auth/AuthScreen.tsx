@@ -68,9 +68,11 @@ export default function AuthScreen() {
 
     return (
         <KeyboardAvoidingView   
-            style={styles.global}
+        style={styles.globalKeyboard}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
         <ScrollView
+                style={styles.scrollViewWrapper} 
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false} //damit dieser graue scroll balken nicht angezeigt wird
                 keyboardShouldPersistTaps="handled" //bestimmt wie das ScrollView auf Berührungen reagiert, wenn die Tastatur sichtbar ist.
@@ -292,13 +294,14 @@ const styles = StyleSheet.create({
     scrollContainer: {
         flexGrow: 1,
         paddingHorizontal: 30,
-        paddingTop: 30,
+        paddingTop: 10,
         paddingBottom: 20,
+        backgroundColor: colors.background.background,
     },
     loginContainer: {
         paddingHorizontal: 30,
         paddingTop: 0,
-        paddingBottom: 15,
+        paddingBottom: 5,
         justifyContent: 'center',
     },
     header: {
@@ -320,7 +323,7 @@ const styles = StyleSheet.create({
     sectionLabel: {
         textAlign: 'center',
         color: colors.text.secondary,
-        marginBottom: 15,
+        marginBottom: 10,
         fontSize: 20,
         fontWeight: '500',
     },
@@ -406,6 +409,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    globalKeyboard: {
+        flex: 1,
+    },
+    scrollViewWrapper: {
+        flex: 1,
+        backgroundColor: colors.background.background,
     },
 
 });
