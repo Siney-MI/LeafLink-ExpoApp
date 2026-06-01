@@ -11,12 +11,11 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { HorizontalCenteredHeroCarousel, Host } from '@expo/ui/jetpack-compose';
-import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
@@ -91,10 +90,12 @@ export default function PlantScreen() {
     // set States
     useEffect(() => {
         if (plant) {
+            console.log('plant:', plant);
+            console.log('plant?.Tamagotchi:', plant?.tamagotchi);
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
-            loadImageUrls();
+            //loadImageUrls();
         }
     }, [plant]);
 
@@ -201,30 +202,31 @@ export default function PlantScreen() {
         }, 1000);
     }
 
-    async function loadImageUrls() {
-        if (!plant) {
-            return;
-        }
+    // async function loadImageUrls() {
+    //     if (!plant) {
+    //         return;
+    //     }
 
-        let imageURLs: string[] = [];
-        if (
-            plant.cloudinaryLeafURL.startsWith(
-                'https://res.cloudinary.com/leaflinkbht/image/upload/',
-            )
-        ) {
-            imageURLs.push(plant.cloudinaryLeafURL);
-        }
-        if (
-            plant.cloudinaryFlowerURL.startsWith(
-                'https://res.cloudinary.com/leaflinkbht/image/upload/',
-            )
-        ) {
-            imageURLs.push(plant.cloudinaryFlowerURL);
-        }
+    //     let imageURLs: string[] = [];
+    //     if (
+    //         plant.cloudinaryLeafURL.startsWith(
+    //             'https://res.cloudinary.com/leaflinkbht/image/upload/',
+    //         )
+    //     ) {
+    //         imageURLs.push(plant.cloudinaryLeafURL);
+    //     }
+    //     if (
+    //         plant.cloudinaryFlowerURL.startsWith(
+    //             'https://res.cloudinary.com/leaflinkbht/image/upload/',
+    //         )
+    //     ) {
+    //         imageURLs.push(plant.cloudinaryFlowerURL);
+    //     }
 
-        setUrlImages(imageURLs);
-        console.log(`Images URL: ${urlImages}`)
-    }
+    //     setUrlImages(imageURLs);
+    //     console.log(`Images URL: ${urlImages}`)
+    // }
+
 
     // loading
     if (loading) {
@@ -246,30 +248,10 @@ export default function PlantScreen() {
             >
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
-            {/* Pictures Carousel */}
-
-            { urlImages.length >= 1 &&
-
-                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-                <HorizontalCenteredHeroCarousel itemSpacing={8}>
-                    {urlImages.length > 0 ?
-                        urlImages.map(url =>
-                            <Image
-                                key={url}
-                                source={{ uri: url }}
-                                style={{ width: 300, height: 300 }}
-                                >
-
-                                </Image>
-                        )
-                        :
-                        <></>
-
-                    }
-                </HorizontalCenteredHeroCarousel>
-            </Host>
-            }
             {/* Tamagotchi */}
+            {plant?.tamagotchi &&
+                <Tamagotchi plant={plant} />
+            }
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
