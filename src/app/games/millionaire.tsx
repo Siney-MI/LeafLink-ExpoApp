@@ -20,6 +20,7 @@ export default function MillionaireScreen() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
+    const [correctCount, setCorrectCount] = useState(0);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -28,7 +29,7 @@ export default function MillionaireScreen() {
             const loadedQuestions = snapshot.docs.map(
                 (doc) => doc.data() as QuestionItem,
             );
-            setQuestions(loadedQuestions.slice(0, 4));
+            setQuestions(loadedQuestions);
         };
 
         fetchData();
@@ -42,19 +43,19 @@ export default function MillionaireScreen() {
         }
 
         const correct = question.correct_answer || '';
-        const falseAnswers = Array.isArray(question.false_answers)
-            ? question.false_answers
-            : question.false_answers
-              ? [question.false_answers]
-              : Array.isArray(question.answers)
-                ? question.answers.filter((item) => item !== correct)
-                : [];
+        let falseAnswers: string[] = [];
+
+        if (Array.isArray(question.false_answers)) {
+            falseAnswers = question.false_answers;
+        } else if (question.false_answers) {
+            falseAnswers = [question.false_answers];
+        }
 
         const answers = [correct, ...falseAnswers].filter(
-            (answer, index, array) => answer && array.indexOf(answer) === index,
+            (answer, index, array) => array.indexOf(answer) === index,
         );
 
-        return answers.slice(0, 4);
+        return answers.sort(() => Math.random() - 0.5); // Zufällige Reihenfolge der Antworten
     };
 
     const answers = getAnswers(currentQuestion);
@@ -63,8 +64,13 @@ export default function MillionaireScreen() {
         setSelectedAnswer(answer);
         const correct = currentQuestion?.correct_answer || '';
         setFeedback(
-            answer === correct ? 'Richtige Antwort' : 'Falsche Antwort',
+            answer === correct
+                ? 'Korrekt!'
+                : 'Falsch! Die richtige Antwort ist: ' + correct,
         );
+        if (answer === correct) {
+            setCorrectCount((prev) => prev + 1);
+        }
     };
 
     const handleNext = () => {
@@ -100,7 +106,15 @@ export default function MillionaireScreen() {
                                 onPress={() => handleAnswer(answer)}
                                 disabled={Boolean(selectedAnswer)}
                             >
-                                <Text style={styles.optionText}>{answer}</Text>
+                                <Text
+                                    style={[
+                                        styles.optionText,
+                                        selectedAnswer === answer &&
+                                            styles.optionTextSelected,
+                                    ]}
+                                >
+                                    {answer}
+                                </Text>
                             </Pressable>
                         ))}
                     </View>
@@ -119,7 +133,9 @@ export default function MillionaireScreen() {
                                 </Pressable>
                             ) : (
                                 <Text style={styles.endText}>
-                                    Das Quiz ist beendet.
+                                    Das Quiz ist beendet. Du hast {correctCount}{' '}
+                                    von {questions.length} Fragen richtig
+                                    beantwortet.
                                 </Text>
                             )}
                         </View>
@@ -147,11 +163,17 @@ const styles = StyleSheet.create({
         fontSize: 16,
     },
     quizCard: {
-        backgroundColor: colors.background.background,
+        backgroundColor: colors.background.white,
         borderRadius: 16,
-        padding: 18,
+        padding: 20,
         gap: 14,
-        borderColor: colors.green.darkGreen,
+        borderWidth: 1,
+        borderColor: colors.green.lightGreen,
+        shadowColor: colors.text.main,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+        elevation: 4,
     },
     questionCounter: {
         color: colors.text.secondary,
@@ -166,23 +188,34 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     optionButton: {
-        backgroundColor: colors.background.white,
-        borderRadius: 12,
+        backgroundColor: colors.green.lightGreen,
+        borderRadius: 14,
         paddingVertical: 14,
-        paddingHorizontal: 12,
+        paddingHorizontal: 14,
         borderWidth: 1,
-        borderColor: colors.green.darkGreen,
+        borderColor: colors.green.success300,
+        borderStyle: 'solid',
+        shadowColor: colors.text.main,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+        elevation: 2,
     },
     optionButtonSelected: {
         backgroundColor: colors.green.success300,
         borderColor: colors.green.darkGreen,
     },
     optionButtonPressed: {
-        opacity: 0.8,
+        opacity: 0.9,
     },
     optionText: {
-        color: colors.text.main,
+        color: colors.green.darkGreen,
         fontSize: 16,
+        fontWeight: '600',
+        textAlign: 'center',
+    },
+    optionTextSelected: {
+        color: colors.background.white,
     },
     feedbackRow: {
         marginTop: 12,
@@ -194,7 +227,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     nextButton: {
-        backgroundColor: colors.green.darkGreen,
+        backgroundColor: colors.green.success700,
         borderRadius: 12,
         paddingVertical: 12,
         paddingHorizontal: 14,

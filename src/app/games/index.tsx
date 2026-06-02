@@ -12,9 +12,7 @@ import { useCallback, useState } from 'react';
 import {
     Alert,
     FlatList,
-    Pressable,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
@@ -116,9 +114,6 @@ export default function GamesScreen() {
     return (
         <ThemedView style={styles.container}>
             <View style={styles.content}>
-                <Pressable onPress={() => router.push('/games/millionaire')}>
-                    <Text>Millionaire Quiz starten</Text>
-                </Pressable>
                 {/* Header */}
                 <ThemedText style={styles.heading}>Games</ThemedText>
 
@@ -194,8 +189,8 @@ export default function GamesScreen() {
                                         );
                                         return;
                                     }
-                                    // router.push('/games/quiz');
-                                    // MUSS AUSKOMMENTIERT WERDEN, SONST FEHLER, WEIL DIESE SEITE NOCH NICHT EXISTIERT
+
+                                    router.push('./games/millionaire');
                                 }}
                                 disabled={!selectedPlant || game.disabled}
                                 style={[
@@ -259,7 +254,7 @@ const styles = StyleSheet.create({
     householdDropdown: {
         flex: 1,
         padding: 8,
-        backgroundColor: '#f0fdf4',
+        backgroundColor: colors.background.white,
         borderRadius: 6,
     },
     householdName: {
@@ -290,8 +285,8 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     selectedPlantCard: {
-        backgroundColor: '#e0f2e6',
-        borderColor: '#4ade80',
+        backgroundColor: colors.background.background,
+        borderColor: colors.green.success300,
     },
     plantRow: {
         flexDirection: 'row',
@@ -303,7 +298,7 @@ const styles = StyleSheet.create({
         color: colors.text.main,
     },
     chevron: {
-        color: '#4ade80',
+        color: colors.green.success300,
         fontSize: 18,
     },
     listContent: {
@@ -319,7 +314,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-around',
     },
     gameButton: {
-        backgroundColor: '#4ade80',
+        backgroundColor: colors.green.success300,
         paddingHorizontal: 24,
         paddingVertical: 12,
         borderRadius: 8,
