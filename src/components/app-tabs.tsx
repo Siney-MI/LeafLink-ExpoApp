@@ -39,16 +39,16 @@ export default function AppTabs() {
                 {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="settings">
-                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="games">
+                <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/settings.png')}
+                    src={require('@/assets/images/tabIcons/controller.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="games">
-                <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="settings">
+                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/settings.png')}
                     renderingMode="template"

@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         width: 160,
         height: 45,
-        textAlign: "auto"
+        textAlign: 'auto',
     },
     pressedButton: {
         backgroundColor: '#66B584',
