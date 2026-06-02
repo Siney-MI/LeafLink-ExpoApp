@@ -17,6 +17,7 @@ import {
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import renderTamagotchi from '../../utils/renderTamagotchi';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 // Spiele-Buttons
