@@ -1,25 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    getDocs,
     getFirestore,
     query,
     where,
-    getDocs,
 } from '@react-native-firebase/firestore';
-import { useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
     Alert,
     FlatList,
+    Pressable,
     StyleSheet,
+    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
-import renderTamagotchi from '../../utils/renderTamagotchi';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
 // Spiele-Buttons
 const games = [{ id: 'quiz', name: 'Quiz', disabled: false }];
 
@@ -32,6 +33,7 @@ export default function GamesScreen() {
         name: string;
     } | null>(null);
     const [loading, setLoading] = useState(true);
+    const router = useRouter();
 
     // Aktiven Haushalt und Pflanzen laden
     useFocusEffect(
@@ -114,6 +116,9 @@ export default function GamesScreen() {
     return (
         <ThemedView style={styles.container}>
             <View style={styles.content}>
+                <Pressable onPress={() => router.push('/games/millionaire')}>
+                    <Text>Millionaire Quiz starten</Text>
+                </Pressable>
                 {/* Header */}
                 <ThemedText style={styles.heading}>Games</ThemedText>
 
