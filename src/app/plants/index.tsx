@@ -20,11 +20,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
-import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
+import { PlantFilterDrawer } from '../../components/ownComponents/plants/plantDrawer';
 import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
 import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
 import { ThemedText } from '../../components/themed-text';
-import { PlantFilterDrawer } from '../../components/ownComponents/plants/plantDrawer';
 import { ThemedView } from '../../components/themed-view';
 import {
     Select,
@@ -398,11 +397,15 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 10,
-        borderWidth: 1,
+        borderWidth: 2,
         borderColor: colors.green.detailA,
         justifyContent: 'center',
         alignItems: 'center',
         position: 'relative',
+        elevation: 2,
+        shadowColor: colors.green.success300,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
     },
 
     actionRow: {
