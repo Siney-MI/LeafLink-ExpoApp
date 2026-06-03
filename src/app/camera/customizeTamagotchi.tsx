@@ -27,7 +27,7 @@ import {
     ColorMatrix,
     concatColorMatrices,
     contrast,
-    HueRotate,
+    hueRotate,
     saturate,
 } from 'react-native-color-matrix-image-filters';
 
@@ -99,6 +99,12 @@ export default function CustomizeTamagotchi() {
     const [hueAngle, setHueAngle] = useState<number>(0);
     const [saturation, setSaturation] = useState<number>(1);
     const [currentContrast, setContrast] = useState<number>(1);
+
+    const universalMatrice = concatColorMatrices(
+        hueRotate(hueAngle),
+        saturate(saturation),
+        contrast(currentContrast),
+    );
 
     const Vase1 = () => (
         <Image
@@ -923,20 +929,13 @@ export default function CustomizeTamagotchi() {
             {/* Tamagotchi preview */}
             <View style={styles.previewContainer}>
                 <View style={{ width: 300, height: 200, position: 'relative' }}>
-                    <ColorMatrix
-                        matrix={concatColorMatrices(
-                            saturate(saturation),
-                            contrast(currentContrast),
-                        )}
-                    >
-                        <HueRotate amount={hueAngle}>
-                            {currentVase}
-                            {currentPlant}
-                            {currentEyes}
-                            {currentMouth}
-                            {currentHat}
-                            {currentGlasses}
-                        </HueRotate>
+                    <ColorMatrix matrix={universalMatrice}>
+                        {currentVase}
+                        {currentPlant}
+                        {currentEyes}
+                        {currentMouth}
+                        {currentHat}
+                        {currentGlasses}
                     </ColorMatrix>
                 </View>
                 <Slider
