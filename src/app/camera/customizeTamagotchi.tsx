@@ -22,32 +22,14 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { uploadImageToCloudinary } from '../../utils/cloudinary';
 
-//erstmal test daten später dann bilder :)
-// const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
-// const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
-// const POT_SHAPES = ['Klassisch', 'Rund', 'Hoch', 'Kasten'];
-const BODY_COLORS = [
-    colors.green.success300,
-    colors.green.success700,
-    colors.blue.blue,
-    colors.blue.pastelBlue,
-    colors.orange.orange100,
-    colors.error.red,
-    colors.error.error0,
-    colors.error.brown,
-    colors.purple.lightPurple,
-];
-const POT_COLORS = [
-    colors.green.success300,
-    colors.green.success700,
-    colors.blue.blue,
-    colors.blue.pastelBlue,
-    colors.orange.orange100,
-    colors.error.red,
-    colors.error.error0,
-    colors.error.brown,
-    colors.purple.lightPurple,
-];
+import Slider from '@react-native-community/slider';
+import {
+    ColorMatrix,
+    concatColorMatrices,
+    contrast,
+    HueRotate,
+    saturate,
+} from 'react-native-color-matrix-image-filters';
 
 export default function CustomizeTamagotchi() {
     const params = useLocalSearchParams<{
@@ -69,10 +51,7 @@ export default function CustomizeTamagotchi() {
     const db = getFirestore();
 
     const [activeTab, setActiveTab] = useState('Körper');
-    // const [leafShape, setLeafShape] = useState('Normal');
-    const [potShape, setPotShape] = useState('Klassisch');
-    const [bodyColor, setBodyColor] = useState<string>(colors.green.success300);
-    const [potColor, setPotColor] = useState<string>(colors.error.brown);
+    //const [potShape, setPotShape] = useState('Klassisch');
 
     const [showLoadingIndicator, setShowLoadingIndicator] =
         useState<boolean>(false);
@@ -116,6 +95,10 @@ export default function CustomizeTamagotchi() {
         'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille2_k04ztb.png';
     const kartoffelUri =
         'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584617/Kartoffel_wkdui9.png';
+
+    const [hueAngle, setHueAngle] = useState<number>(0);
+    const [saturation, setSaturation] = useState<number>(1);
+    const [currentContrast, setContrast] = useState<number>(1);
 
     const Vase1 = () => (
         <Image
@@ -477,11 +460,13 @@ export default function CustomizeTamagotchi() {
                 tamagotchi: {
                     bodyShape: skipCustomization ? 'Rund' : 'Rund', // körperform vorerst raus genommen und durch pixellayers ersetzt
                     leafShape: skipCustomization ? 'Normal' : 'leafShape', //blattform vorerst raus genommen und durch pixellayers ersetzt
-                    potShape: skipCustomization ? 'Klassisch' : potShape,
+                    potShape: skipCustomization ? 'Klassisch' : 'Klassisch', //topfform vorerst raus genommen und durch pixellayers ersetzt
                     bodyColor: skipCustomization
                         ? colors.green.success300
-                        : bodyColor,
-                    potColor: skipCustomization ? colors.error.brown : potColor,
+                        : colors.green.success300, //körperfarbe vorerst raus genommen und durch pixellayers ersetzt
+                    potColor: skipCustomization
+                        ? colors.error.brown
+                        : colors.error.brown, //potfarbe vorerst raus genommen und durch pixellayers ersetzt
                 },
             });
 
@@ -794,7 +779,7 @@ export default function CustomizeTamagotchi() {
                     horizontal
                     contentContainerStyle={styles.optionsScroll}
                 >
-                    <Pressable
+                    {/* <Pressable
                         onPress={() => setPotShape('Klassisch')}
                         style={[
                             styles.optionCard,
@@ -886,7 +871,7 @@ export default function CustomizeTamagotchi() {
                         >
                             Kasten
                         </Text>
-                    </Pressable>
+                    </Pressable> */}
                 </ScrollView>
             );
         }
@@ -901,40 +886,14 @@ export default function CustomizeTamagotchi() {
                             styles.optionsScroll,
                             { paddingBottom: 10 },
                         ]}
-                    >
-                        {BODY_COLORS.map((color) => (
-                            <Pressable
-                                key={color}
-                                onPress={() => setBodyColor(color)}
-                                style={[
-                                    styles.colorCircle,
-                                    { backgroundColor: color },
-                                    bodyColor === color &&
-                                        styles.colorCircleActive,
-                                ]}
-                            />
-                        ))}
-                    </ScrollView>
+                    ></ScrollView>
 
                     <Text style={styles.colorSectionTitle}>TOPFFARBE</Text>
                     <ScrollView
                         horizontal={true}
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.optionsScroll}
-                    >
-                        {POT_COLORS.map((color) => (
-                            <Pressable
-                                key={color}
-                                onPress={() => setPotColor(color)}
-                                style={[
-                                    styles.colorCircle,
-                                    { backgroundColor: color },
-                                    potColor === color &&
-                                        styles.colorCircleActive,
-                                ]}
-                            />
-                        ))}
-                    </ScrollView>
+                    ></ScrollView>
                 </View>
             );
         }
@@ -964,21 +923,54 @@ export default function CustomizeTamagotchi() {
             {/* Tamagotchi preview */}
             <View style={styles.previewContainer}>
                 <View style={{ width: 300, height: 200, position: 'relative' }}>
-                    {currentVase}
-                    {currentPlant}
-                    {currentEyes}
-                    {currentMouth}
-                    {currentHat}
-                    {currentGlasses}
+                    <ColorMatrix
+                        matrix={concatColorMatrices(
+                            saturate(saturation),
+                            contrast(currentContrast),
+                        )}
+                    >
+                        <HueRotate amount={hueAngle}>
+                            {currentVase}
+                            {currentPlant}
+                            {currentEyes}
+                            {currentMouth}
+                            {currentHat}
+                            {currentGlasses}
+                        </HueRotate>
+                    </ColorMatrix>
                 </View>
-                <View
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={hueAngle}
+                    onValueChange={setHueAngle}
+                />
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={saturation}
+                    onValueChange={setSaturation}
+                />
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={currentContrast}
+                    onValueChange={setContrast}
+                />
+                {/* <View
                     style={[
                         styles.tamagotchiPot,
                         {
                             backgroundColor: potColor,
                         },
                     ]}
-                />
+                /> */}
             </View>
 
             {/* Customization Menü */}
@@ -1086,7 +1078,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        paddingBottom: 20,
+        paddingBottom: 120,
     },
     tamagotchiBody: {
         width: 150,
@@ -1295,4 +1287,5 @@ const styles = StyleSheet.create({
         width: 6,
         height: 6,
     },
+    slider: { width: 300, height: 10, marginTop: 5 },
 });
