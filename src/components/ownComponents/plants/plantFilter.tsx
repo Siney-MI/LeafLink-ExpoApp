@@ -20,6 +20,8 @@ export function PlantFilter({ title, isActive, onToggle }: PlantFilterProps) {
             iconData = Icons.smile;
         } else if (title === 'Friedhof' ) {
             iconData = Icons.grave;
+        }else if (title.includes('krank')) {
+            iconData = Icons.sick;
         } else if (title.includes('gießen')) {
             iconData = Icons.droplet;
         }else if (title.includes('düngen')) {
@@ -52,11 +54,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.background.white,
         borderColor: colors.green.detailA,
-        borderRadius: 24,
+        borderRadius: 10,
         borderWidth: 1,
         paddingHorizontal: 16,
-        paddingVertical: 8,
-        alignSelf: 'flex-start',
+        paddingVertical: 10,
+        width: '100%',
+        alignSelf: 'auto',
+        
     },
     pressedButton: {
         backgroundColor: colors.green.lightGreen,
@@ -68,12 +72,13 @@ const styles = StyleSheet.create({
         marginRight: 4,
     },
     iconStyle: {
-        marginRight: 6,
+        marginRight: 8,
     },
     buttonText: {
         color: colors.text.main,
         fontSize: 15,
         fontWeight: '600',
+        flex:1,
     },
     textActive: {
         color: colors.green.darkGreen,

@@ -53,6 +53,8 @@ export const Icons = {
     retake: { Lib: MaterialIcons, name: 'flip-camera-ios' },
     holder: { Lib: AntDesign, name: 'holder' },
     grave: { Lib: MaterialCommunityIcons, name: 'grave-stone' },
+    triangle: { Lib: Entypo, name: 'triangle-down' },
+    plusCircle: { Lib: AntDesign, name: 'plus-circle' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen

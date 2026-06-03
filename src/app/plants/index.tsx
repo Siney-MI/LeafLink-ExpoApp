@@ -13,7 +13,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -25,6 +24,7 @@ import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
 import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
 import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
 import { ThemedText } from '../../components/themed-text';
+import { PlantFilterDrawer } from '../../components/ownComponents/plants/plantDrawer';
 import { ThemedView } from '../../components/themed-view';
 import {
     Select,
@@ -37,17 +37,21 @@ import {
     SelectPortal,
     SelectTrigger,
 } from '../../components/ui/select';
+
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 
+
 export default function PlantsScreen() {
     const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
     const [allPlants, setAllPlants] = useState<Plant[]>([]); // jeder filter kriegt eigenen state
     const [searchText, setSearchText] = useState('');
+
+    const [showFilterDrawer, setShowFilterDrawer] = useState(false);
     const [filterAlive, setFilterAlive] = useState<'alive' | 'dead' | null>(
         null,
     );
@@ -245,30 +249,25 @@ export default function PlantsScreen() {
         >
             {/* Header*/}
             <View style={styles.headerWrapper}>
-                {/* Titel*/}
-               {/*  <View style={styles.mainTitleRow}>
-                    <ThemedText style={styles.text}>Mein Garten</ThemedText>
-                </View> */}
-                <View style={styles.mainTitleRow}>
+                <View style={styles.searchRow}>
                 <View style={styles.searchbar}>
                     <SearchBarPlants onSearchTextChange={setSearchText} />
                 </View>
 
                 <Pressable
-                style={[styles.fabButton]}
-                onPress={() => console.log('Plus gedrückt')} //TODO
+                style={[styles.filterButton]}
+                onPress={() => setShowFilterDrawer(true)}
                 >
-                <Icons.plus.Lib 
-                    name={Icons.plus.name} 
-                    size={26}
-                    color={colors.background.white} 
+                <Icons.filter.Lib 
+                    name={Icons.filter.name} 
+                    size={24}
+                    color={colors.green.success700} 
                     />
             </Pressable>
                 </View>
 
             {/* Haushalts-Auswahl*/}
-                <View style={styles.householdRow}>
-                    <Text style={styles.householdLabel}>Haushalt:</Text>
+                <View style={styles.actionRow}>
                     {userHouseholds.length > 1 ? (
                         <View style={styles.gluestackSelectWrapper}>
                             <Select
@@ -277,7 +276,7 @@ export default function PlantsScreen() {
                             >
                                 <SelectTrigger
                                     variant="outline"
-                                    size="md"
+                                    size="lg"
                                     style={styles.selectTrigger}
                                 >
                                     <SelectInput
@@ -285,7 +284,11 @@ export default function PlantsScreen() {
                                         value={currentHousehold?.name}
                                         style={styles.selectInputText}
                                     />
-                                    <Text style={styles.dropdownArrow}>▼</Text>
+                                        <Icons.triangle.Lib 
+                                        name={Icons.triangle.name} 
+                                        size={24}
+                                        color={colors.green.success700} 
+                                    />
                                 </SelectTrigger>
                                 <SelectPortal>
                                     <SelectBackdrop />
@@ -305,7 +308,7 @@ export default function PlantsScreen() {
                             </Select>
                         </View>
                     ) : (
-                        <View style={{ flex: 1, justifyContent: 'center' }}>
+                        <View style={ styles.singleHouseholdWrapper }>
                             <ThemedText
                                 style={styles.householdName}
                                 numberOfLines={1}
@@ -316,83 +319,22 @@ export default function PlantsScreen() {
                         </View>
                     )}
 
+                    <TouchableOpacity 
+                        style={styles.addPlantButton}
+                        onPress={() => console.log('Plus gedrückt')}
+                    >
+                        <Icons.plusCircle.Lib
+                        name={Icons.plusCircle.name}
+                        size={18}
+                        color={colors.green.success300}
+                        />
+                        <Text style={styles.addPlantButtonText}>Pflanze hinzufügen</Text>
+                    </TouchableOpacity>
+                </View>
                 </View>
 
-                
-                <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.filterScrollContent}
-                    style={styles.scrollView}
-                >
 
-                    <PlantFilter
-                        title="Alle"
-                        isActive={filterAlive === null && filterDaysUntilWatering === null && filterDaysUntilFertilizing === null}
-                        onToggle={() => {
-                        setFilterAlive(null);
-                        setFilterDaysUntilWatering(null);
-                        }}
-                    />
-
-                    <PlantFilter
-                        title="Am Leben"
-                        isActive={filterAlive === 'alive'}
-                        onToggle={() =>
-                            setFilterAlive((prev) =>
-                                prev === 'alive' ? null : 'alive',
-                            )
-                        }
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="Friedhof"
-                        isActive={filterAlive === 'dead'}
-                        onToggle={() =>
-                            setFilterAlive((prev) =>
-                                prev === 'dead' ? null : 'dead',
-                            )
-                        }
-                    />
-                    <PlantFilter
-                        title="Morgen gießen"
-                        isActive={filterDaysUntilWatering === 1}
-                        onToggle={() =>
-                            setFilterDaysUntilWatering((prev) =>
-                                prev === 1 ? null : 1,
-                            )
-                        }
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="In 7 Tagen gießen"
-                        isActive={filterDaysUntilWatering === 7}
-                        onToggle={() =>
-                            setFilterDaysUntilWatering((prev) =>
-                                prev === 7 ? null : 7,
-                            )
-                        }
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="Morgen düngen"
-                        isActive={filterDaysUntilFertilizing === 1}
-                        onToggle={() =>
-                            setFilterDaysUntilFertilizing((prev) =>
-                                prev === 1 ? null : 11,
-                            )
-                        }
-                    ></PlantFilter>
-                    <PlantFilter
-                        title="In 7 Tagen düngen"
-                        isActive={filterDaysUntilFertilizing === 7}
-                        onToggle={() =>
-                            setFilterDaysUntilFertilizing((prev) =>
-                                prev === 7 ? null : 7,
-                            )
-                        }
-                    ></PlantFilter>
-                </ScrollView>
-            </View>
-
-            <FlatList
+                <FlatList
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={filteredPlants}
@@ -405,6 +347,18 @@ export default function PlantsScreen() {
                 ListEmptyComponent={
                     <ThemedText>Keine Pflanze gefunden </ThemedText>
                 }
+            />
+
+                {/* Filter liegen jetzt in plantDrawer damits übersichtlicher ist :)*/}
+            <PlantFilterDrawer
+                isOpen={showFilterDrawer} // isOpen steuert ob drawer sichtbar ist
+                onClose={() => setShowFilterDrawer(false)} // wird aufgerugen wenn drawer geschlossen wird durch den Button oder außerhalb klicken
+                filterAlive={filterAlive}
+                setFilterAlive={setFilterAlive}
+                filterDaysUntilWatering={filterDaysUntilWatering}
+                setFilterDaysUntilWatering={setFilterDaysUntilWatering}
+                filterDaysUntilFertilizing={filterDaysUntilFertilizing}
+                setFilterDaysUntilFertilizing={setFilterDaysUntilFertilizing}
             />
 
             <HouseholdModal
@@ -423,121 +377,94 @@ const styles = StyleSheet.create({
     headerWrapper: {
         backgroundColor: colors.background.background,
         paddingTop: 10,
+        paddingBottom: 8,
     },
-    mainTitleRow: {
+
+     searchRow: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
         paddingHorizontal: 16,
         marginTop: 12,
-        marginBottom: 4,
+        marginBottom: 8,
     },
-    mainTitleText: {
-        fontSize: 32,
-        fontWeight: 'bold',
-        color: colors.text.main,
+      searchbar: {
+        flex: 1,
+        paddingRight: 4,
     },
 
-    plusButton: {
-        backgroundColor: colors.green.success300,
-        width: 40,
-        height: 40,
-        borderRadius: 20,
+    filterButton: {
+        backgroundColor: colors.background.white,
+        width: 48,
+        height: 48,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: colors.black.black,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 4,
-        elevation: 3,
-    },
-    plusButtonText: {
-        color: 'white',
-        fontWeight: 'bold',
-        fontSize: 22,
-        marginTop: -2,
-    },
-    container: {
-        backgroundColor: colors.background.white,
-        borderRadius: 8,
-    },
-    text: {
-        color: colors.text.main,
-        fontSize: 30,
-        paddingVertical: 4,
-        fontWeight: 'bold',
-    },
-    searchbar: {
-        marginTop: 10,
-        paddingInline: 15,
-    },
-    scrollView: {
-        marginTop: 4,
-        marginBottom: 10,
-    },
-    filterScrollContent: {
-        paddingHorizontal: 16, 
-        columnGap: 8,
-        alignItems: 'center',
-    },
-    householdName: {
-        fontSize: 16,
-        color: colors.text.main,
-        fontWeight: 'bold',
-    },
-    householdRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        marginBottom: 16,
-        gap: 12,
-        marginTop: 10,
-    },
-    householdLabel: {
-        fontSize: 15,
-        color: colors.text.secondary,
-        fontWeight: '500',
+        position: 'relative',
     },
 
+    actionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        gap: 12,
+        marginTop: 4,
+        marginBottom: 8,
+    },
     gluestackSelectWrapper: {
         flex: 1,
+        maxWidth: '48%',
+    },
+    singleHouseholdWrapper: {
+        flex: 1,
+        maxWidth: '48%',
+        justifyContent: 'center',
     },
     selectTrigger: {
-        height: 38,
+        height: 36,
         backgroundColor: colors.background.white,
-        borderRadius: 12,
+        borderRadius: 8,
         borderWidth: 1,
-        borderColor: colors.green.detailA || colors.background.white,
-        paddingHorizontal: 12,
+        borderColor: colors.green.detailA,
+        paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
     },
     selectInputText: {
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: '600',
         color: colors.green.success700,
-        padding: 0,
-        height: '100%',
     },
-    dropdownArrow: {
-        fontSize: 10,
-        color: colors.green.success700,
-        opacity: 0.6,
-        marginLeft: 8,
+    
+    householdName: {
+        fontSize: 14,
+        color: colors.text.main,
+        fontWeight: 'bold',
     },
-    fabButton: {
-        position: 'absolute',
-        right: 16,
-        backgroundColor: colors.green.success300,
-        width: 56,
-        height: 56,
-        borderRadius: 28,
-        justifyContent: 'center',
+    addPlantButton: {
+        flexDirection: 'row',
         alignItems: 'center',
-        shadowColor: colors.black.black,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 5,
-        elevation: 6,
+        backgroundColor: colors.background.white,
+        paddingHorizontal: 12,
+        height: 36,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+        gap: 6,
     },
+    addPlantButtonText: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: colors.green.success700,
+    },
+    emptyText: {
+        textAlign: 'center',
+        marginTop: 40,
+        color: colors.text.secondary,
+    },
+    
 });
