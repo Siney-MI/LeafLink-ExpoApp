@@ -3,20 +3,16 @@ import { Stack } from 'expo-router';
 import React from 'react';
 import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '../../components/animated-icon';
+import { AnimatedSplashOverlay } from '../../../components/animated-icon';
 
-import { GluestackUIProvider } from '../../components/ui/gluestack-ui-provider';
-import '../../global.css';
-import { colors } from '../../constants/colors';
+import { GluestackUIProvider } from '../../../components/ui/gluestack-ui-provider';
+import { colors } from '../../../constants/colors';
+import '../../../global.css';
 
-export default function PlantsLayout() {
+export default function HausLayout() {
     const colorScheme = useColorScheme();
     return (
-        <GluestackUIProvider mode="light">
-            <ThemeProvider
-                value={colorScheme === 'light' ? DefaultTheme : DefaultTheme}
-            >
-                <AnimatedSplashOverlay />
+
                 <Stack
                     screenOptions={{
                         headerTitle: 'LeafLink',
@@ -32,7 +28,6 @@ export default function PlantsLayout() {
                         headerBackButtonDisplayMode: 'minimal',
                     }}
                 />
-            </ThemeProvider>
-        </GluestackUIProvider>
+
     );
 }

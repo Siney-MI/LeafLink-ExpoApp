@@ -19,12 +19,12 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
-import { PlantFilter } from '../../components/ownComponents/plants/plantFilter';
-import PlantListEntry from '../../components/ownComponents/plants/plantListEntry';
-import SearchBarPlants from '../../components/ownComponents/searchBarPlants';
-import { ThemedText } from '../../components/themed-text';
-import { ThemedView } from '../../components/themed-view';
+import { HouseholdModal } from '../../../components/ownComponents/houseHoldDialog';
+import { PlantFilter } from '../../../components/ownComponents/plants/plantFilter';
+import PlantListEntry from '../../../components/ownComponents/plants/plantListEntry';
+import SearchBarPlants from '../../../components/ownComponents/searchBarPlants';
+import { ThemedText } from '../../../components/themed-text';
+import { ThemedView } from '../../../components/themed-view';
 import {
     Select,
     SelectBackdrop,
@@ -35,11 +35,11 @@ import {
     SelectItem,
     SelectPortal,
     SelectTrigger,
-} from '../../components/ui/select';
-import { Spinner } from '../../components/ui/spinner';
-import { colors } from '../../constants/colors';
-import { useAuth } from '../../context/auth-context';
-import { Plant } from '../../database/types/Plants';
+} from '../../../components/ui/select';
+import { Spinner } from '../../../components/ui/spinner';
+import { colors } from '../../../constants/colors';
+import { useAuth } from '../../../context/auth-context';
+import { Plant } from '../../../database/types/Plants';
 
 export default function PlantsScreen() {
     const insets = useSafeAreaInsets();
@@ -176,7 +176,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                        null,
+                    null,
                 );
             },
             (error) => {

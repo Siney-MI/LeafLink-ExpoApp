@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
 
 export default function ChooseScreen() {
     return (
@@ -132,7 +132,7 @@ export default function ChooseScreen() {
             </View>
             <View style={styles.gifWrapper}>
                 <Image
-                    source={require('../../../assets/images/ani/Kohl.gif')}
+                    source={require('../../../../assets/images/ani/Kohl.gif')}
                     style={styles.gifStyle}
                 />
             </View>

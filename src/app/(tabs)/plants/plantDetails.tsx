@@ -11,19 +11,19 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
-import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
-import { ThemedText } from '../../components/themed-text';
-import { Heading } from '../../components/ui/heading';
-import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
-import { Spinner } from '../../components/ui/spinner';
-import { Text } from '../../components/ui/text';
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons';
-import { Plant } from '../../database/types/Plants';
+import { APILoadingIndicator } from '../../../components/ownComponents/camera/apiLoadingIndicator';
+import { Tamagotchi } from '../../../components/ownComponents/tamagotchi';
+import { ThemedText } from '../../../components/themed-text';
+import { Heading } from '../../../components/ui/heading';
+import { Progress, ProgressFilledTrack } from '../../../components/ui/progress';
+import { Spinner } from '../../../components/ui/spinner';
+import { Text } from '../../../components/ui/text';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
+import { Plant } from '../../../database/types/Plants';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -452,6 +452,31 @@ export default function PlantScreen() {
                         </Text>
                     )}
                 </View>
+            </View>
+
+            <View style={styles.actionBtn}>
+                <Link
+                    href={{
+                        pathname: '/(shared)/addEditPlant',
+                        params: { plantId: plant.id },
+                    }}
+                    push
+                    asChild
+                >
+
+                    <Pressable
+                        style={styles.repottBtn}
+                    >
+                        <Icons.sparkles.Lib
+                            name={Icons.sparkles.name}
+                            size={20}
+                            color={colors.green.success700}
+                        />
+                        <Text>
+                            Pflanze bearbeiten
+                        </Text>
+                    </Pressable>
+                </Link>
             </View>
 
             {/* Zum Games Screen */}

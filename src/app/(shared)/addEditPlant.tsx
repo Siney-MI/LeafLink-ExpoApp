@@ -27,6 +27,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    doc,
+    getDoc,
     getDocs,
     getFirestore,
     query,
@@ -48,12 +50,13 @@ type HouseholdIdName = {
     name: string;
 };
 
-export default function AddPlant() {
+export default function AddEditPlant() {
     const insets = useSafeAreaInsets();
     // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{
         uriLeaf: string;
         uriFlower?: string;
+        plantId?: string;
     }>();
 
     // String states
@@ -85,8 +88,47 @@ export default function AddPlant() {
 
     // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
     useEffect(() => {
-        loadHouseHoldIDs();
+        const init = async () => {
+            await loadHouseHoldIDs();
+
+            // Wenn es eine plantId in den Params gibt, ist die Seite im "bearbeitungs-Modus". Dann soll also auch die Pflanze geladen werden. 
+            if (params.plantId) {
+                await loadExistingPlant();
+            }
+        };
+
+        init();
     }, []);
+
+    // Läd die Pflanze anhand von params.plantId, wenn die Pflanze bearbeitet werden soll
+    async function loadExistingPlant() {
+
+        const db = getFirestore();
+
+        if (!params.plantId) {
+            return
+        }
+
+        const docRef = doc(db, "Plants", params.plantId);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+            setInputName(docSnap.data().Name);
+            setInputDescription(docSnap.data().Description);
+            setInputSpecies(docSnap.data().Species);
+            setInputRoomPosition(docSnap.data().Room_position);
+
+            setInputHouseholdId(docSnap.data().householdId);
+
+            setInputDaysUntilWatering(docSnap.data().Days_until_watering);
+            setInputDaysUntilFertilising(docSnap.data().Days_until_fertilising);
+            setInputDaysUntilRepotting(docSnap.data().Days_until_repotting);
+
+        } else {
+            // docSnap.data() will be undefined in this case
+            console.log("No such document!");
+        }
+    }
 
     // Setzt die inputHouseHoldID auf den Current Household und die houseHoldIDs auf die userHouseholds
     async function loadHouseHoldIDs() {
@@ -392,43 +434,43 @@ export default function AddPlant() {
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                            userHouseholdIDs
+                                                userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                      (idAndName) => (
-                                                          <SelectItem
-                                                              key={idAndName.id}
-                                                              label={
-                                                                  idAndName.name
-                                                              }
-                                                              value={
-                                                                  idAndName.id
-                                                              }
-                                                              style={
-                                                                  styles.selectItem
-                                                              }
-                                                          />
-                                                      ),
-                                                  )
+                                                    (idAndName) => (
+                                                        <SelectItem
+                                                            key={idAndName.id}
+                                                            label={
+                                                                idAndName.name
+                                                            }
+                                                            value={
+                                                                idAndName.id
+                                                            }
+                                                            style={
+                                                                styles.selectItem
+                                                            }
+                                                        />
+                                                    ),
+                                                )
                                                 : userHouseholdIDs?.map(
-                                                      (userHouseholdID) => (
-                                                          <>
-                                                              <SelectItem
-                                                                  key={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  label={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  value={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  style={
-                                                                      styles.selectItem
-                                                                  }
-                                                              />
-                                                          </>
-                                                      ),
-                                                  )}
+                                                    (userHouseholdID) => (
+                                                        <>
+                                                            <SelectItem
+                                                                key={
+                                                                    userHouseholdID
+                                                                }
+                                                                label={
+                                                                    userHouseholdID
+                                                                }
+                                                                value={
+                                                                    userHouseholdID
+                                                                }
+                                                                style={
+                                                                    styles.selectItem
+                                                                }
+                                                            />
+                                                        </>
+                                                    ),
+                                                )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
@@ -497,6 +539,7 @@ export default function AddPlant() {
                                 fertDays: inputDaysUntilFertilising,
                                 repotDays: inputDaysUntilRepotting,
                                 lightReq: inputLightRequired,
+                                plantId: params.plantId ? params.plantId : undefined,
                             },
                         }}
                         push

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../constants/colors';
+import { colors } from '../../../constants/colors';
 
 export default function BaustelleScreen() {
     const insets = useSafeAreaInsets();
@@ -22,7 +22,7 @@ export default function BaustelleScreen() {
 
                 <View style={styles.gifWrapper}>
                     <Image
-                        source={require('../../../assets/images/ani/Kohl.gif')}
+                        source={require('../../../../assets/images/ani/Kohl.gif')}
                         style={styles.gifStyle}
                     />
                 </View>

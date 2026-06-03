@@ -1,8 +1,10 @@
 import {
     addDoc,
     collection,
+    doc,
     getFirestore,
     serverTimestamp,
+    updateDoc
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
@@ -17,10 +19,10 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
+import { APILoadingIndicator } from '../../../components/ownComponents/camera/apiLoadingIndicator';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
+import { uploadImageToCloudinary } from '../../../utils/cloudinary';
 
 //erstmal test daten später dann bilder :)
 // const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
@@ -62,6 +64,7 @@ export default function CustomizeTamagotchi() {
         fertDays: string;
         repotDays: string;
         lightReq: string;
+        plantId?: string;
     }>();
 
     const insets = useSafeAreaInsets();
@@ -405,6 +408,70 @@ export default function CustomizeTamagotchi() {
                 householdId: params.householdId || '',
                 cloudinaryLeafURL: cloudinaryLeafURL,
                 cloudinaryFlowerURL: cloudinaryFlowerURL,
+                tamagotchi: {
+                    vaseUrl: currentVaseUrl,
+                    bodyUrl: currentPlantUrl,
+                    eyesUrl: currentEyesUrl,
+                    mouthUrl: currentMouthUrl,
+                },
+            });
+
+            // hide loading-indicator
+            setShowLoadingIndicator(false);
+
+            Alert.alert(
+                'Pflanze hinzugefügt',
+                'Yay! Deine Pflanze wurde dem Haushallt hinzugefügt :)',
+                [
+                    {
+                        text: 'Super!',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log('Pflanze hinzugefügt: ' + params.name);
+        } catch (error) {
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                [
+                    {
+                        text: 'ok',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log(
+                `Fehler beim Hinzufügen der Pflanze ${params.name}. \n Error: ${error}`,
+            );
+        }
+    }
+
+    async function updatePlant(skipCustomization: boolean = false) {
+        // show loading-indicator
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText(
+            'Deine Pflanze wird aktualisiert',
+        );
+
+        // Aufruf auf Firestore, um die Pflanze zu speichern
+        try {
+
+            if (!params.plantId) {
+                return;
+            }
+            const plantRef = doc(db, "Plants", params.plantId);
+
+            await updateDoc(plantRef, {
+                Name: params.name || '',
+                Description: params.description || '',
+                Days_until_fertilising: Number(params.fertDays) || 0,
+                Days_until_repotting: Number(params.repotDays) || 0,
+                Days_until_watering: Number(params.waterDays) || 0,
+                Light_required: Number(params.lightReq) || 0,
+                Room_position: params.roomPosition || '',
+                householdId: params.householdId || '',
                 tamagotchi: {
                     vaseUrl: currentVaseUrl,
                     bodyUrl: currentPlantUrl,
@@ -913,18 +980,24 @@ export default function CustomizeTamagotchi() {
                 <View style={styles.bottomButtons}>
                     <Pressable
                         style={styles.saveBtn}
-                        onPress={() => savePlant(false)}
+                        onPress={() => params.plantId ? updatePlant() : savePlant(false)}
                     >
-                        <Text style={styles.saveBtnText}>
-                            {params.name || 'Pflanze'} speichern
-                        </Text>
+                        {params.plantId ?
+                            <Text style={styles.saveBtnText}>
+                                {params.name || 'Pflanze'} speichern
+                            </Text>
+                            :
+                            <Text style={styles.saveBtnText}>
+                                {params.name || 'Pflanze'} hinzufügen
+                            </Text>
+                        }
                     </Pressable>
-                    <Pressable
+                    {/* <Pressable
                         style={styles.skipBtn}
                         onPress={() => savePlant(true)}
                     >
                         <Text style={styles.skipBtnText}>Überspringen</Text>
-                    </Pressable>
+                    </Pressable> */}
                 </View>
             </View>
         </View>

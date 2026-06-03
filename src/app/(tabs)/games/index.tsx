@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { ThemedView } from '../../components/themed-view';
-import { colors } from '../../constants/colors';
+import { ThemedView } from '../../../components/themed-view';
+import { colors } from '../../../constants/colors';
 
 export default function GamesScreen() {
     return (

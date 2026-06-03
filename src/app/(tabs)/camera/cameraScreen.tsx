@@ -4,9 +4,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();

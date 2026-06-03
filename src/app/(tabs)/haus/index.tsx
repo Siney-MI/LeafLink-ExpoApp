@@ -7,11 +7,11 @@ import {
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
-import { ThemedText } from '../../components/themed-text';
-import { colors } from '../../constants/colors';
-import { Icons } from '../../constants/icons';
-import { useAuth } from '../../context/auth-context';
+import { HouseholdModal } from '../../../components/ownComponents/houseHoldDialog';
+import { ThemedText } from '../../../components/themed-text';
+import { colors } from '../../../constants/colors';
+import { Icons } from '../../../constants/icons';
+import { useAuth } from '../../../context/auth-context';
 
 export default function HausScreen() {
     const { user } = useAuth();
@@ -164,7 +164,7 @@ export default function HausScreen() {
                     {/* Task Item */}
                     <View style={styles.taskItem}>
                         <Image
-                            source={require('../../../assets/images/userImages/plants/monstera.jpg')}
+                            source={require('../../../../assets/images/userImages/plants/monstera.jpg')}
                             style={styles.plantThumb}
                         />
                         <View style={styles.taskInfo}>
@@ -205,7 +205,7 @@ export default function HausScreen() {
                     <Text style={styles.subtitle}>Hier bauen wir noch!</Text>
                     <View style={styles.gifWrapper}>
                         <Image
-                            source={require('../../../assets/images/ani/test.gif')}
+                            source={require('../../../../assets/images/ani/test.gif')}
                             style={styles.gifStyle}
                         />
                     </View>
