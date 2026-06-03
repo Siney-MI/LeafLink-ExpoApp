@@ -22,8 +22,9 @@ export function PlantFilter({ title, isActive, onToggle }: PlantFilterProps) {
             iconData = Icons.grave;
         } else if (title.includes('gießen')) {
             iconData = Icons.droplet;
+        }else if (title.includes('düngen')) {
+            iconData = Icons.apple;
         }
-
         const { Lib: IconComponent, name } = iconData;
         const iconColor = isActive ? colors.green.darkGreen : colors.text.main;
 

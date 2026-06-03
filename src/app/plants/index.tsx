@@ -12,9 +12,11 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
+    Pressable,
     ScrollView,
     StyleSheet,
     Text,
+    TouchableOpacity,
     View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,6 +39,7 @@ import {
 } from '../../components/ui/select';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 
@@ -51,6 +54,11 @@ export default function PlantsScreen() {
     const [filterDaysUntilWatering, setFilterDaysUntilWatering] = useState<
         number | null
     >(null);
+
+     const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
+        number | null
+    >(null);
+
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
         name: string;
@@ -212,10 +220,17 @@ export default function PlantsScreen() {
             );
         }
 
+        if (filterDaysUntilFertilizing !== null) {
+            result = result.filter(
+                (plant) => plant.Days_until_fertilising <= filterDaysUntilFertilizing,
+            );
+        }
+
+
         // hier weitere filter einfügen :)
 
         return result;
-    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering]);
+    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering, filterDaysUntilFertilizing]);
 
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -231,16 +246,27 @@ export default function PlantsScreen() {
             {/* Header*/}
             <View style={styles.headerWrapper}>
                 {/* Titel*/}
-                <View style={styles.mainTitleRow}>
+               {/*  <View style={styles.mainTitleRow}>
                     <ThemedText style={styles.text}>Mein Garten</ThemedText>
-                </View>
-
-
+                </View> */}
+                <View style={styles.mainTitleRow}>
                 <View style={styles.searchbar}>
                     <SearchBarPlants onSearchTextChange={setSearchText} />
                 </View>
 
-                {/* Haushalts-Auswahl*/}
+                <Pressable
+                style={[styles.fabButton]}
+                onPress={() => console.log('Plus gedrückt')} //TODO
+                >
+                <Icons.plus.Lib 
+                    name={Icons.plus.name} 
+                    size={26}
+                    color={colors.background.white} 
+                    />
+            </Pressable>
+                </View>
+
+            {/* Haushalts-Auswahl*/}
                 <View style={styles.householdRow}>
                     <Text style={styles.householdLabel}>Haushalt:</Text>
                     {userHouseholds.length > 1 ? (
@@ -302,7 +328,7 @@ export default function PlantsScreen() {
 
                     <PlantFilter
                         title="Alle"
-                        isActive={filterAlive === null && filterDaysUntilWatering === null}
+                        isActive={filterAlive === null && filterDaysUntilWatering === null && filterDaysUntilFertilizing === null}
                         onToggle={() => {
                         setFilterAlive(null);
                         setFilterDaysUntilWatering(null);
@@ -337,20 +363,29 @@ export default function PlantsScreen() {
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="In 14 Tagen gießen"
-                        isActive={filterDaysUntilWatering === 14}
+                        title="In 7 Tagen gießen"
+                        isActive={filterDaysUntilWatering === 7}
                         onToggle={() =>
                             setFilterDaysUntilWatering((prev) =>
-                                prev === 14 ? null : 14,
+                                prev === 7 ? null : 7,
                             )
                         }
                     ></PlantFilter>
                     <PlantFilter
-                        title="In 21 Tagen gießen"
-                        isActive={filterDaysUntilWatering === 21}
+                        title="Morgen düngen"
+                        isActive={filterDaysUntilFertilizing === 1}
                         onToggle={() =>
-                            setFilterDaysUntilWatering((prev) =>
-                                prev === 21 ? null : 21,
+                            setFilterDaysUntilFertilizing((prev) =>
+                                prev === 1 ? null : 11,
+                            )
+                        }
+                    ></PlantFilter>
+                    <PlantFilter
+                        title="In 7 Tagen düngen"
+                        isActive={filterDaysUntilFertilizing === 7}
+                        onToggle={() =>
+                            setFilterDaysUntilFertilizing((prev) =>
+                                prev === 7 ? null : 7,
                             )
                         }
                     ></PlantFilter>
@@ -379,6 +414,7 @@ export default function PlantsScreen() {
                 }}
                 userId={user?.uid || 'unknown_user'}
             />
+        
         </ThemedView>
     );
 }
@@ -392,7 +428,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
-        marginTop: 8,
+        marginTop: 12,
         marginBottom: 4,
     },
     mainTitleText: {
@@ -402,17 +438,17 @@ const styles = StyleSheet.create({
     },
 
     plusButton: {
-        backgroundColor: colors.green.success700,
-        width: 38,
-        height: 38,
-        borderRadius: 19,
+        backgroundColor: colors.green.success300,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.08,
-        shadowRadius: 2,
-        elevation: 2,
+        shadowRadius: 4,
+        elevation: 3,
     },
     plusButtonText: {
         color: 'white',
@@ -488,5 +524,20 @@ const styles = StyleSheet.create({
         color: colors.green.success700,
         opacity: 0.6,
         marginLeft: 8,
+    },
+    fabButton: {
+        position: 'absolute',
+        right: 16,
+        backgroundColor: colors.green.success300,
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 5,
+        elevation: 6,
     },
 });
