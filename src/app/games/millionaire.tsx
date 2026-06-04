@@ -17,6 +17,9 @@ type QuestionItem = DocumentData & {
 
 export default function MillionaireScreen() {
     const [questions, setQuestions] = useState<QuestionItem[]>([]);
+    const [questionsTier2, setQuestionsTier2] = useState<QuestionItem[]>([]);
+    const [questionsTier3, setQuestionsTier3] = useState<QuestionItem[]>([]);
+
     const [currentIndex, setCurrentIndex] = useState(0);
     const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<string | null>(null);
@@ -29,13 +32,30 @@ export default function MillionaireScreen() {
             const loadedQuestions = snapshot.docs.map(
                 (doc) => doc.data() as QuestionItem,
             );
-            setQuestions(loadedQuestions);
+            setQuestions(loadedQuestions.sort(() => Math.random() - 0.5));
+
+            const snapshot2 = await getDocs(collection(db, 'questionsTier2'));
+            const loadedQuestionsTier2 = snapshot2.docs.map(
+                (doc) => doc.data() as QuestionItem,
+            );
+            setQuestionsTier2(
+                loadedQuestionsTier2.sort(() => Math.random() - 0.5),
+            );
+
+            const snapshot3 = await getDocs(collection(db, 'questionsTier3'));
+            const loadedQuestionsTier3 = snapshot3.docs.map(
+                (doc) => doc.data() as QuestionItem,
+            );
+            setQuestionsTier3(
+                loadedQuestionsTier3.sort(() => Math.random() - 0.5),
+            );
         };
 
         fetchData();
     }, []);
 
-    const currentQuestion = questions[currentIndex];
+    const allQuestions = [...questions, ...questionsTier2, ...questionsTier3];
+    const currentQuestion = allQuestions[currentIndex];
 
     const getAnswers = (question?: QuestionItem) => {
         if (!question) {
@@ -76,18 +96,33 @@ export default function MillionaireScreen() {
     const handleNext = () => {
         setSelectedAnswer(null);
         setFeedback(null);
-        setCurrentIndex((prev) => Math.min(prev + 1, questions.length - 1));
+        setCurrentIndex((prev) => Math.min(prev + 1, allQuestions.length - 1));
     };
 
     return (
         <ThemedView style={styles.container}>
             <Text style={styles.title}>Wer wird Millionär</Text>
-            {!questions.length ? (
+            {!allQuestions.length ? (
                 <Text style={styles.loadingText}>Fragen werden geladen...</Text>
             ) : (
                 <View style={styles.quizCard}>
+                    {currentIndex < questions.length && (
+                        <Text style={styles.questionCounter}>Runde 1</Text>
+                    )}
+
+                    {currentIndex >= questions.length &&
+                        currentIndex <
+                            questions.length + questionsTier2.length && (
+                            <Text style={styles.questionCounter}>Runde 2</Text>
+                        )}
+
+                    {currentIndex >= questions.length + questionsTier2.length &&
+                        currentIndex < allQuestions.length && (
+                            <Text style={styles.questionCounter}>Runde 3</Text>
+                        )}
+
                     <Text style={styles.questionCounter}>
-                        Frage {currentIndex + 1} von {questions.length}
+                        Frage {currentIndex + 1} von {allQuestions.length}
                     </Text>
                     <Text style={styles.questionText}>
                         {currentQuestion?.question || 'Keine Frage verfügbar'}
@@ -122,7 +157,7 @@ export default function MillionaireScreen() {
                     {feedback ? (
                         <View style={styles.feedbackRow}>
                             <Text style={styles.feedbackText}>{feedback}</Text>
-                            {currentIndex < questions.length - 1 ? (
+                            {currentIndex < allQuestions.length - 1 ? (
                                 <Pressable
                                     style={styles.nextButton}
                                     onPress={handleNext}
@@ -134,7 +169,7 @@ export default function MillionaireScreen() {
                             ) : (
                                 <Text style={styles.endText}>
                                     Das Quiz ist beendet. Du hast {correctCount}{' '}
-                                    von {questions.length} Fragen richtig
+                                    von {allQuestions.length} Fragen richtig
                                     beantwortet.
                                 </Text>
                             )}
