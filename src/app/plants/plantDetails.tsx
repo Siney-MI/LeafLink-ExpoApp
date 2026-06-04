@@ -49,6 +49,7 @@ export default function PlantScreen() {
 
     // load Plant
     useEffect(() => {
+        console.log("plantDetails mounted")
         const colRef = collection(db, 'Plants');
 
         const q = query(colRef, where(documentId(), '==', params.plantId));
@@ -71,7 +72,7 @@ export default function PlantScreen() {
             },
         );
 
-        return () => unsubscribe();
+        return () => {unsubscribe(); console.log("PlantDetails unmounted")}
     }, [db, params.plantId]);
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen

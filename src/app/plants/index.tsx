@@ -9,9 +9,11 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
+    Pressable,
     ScrollView,
     StyleSheet,
     Text,
@@ -40,8 +42,13 @@ import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
+import { Icons } from '../../constants/icons';
 
 export default function PlantsScreen() {
+
+    const params = useLocalSearchParams<{ plantId: string }>();
+
+
     const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
     const [allPlants, setAllPlants] = useState<Plant[]>([]); // jeder filter kriegt eigenen state
@@ -83,6 +90,15 @@ export default function PlantsScreen() {
             { merge: true },
         );
     };
+
+    useEffect(() => {
+        if (params.plantId) {
+            console.log("PlantID params found!")
+            router.push({ pathname: '/plants/plantDetails', params: { plantId: params.plantId } })
+
+        }
+    }, [params.plantId])
+
 
     useEffect(() => {
         if (!currentHousehold?.householdId) {
@@ -176,7 +192,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                        null,
+                    null,
                 );
             },
             (error) => {
