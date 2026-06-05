@@ -9,16 +9,15 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
-    Pressable,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -42,11 +41,12 @@ import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
-import { Icons } from '../../constants/icons';
 
 export default function PlantsScreen() {
 
-    const params = useLocalSearchParams<{ plantId: string }>();
+    // const params = useLocalSearchParams<{ plantId: string }>();
+    // const handled = useRef<string | null>(null);
+
 
 
     const insets = useSafeAreaInsets();
@@ -91,13 +91,17 @@ export default function PlantsScreen() {
         );
     };
 
-    useEffect(() => {
-        if (params.plantId) {
-            console.log("PlantID params found!")
-            router.push({ pathname: '/plants/plantDetails', params: { plantId: params.plantId } })
-
-        }
-    }, [params.plantId])
+    // useFocusEffect(
+    //     useCallback(() => {
+    //         if (params.plantId) {
+    //             handled.current = params.plantId;   // back from details won't re-trigger
+    //             router.push({
+    //                 pathname: '/plants/plantDetails',
+    //                 params: { plantId: params.plantId },
+    //             });
+    //         }
+    //     }, [params.plantId]),
+    // );
 
 
     useEffect(() => {

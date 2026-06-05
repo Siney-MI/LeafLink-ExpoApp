@@ -215,7 +215,7 @@ export default function HausScreen() {
                 <View>
                     <Link
                         href={{
-                            pathname: '/plants',
+                            pathname: '/plants/plantDetails',
                             params: {plantId: 'AAiSi4PCFzfG84PpI381'},
                         }}
                         push

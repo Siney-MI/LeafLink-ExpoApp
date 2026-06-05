@@ -91,8 +91,8 @@ export default function PlantScreen() {
     // set States
     useEffect(() => {
         if (plant) {
-            console.log('plant:', plant);
-            console.log('plant?.Tamagotchi:', plant?.tamagotchi);
+            // console.log('plant:', plant);
+            // console.log('plant?.Tamagotchi:', plant?.tamagotchi);
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
