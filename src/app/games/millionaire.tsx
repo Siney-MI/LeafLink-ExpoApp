@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { Amber } from '../../utils/renderTamagotchi';
 
 type QuestionItem = DocumentData & {
     question?: string;
@@ -287,6 +288,11 @@ export default function MillionaireScreen(
                     </View>
                 </View>
             </Modal>
+
+            <View style={styles.amberContainer}>
+                <Text style={styles.amberCountText}>{baerenstein}</Text>
+                <Amber />
+            </View>
         </ThemedView>
     );
 }
@@ -450,5 +456,22 @@ const styles = StyleSheet.create({
         color: colors.background.white,
         fontWeight: '700',
         fontSize: 16,
+    },
+
+    ///////////////
+
+    amberContainer: {
+        position: 'absolute',
+        bottom: 20,
+        right: -60,
+        width: 150,
+        height: 150,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    amberCountText: {
+        color: colors.text.main,
+        fontSize: 12,
+        fontWeight: '700',
     },
 });

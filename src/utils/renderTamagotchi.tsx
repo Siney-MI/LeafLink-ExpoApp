@@ -82,3 +82,17 @@ export default function renderTamagotchi(
         </View>
     );
 }
+
+export const Amber = () => (
+    <Image
+        source={{
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1780693723/amberAlt_jryb1g.png',
+        }}
+        style={{
+            width: '100%',
+            height: '100%',
+            marginLeft: -40,
+        }}
+        contentFit="contain"
+    />
+);
