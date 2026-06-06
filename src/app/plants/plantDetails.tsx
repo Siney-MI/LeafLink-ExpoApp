@@ -11,7 +11,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
@@ -72,7 +72,7 @@ export default function PlantScreen() {
             },
         );
 
-        return () => {unsubscribe(); console.log("PlantDetails unmounted")}
+        return () => { unsubscribe(); console.log("PlantDetails unmounted") }
     }, [db, params.plantId]);
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
@@ -273,6 +273,31 @@ export default function PlantScreen() {
                         {plant.Level}
                     </Text>
                 </View>
+            </View>
+
+            <View>
+                <Link
+                    href={{
+                        pathname: '/plants/editPlant',
+                        params: { plantId: params.plantId },
+                    }}
+                    push
+                    asChild
+                >
+
+                    <Pressable
+                        style={styles.actionBtn}
+                    >
+                        <Icons.flower.Lib
+                            name={Icons.flower.name}
+                            size={20}
+                            color={colors.green.success700}
+                        />
+                        <Text>
+                            Bearbeiten
+                        </Text>
+                    </Pressable>
+                </Link>
             </View>
 
             {/* Gießen */}
