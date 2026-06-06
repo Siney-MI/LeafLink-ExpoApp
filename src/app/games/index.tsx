@@ -20,7 +20,10 @@ import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 // Spiele-Buttons
-const games = [{ id: 'quiz', name: 'Quiz', disabled: false }];
+const games = [
+    { id: 'quiz', name: 'Quiz', disabled: false },
+    { id: 'spaceInvaders', name: 'Space Invaders', disabled: false },
+];
 
 export default function GamesScreen() {
     const db = getFirestore();
@@ -190,7 +193,7 @@ export default function GamesScreen() {
                                         return;
                                     }
 
-                                    router.push('./games/millionaire');
+                                    router.push(`./games/${game.id}`);
                                 }}
                                 disabled={!selectedPlant || game.disabled}
                                 style={[
