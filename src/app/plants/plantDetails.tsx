@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    deleteDoc,
     doc,
     documentId,
     getFirestore,
@@ -11,10 +12,12 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { Link, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import { getAuth } from 'firebase/auth';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { DeletePlantDialog } from '../../components/ownComponents/plants/deletePlantDialog';
 import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -44,6 +47,7 @@ export default function PlantScreen() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+    const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
 
     const db = getFirestore();
 
@@ -228,6 +232,26 @@ export default function PlantScreen() {
     //     console.log(`Images URL: ${urlImages}`)
     // }
 
+    // Delete Plant
+    async function deletePlant(deleteItem: boolean) {
+        console.log(deleteItem);
+        if (deleteItem) {
+            
+            try {
+                console.log(`Deleting plant with id ${params.plantId}.`)
+                const docRef = doc(db, "Plants", params.plantId);
+
+                await deleteDoc(docRef);
+                
+                router.dismissAll();
+            } catch (error) {
+                console.error("Failed to delete plant:", error);
+            }
+        } else {
+            setShowDeleteDialog(false);
+        }
+    }
+
 
     // loading
     if (loading) {
@@ -249,13 +273,37 @@ export default function PlantScreen() {
             >
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
-            {/* Tamagotchi */}
-            {plant?.tamagotchi &&
-                <Tamagotchi plant={plant} />
+
+            {/* Delete-Dialog */}
+            {showDeleteDialog &&
+                <DeletePlantDialog onClose={deletePlant} />
             }
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
+
+                {/* Delete-Buttons */}
+                <View style={{ width: '100%', alignItems: 'flex-end' }}>
+
+                    <Pressable
+                        style={styles.deleteBtn}
+                        onPress={() => setShowDeleteDialog(true)}>
+
+                        <Icons.delete.Lib
+                            name={Icons.delete.name}
+                            size={20}
+                            color={colors.background.white}
+                        />
+                    </Pressable>
+                </View>
+
+                {/* Tamagotchi */}
+                {plant?.tamagotchi &&
+                    <Tamagotchi plant={plant} />
+                }
+
+
+                {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
                     {plant.Name}
                 </Heading>
@@ -519,8 +567,10 @@ const styles = StyleSheet.create({
 
     // Header Styles
     headerContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
         marginBottom: 20,
-        backgroundColor: colors.background.white,
+        backgroundColor: colors.green.success300,
         padding: 16,
         borderRadius: 20,
         shadowColor: colors.black.black,
@@ -530,21 +580,20 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     plantName: {
+        marginTop: 20,
         fontSize: 22,
         fontWeight: 'bold',
-        color: colors.text.main,
+        color: colors.text.gray,
     },
     speciesText: {
         fontSize: 14,
-        color: colors.text.secondary,
+        color: colors.text.gray,
         marginTop: 4,
         fontStyle: 'italic',
     },
     levelBadge: {
-        position: 'absolute',
-        right: 16,
-        top: 20,
         backgroundColor: colors.green.success700,
+        marginTop: 10,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 99,
@@ -599,6 +648,15 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: colors.black.black,
+    },
+
+    deleteBtn: {
+        width: 35,
+        height: 35,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 100,
+        backgroundColor: colors.error.red
     },
 
     waterBtn: {
