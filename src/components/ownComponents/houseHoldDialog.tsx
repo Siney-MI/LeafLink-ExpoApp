@@ -1,15 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    FieldValue,
-    addDoc,
-    collection,
-    doc,
-    getDocs,
-    getFirestore,
-    query,
-    setDoc,
-    where,
-} from '@react-native-firebase/firestore';
+import { HouseholdService } from '@/services/households/householdService';
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
@@ -21,7 +10,6 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-
 import { colors } from '../../constants/colors';
 
 interface Props {
@@ -30,17 +18,9 @@ interface Props {
     userId: string;
 }
 
-export interface Household {
-    household_id: string;
-    household_name: string;
-    household_password: string;
-    owner: string; // User ID
-    members: string[]; // Array von User IDs
-    rooms: string[];
-}
-
 export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
     const [mode, setMode] = useState<'create' | 'join'>('create');
+    const [hasHousehold, setHasHousehold] = useState(false);
 
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
@@ -49,63 +29,17 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
     const [joinId, setJoinId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
 
-    const [hasHousehold, setHasHousehold] = useState(false);
-
     useEffect(() => {
-        const checkHasHousehold = async () => {
-            const currentHousehold =
-                await AsyncStorage.getItem('@currentHousehold');
-            //console.log('UserHouseholds:', currentHousehold);
-            //console.log('UvserHouseholds bool:', !!currentHousehold);
-            setHasHousehold(!!currentHousehold);
-        };
-        checkHasHousehold();
-    }, []);
+        if (isVisible) {
+            HouseholdService.hasCurrentHousehold().then(setHasHousehold);
+        }
+    }, [isVisible]);
 
     const addRoomField = () => setRooms([...rooms, '']);
     const updateRoom = (text: string, index: number) => {
         const newRooms = [...rooms];
         newRooms[index] = text;
         setRooms(newRooms);
-    };
-
-    const saveHouseholdLocally = async (
-        householdId: string,
-        householdName: string,
-    ) => {
-        if (!householdId) {
-            console.error('householdId ist undefined!');
-            return;
-        }
-        try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            let currentHouseholds: string[] = [];
-            if (userHouseholds) {
-                try {
-                    const parsed = JSON.parse(userHouseholds);
-                    currentHouseholds = Array.isArray(parsed)
-                        ? parsed
-                              .map((h) =>
-                                  typeof h === 'string' ? h : h.householdId,
-                              )
-                              .filter(Boolean)
-                        : [];
-                } catch {
-                    currentHouseholds = [];
-                }
-            }
-
-            if (!currentHouseholds.includes(householdId)) {
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
-                );
-            }
-            await AsyncStorage.setItem('@currentHousehold', householdId);
-        } catch (error) {
-            console.error('Fehler:', error);
-        }
     };
 
     const handleCreate = async () => {
@@ -115,33 +49,16 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
 
         try {
-            const db = getFirestore();
-            const householdData: Household = {
-                household_id: Math.random().toString(36).substr(2, 9),
-                household_name: name,
-                household_password: password,
-                owner: userId,
-                members: [userId],
-                rooms: rooms.filter((r) => r.trim() !== ''),
-            };
-
-            await addDoc(collection(db, 'houses'), householdData);
-            await saveHouseholdLocally(householdData.household_id, name);
-
-            await setDoc(
-                doc(db, 'users', userId),
-                {
-                    currentHousehold: householdData.household_id,
-                    households: FieldValue.arrayUnion(
-                        householdData.household_id,
-                    ),
-                },
-                { merge: true },
+            const newHousehold = await HouseholdService.createHousehold(
+                name,
+                password,
+                rooms,
+                userId,
             );
 
             Alert.alert(
                 'Erfolg!',
-                `Haushalt "${name}" erstellt!\nHaushalts-ID: ${householdData.household_id}`,
+                `Haushalt "${name}" erstellt!\nHaushalts-ID: ${newHousehold.household_id}`,
                 [{ text: 'OK', onPress: onClose }],
             );
         } catch (error) {
@@ -157,53 +74,17 @@ export const HouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
 
         try {
-            const db = getFirestore();
-
-            const q = query(
-                collection(db, 'houses'),
-                where('household_id', '==', joinId),
+            const joinedHousehold = await HouseholdService.joinHousehold(
+                joinId,
+                joinPassword,
+                userId,
             );
-            const querySnapshot = await getDocs(q);
 
-            if (!querySnapshot.empty) {
-                const houseDoc = querySnapshot.docs[0];
-                const houseData = houseDoc.data();
-                if (
-                    houseData.household_password !== joinPassword ||
-                    houseData.household_id !== joinId
-                ) {
-                    Alert.alert('Fehler', 'Falsche Haushalts-ID oder Pin.');
-                    return;
-                }
-                await saveHouseholdLocally(
-                    houseData.household_id,
-                    houseData.household_name,
-                );
-                await setDoc(
-                    doc(db, 'houses', houseDoc.id),
-                    {
-                        members: FieldValue.arrayUnion(userId),
-                    },
-                    { merge: true },
-                );
-
-                await setDoc(
-                    doc(db, 'users', userId),
-                    {
-                        currentHousehold: joinId,
-                        households: FieldValue.arrayUnion(joinId),
-                    },
-                    { merge: true },
-                );
-
-                Alert.alert(
-                    'Erfolg!',
-                    `Haushalt "${houseData.household_name}" beigetreten!`,
-                    [{ text: 'OK', onPress: onClose }],
-                );
-            } else {
-                Alert.alert('Fehler', 'Haushalt nicht gefunden.');
-            }
+            Alert.alert(
+                'Erfolg!',
+                `Haushalt "${joinedHousehold.household_name}" beigetreten!`,
+                [{ text: 'OK', onPress: onClose }],
+            );
         } catch (error) {
             console.error('Fehler:', error);
             Alert.alert(
