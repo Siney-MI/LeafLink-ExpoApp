@@ -1,31 +1,39 @@
-import { useState } from "react"
-import { ThemedText } from "../../themed-text"
-import { AlertDialog, AlertDialogBackdrop, AlertDialogBody, AlertDialogContent, AlertDialogFooter, AlertDialogHeader } from "../../ui/alert-dialog"
-import { Button, ButtonText } from "../../ui/button"
-import { Heading } from "../../ui/heading"
+import { ThemedText } from '../../themed-text';
+import {
+    AlertDialog,
+    AlertDialogBackdrop,
+    AlertDialogBody,
+    AlertDialogContent,
+    AlertDialogFooter,
+    AlertDialogHeader,
+} from '../../ui/alert-dialog';
+import { Button, ButtonText } from '../../ui/button';
+import { Heading } from '../../ui/heading';
 
 interface DeleteDialogProps {
     onClose: (deleteItem: boolean) => void;
 }
 
-export function DeletePlantDialog({onClose}: DeleteDialogProps) {
-
+export function DeletePlantDialog({ onClose }: DeleteDialogProps) {
     //const [deleteItem, setDeleteItem] = useState<boolean>();
 
     const handleClose = (deleteItem: boolean = false) => {
         onClose(deleteItem);
-    }
+    };
 
     return (
         <AlertDialog isOpen={true} size="md">
             <AlertDialogBackdrop />
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <Heading className="text-typography-950 font-semibold" size="md">
+                    <Heading
+                        className="font-semibold text-typography-950"
+                        size="md"
+                    >
                         Pflanze Löschen
                     </Heading>
                 </AlertDialogHeader>
-                <AlertDialogBody className="mt-3 mb-4">
+                <AlertDialogBody className="mb-4 mt-3">
                     <ThemedText>
                         Möchtest du diese Pflanze wirklich löschen?
                     </ThemedText>
@@ -45,5 +53,5 @@ export function DeletePlantDialog({onClose}: DeleteDialogProps) {
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
-    )
+    );
 }

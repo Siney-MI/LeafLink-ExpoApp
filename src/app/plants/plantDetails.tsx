@@ -13,7 +13,6 @@ import {
 } from '@react-native-firebase/firestore';
 
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { getAuth } from 'firebase/auth';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
@@ -40,7 +39,7 @@ export default function PlantScreen() {
     const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
 
     // Bilder
-    const [urlImages, setUrlImages] = useState<string[]>([]);
+    // const [urlImages, setUrlImages] = useState<string[]>([]);
 
     // loading indicator states
     const [showLoadingIndicator, setShowLoadingIndicator] =
@@ -53,7 +52,7 @@ export default function PlantScreen() {
 
     // load Plant
     useEffect(() => {
-        console.log("plantDetails mounted")
+        console.log('plantDetails mounted');
         const colRef = collection(db, 'Plants');
 
         const q = query(colRef, where(documentId(), '==', params.plantId));
@@ -76,7 +75,10 @@ export default function PlantScreen() {
             },
         );
 
-        return () => { unsubscribe(); console.log("PlantDetails unmounted") }
+        return () => {
+            unsubscribe();
+            console.log('PlantDetails unmounted');
+        };
     }, [db, params.plantId]);
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
@@ -236,22 +238,20 @@ export default function PlantScreen() {
     async function deletePlant(deleteItem: boolean) {
         console.log(deleteItem);
         if (deleteItem) {
-            
             try {
-                console.log(`Deleting plant with id ${params.plantId}.`)
-                const docRef = doc(db, "Plants", params.plantId);
+                console.log(`Deleting plant with id ${params.plantId}.`);
+                const docRef = doc(db, 'Plants', params.plantId);
 
                 await deleteDoc(docRef);
-                
+
                 router.dismissAll();
             } catch (error) {
-                console.error("Failed to delete plant:", error);
+                console.error('Failed to delete plant:', error);
             }
         } else {
             setShowDeleteDialog(false);
         }
     }
-
 
     // loading
     if (loading) {
@@ -275,20 +275,16 @@ export default function PlantScreen() {
             </Modal>
 
             {/* Delete-Dialog */}
-            {showDeleteDialog &&
-                <DeletePlantDialog onClose={deletePlant} />
-            }
+            {showDeleteDialog && <DeletePlantDialog onClose={deletePlant} />}
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
-
                 {/* Delete-Buttons */}
                 <View style={{ width: '100%', alignItems: 'flex-end' }}>
-
                     <Pressable
                         style={styles.deleteBtn}
-                        onPress={() => setShowDeleteDialog(true)}>
-
+                        onPress={() => setShowDeleteDialog(true)}
+                    >
                         <Icons.delete.Lib
                             name={Icons.delete.name}
                             size={20}
@@ -298,10 +294,7 @@ export default function PlantScreen() {
                 </View>
 
                 {/* Tamagotchi */}
-                {plant?.tamagotchi &&
-                    <Tamagotchi plant={plant} />
-                }
-
+                {plant?.tamagotchi && <Tamagotchi plant={plant} />}
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
@@ -332,18 +325,13 @@ export default function PlantScreen() {
                     push
                     asChild
                 >
-
-                    <Pressable
-                        style={styles.actionBtn}
-                    >
+                    <Pressable style={styles.actionBtn}>
                         <Icons.flower.Lib
                             name={Icons.flower.name}
                             size={20}
                             color={colors.green.success700}
                         />
-                        <Text>
-                            Bearbeiten
-                        </Text>
+                        <Text>Bearbeiten</Text>
                     </Pressable>
                 </Link>
             </View>
@@ -375,9 +363,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceWatering !== undefined
                                 ? ((plant.Days_until_watering -
-                                    daysSinceWatering) /
-                                    plant.Days_until_watering) *
-                                100
+                                      daysSinceWatering) /
+                                      plant.Days_until_watering) *
+                                  100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -386,7 +374,7 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillWater} />
                     </Progress>
                     {daysSinceWatering !== undefined &&
-                        plant.Days_until_watering - daysSinceWatering > 0 ? (
+                    plant.Days_until_watering - daysSinceWatering > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceWatering !== undefined
@@ -433,9 +421,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceFertilising !== undefined
                                 ? ((plant.Days_until_fertilising -
-                                    daysSinceFertilising) /
-                                    plant.Days_until_fertilising) *
-                                100
+                                      daysSinceFertilising) /
+                                      plant.Days_until_fertilising) *
+                                  100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -446,12 +434,12 @@ export default function PlantScreen() {
                         />
                     </Progress>
                     {daysSinceFertilising !== undefined &&
-                        plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
+                    plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceFertilising !== undefined
                                 ? plant.Days_until_fertilising -
-                                daysSinceFertilising
+                                  daysSinceFertilising
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -460,7 +448,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceFertilising !== undefined
                                 ? daysSinceFertilising -
-                                plant.Days_until_fertilising
+                                  plant.Days_until_fertilising
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
@@ -495,9 +483,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceRepotting !== undefined
                                 ? ((plant.Days_until_repotting -
-                                    daysSinceRepotting) /
-                                    plant.Days_until_repotting) *
-                                100
+                                      daysSinceRepotting) /
+                                      plant.Days_until_repotting) *
+                                  100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -506,12 +494,12 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillRepot} />
                     </Progress>
                     {daysSinceRepotting !== undefined &&
-                        plant.Days_until_repotting - daysSinceRepotting > 0 ? (
+                    plant.Days_until_repotting - daysSinceRepotting > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceRepotting !== undefined
                                 ? plant.Days_until_repotting -
-                                daysSinceRepotting
+                                  daysSinceRepotting
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -520,7 +508,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceRepotting !== undefined
                                 ? daysSinceRepotting -
-                                plant.Days_until_repotting
+                                  plant.Days_until_repotting
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
@@ -656,7 +644,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 100,
-        backgroundColor: colors.error.red
+        backgroundColor: colors.error.red,
     },
 
     waterBtn: {

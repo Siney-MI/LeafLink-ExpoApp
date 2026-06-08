@@ -23,18 +23,17 @@ export async function getPlantCareInfo(
 ): Promise<PlantCareInfo> {
     const generatedPlantCareInfo = await generatePlantCareInfo(plantName);
 
-    console.log("Got generated Result: " +  generatedPlantCareInfo)
+    console.log('Got generated Result: ' + generatedPlantCareInfo);
 
     const validateResult = await validatePlantCareInfo(generatedPlantCareInfo);
 
-    if(!validateResult) {
+    if (!validateResult) {
         const rerunResult: PlantCareInfo = await getPlantCareInfo(plantName);
 
         return rerunResult;
     } else {
-
         const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
-        
+
         const result: PlantCareInfo = {
             water_d: generatedPlantCareInfoJson.water_d,
             fert_d: generatedPlantCareInfoJson.fert_d,
@@ -42,15 +41,13 @@ export async function getPlantCareInfo(
             light_percentage: generatedPlantCareInfoJson.light_percentage,
             room_position: generatedPlantCareInfoJson.room_position,
             soil_type: generatedPlantCareInfoJson.soil_type,
-        }
+        };
 
         return result;
     }
-
 }
 
-async function generatePlantCareInfo(plantName:string): Promise<any> {
-
+async function generatePlantCareInfo(plantName: string): Promise<any> {
     const config = {
         responseMimeType: 'application/json',
     };
@@ -76,20 +73,16 @@ async function generatePlantCareInfo(plantName:string): Promise<any> {
             throw new Error(`Gemini overcooked: no text in the response :/`);
         }
         console.log(response.text);
-        return response.text
-
+        return response.text;
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);
     }
 }
 
-async function validatePlantCareInfo(
-    responseText: string
-): Promise<boolean> {
-
+async function validatePlantCareInfo(responseText: string): Promise<boolean> {
     const responseJson = JSON.parse(responseText);
 
-    var rerunProps: string[] = [];
+    let rerunProps: string[] = [];
 
     // Check ob einer der Props nicht den richtigen Datentyp hat
     if (responseJson.water_d && Number.isNaN(Number(responseJson.water_d))) {
@@ -104,20 +97,29 @@ async function validatePlantCareInfo(
         rerunProps.push('repot_d (number)');
     }
 
-    if (responseJson.light_percentage && Number.isNaN(Number(responseJson.ligh_percentage))) {
+    if (
+        responseJson.light_percentage &&
+        Number.isNaN(Number(responseJson.ligh_percentage))
+    ) {
         rerunProps.push('light_percentage (number)');
     }
 
-    if (responseJson.room_position && !Number.isNaN(Number(responseJson.room_position))) {
+    if (
+        responseJson.room_position &&
+        !Number.isNaN(Number(responseJson.room_position))
+    ) {
         rerunProps.push('room_position (string)');
     }
 
-    if (responseJson.soil_type && !Number.isNaN(Number(responseJson.soil_type))) {
+    if (
+        responseJson.soil_type &&
+        !Number.isNaN(Number(responseJson.soil_type))
+    ) {
         rerunProps.push('soil_type (string)');
     }
 
     // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
-    console.log(`Validate: ${rerunProps.length >= 1}`)
+    console.log(`Validate: ${rerunProps.length >= 1}`);
     return rerunProps.length >= 1;
 }
 

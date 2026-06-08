@@ -56,9 +56,12 @@ type HouseholdIdName = {
     name: string;
 };
 
-export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddEditPlantDialogProps) {
+export default function AddEditPlantDialog({
+    uriLeaf,
+    uriFlower,
+    plantId,
+}: AddEditPlantDialogProps) {
     const insets = useSafeAreaInsets();
-
 
     // String states
     const [inputName, setInputName] = useState<string>('');
@@ -90,10 +93,10 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
     // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
     useEffect(() => {
         const init = async () => {
-            console.log("In AddPlant");
+            console.log('In AddPlant');
             await loadHouseHoldIDs();
 
-            // Wenn es eine plantId in den Params gibt, ist die Seite im "bearbeitungs-Modus". Dann soll also auch die Pflanze geladen werden. 
+            // Wenn es eine plantId in den Params gibt, ist die Seite im "bearbeitungs-Modus". Dann soll also auch die Pflanze geladen werden.
             if (plantId) {
                 await loadExistingPlant();
             }
@@ -102,19 +105,17 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
         init();
 
         return () => console.log('AddPlant unmounted');
-
     }, []);
 
     // Läd die Pflanze anhand von plantId, wenn die Pflanze bearbeitet werden soll
     async function loadExistingPlant() {
-
         const db = getFirestore();
 
         if (!plantId) {
-            return
+            return;
         }
 
-        const docRef = doc(db, "Plants", plantId);
+        const docRef = doc(db, 'Plants', plantId);
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
@@ -128,10 +129,9 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
             setInputDaysUntilWatering(docSnap.data().Days_until_watering);
             setInputDaysUntilFertilising(docSnap.data().Days_until_fertilising);
             setInputDaysUntilRepotting(docSnap.data().Days_until_repotting);
-
         } else {
             // docSnap.data() will be undefined in this case
-            console.log("No such document!");
+            console.log('No such document!');
         }
     }
 
@@ -197,12 +197,9 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
 
         try {
             if (!uriLeaf) {
-                return
-            };
-            identifiedPlantname = await identifyPlant(
-                uriLeaf,
-                uriFlower,
-            );
+                return;
+            }
+            identifiedPlantname = await identifyPlant(uriLeaf, uriFlower);
         } catch (error) {
             console.log(`Error while identifying the Plant: ${error}`);
             setShowLoadingIndicator(false);
@@ -269,7 +266,7 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
                         const plantCareInfo =
                             await getPlantCareInfo(identifiedPlantname);
 
-                        console.log(`Hier! Info: ${plantCareInfo}`)
+                        console.log(`Hier! Info: ${plantCareInfo}`);
 
                         setInputDaysUntilWatering(plantCareInfo.water_d);
                         setInputDaysUntilFertilising(plantCareInfo.fert_d);
@@ -442,43 +439,43 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                                userHouseholdIDs
+                                            userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                    (idAndName) => (
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={
-                                                                idAndName.name
-                                                            }
-                                                            value={
-                                                                idAndName.id
-                                                            }
-                                                            style={
-                                                                styles.selectItem
-                                                            }
-                                                        />
-                                                    ),
-                                                )
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
                                                 : userHouseholdIDs?.map(
-                                                    (userHouseholdID) => (
-                                                        <>
-                                                            <SelectItem
-                                                                key={
-                                                                    userHouseholdID
-                                                                }
-                                                                label={
-                                                                    userHouseholdID
-                                                                }
-                                                                value={
-                                                                    userHouseholdID
-                                                                }
-                                                                style={
-                                                                    styles.selectItem
-                                                                }
-                                                            />
-                                                        </>
-                                                    ),
-                                                )}
+                                                      (userHouseholdID) => (
+                                                          <>
+                                                              <SelectItem
+                                                                  key={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  label={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  value={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  style={
+                                                                      styles.selectItem
+                                                                  }
+                                                              />
+                                                          </>
+                                                      ),
+                                                  )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
@@ -531,10 +528,9 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
                     </View>
                 </View>
 
-
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
                 <View>
-                    {plantId ?
+                    {plantId ? (
                         <Link
                             href={{
                                 pathname: '../../plants/editTamagotchi',
@@ -562,9 +558,7 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
                                 </Text>
                             </Pressable>
                         </Link>
-
-                        :
-
+                    ) : (
                         <Link
                             href={{
                                 pathname: '../../camera/customizeTamagotchi',
@@ -592,8 +586,7 @@ export default function AddEditPlantDialog({ uriLeaf, uriFlower, plantId }: AddE
                                 </Text>
                             </Pressable>
                         </Link>
-
-                    }
+                    )}
                 </View>
             </ScrollView>
         </View>

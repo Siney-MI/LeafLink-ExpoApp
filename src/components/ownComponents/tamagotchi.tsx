@@ -1,18 +1,14 @@
-import { Plant } from "@/database/types/Plants";
+import { Plant } from '@/database/types/Plants';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View } from 'react-native';
 
 interface TamagotchiProps {
     plant: Plant;
 }
 
 export function Tamagotchi({ plant }: TamagotchiProps) {
-
-
     return (
-
         <View style={styles.previewContainer}>
-
             <View style={{ width: 300, height: 200, position: 'relative' }}>
                 {/* Vase */}
                 <Image
@@ -67,7 +63,6 @@ export function Tamagotchi({ plant }: TamagotchiProps) {
                 />
             </View>
         </View>
-
     );
 }
 
@@ -77,4 +72,4 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-})
+});

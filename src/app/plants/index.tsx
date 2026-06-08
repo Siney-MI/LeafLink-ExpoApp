@@ -9,15 +9,14 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     FlatList,
     ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -43,11 +42,8 @@ import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 
 export default function PlantsScreen() {
-
     // const params = useLocalSearchParams<{ plantId: string }>();
     // const handled = useRef<string | null>(null);
-
-
 
     const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
@@ -102,7 +98,6 @@ export default function PlantsScreen() {
     //         }
     //     }, [params.plantId]),
     // );
-
 
     useEffect(() => {
         if (!currentHousehold?.householdId) {
@@ -196,7 +191,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                    null,
+                        null,
                 );
             },
             (error) => {

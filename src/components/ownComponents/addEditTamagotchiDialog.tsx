@@ -95,13 +95,13 @@ export default function AddEditTamagotchiDialog() {
 
     const vaseUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
         },
     ];
 
@@ -139,17 +139,17 @@ export default function AddEditTamagotchiDialog() {
 
     const plantUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png'
-        }
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+        },
     ];
 
     const bonsai = () => (
@@ -212,13 +212,13 @@ export default function AddEditTamagotchiDialog() {
 
     const eyesUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
         },
     ];
 
@@ -268,11 +268,11 @@ export default function AddEditTamagotchiDialog() {
 
     const mouthUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png'
-        }
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+        },
     ];
 
     const mouth1 = () => (
@@ -304,21 +304,29 @@ export default function AddEditTamagotchiDialog() {
     );
 
     const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
-    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(vaseUrls[0].uri);
+    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(
+        vaseUrls[0].uri,
+    );
     const [vaseIndex, setVaseIndex] = useState<number>(0);
 
     const [currentPlant, setCurrentPlant] =
         useState<React.JSX.Element>(bonsai());
-    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(plantUrls[0].uri);
+    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(
+        plantUrls[0].uri,
+    );
     const [plantIndex, setPlantIndex] = useState<number>(0);
 
     const [currentEyes, setCurrentEyes] = useState<React.JSX.Element>(eyes1());
-    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(eyesUrls[0].uri);
+    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(
+        eyesUrls[0].uri,
+    );
     const [eyesIndex, setEyesIndex] = useState<number>(0);
 
     const [currentMouth, setCurrentMouth] =
         useState<React.JSX.Element>(mouth1());
-    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(mouthUrls[0].uri);
+    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(
+        mouthUrls[0].uri,
+    );
     const [mouthIndex, setMouthIndex] = useState<number>(0);
 
     const vases = [Vase1, Vase2, Vase3];
@@ -633,7 +641,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Normal' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Normal
@@ -651,7 +659,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Palme' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Palme
@@ -669,7 +677,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Fächer' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Fächer
@@ -687,7 +695,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Kaktus' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Kaktus
@@ -720,7 +728,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Klassisch' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Klassisch
@@ -790,7 +798,7 @@ export default function AddEditTamagotchiDialog() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Kasten' &&
-                                styles.optionTextActive,
+                                    styles.optionTextActive,
                             ]}
                         >
                             Kasten
@@ -819,7 +827,7 @@ export default function AddEditTamagotchiDialog() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     bodyColor === color &&
-                                    styles.colorCircleActive,
+                                        styles.colorCircleActive,
                                 ]}
                             />
                         ))}
@@ -839,7 +847,7 @@ export default function AddEditTamagotchiDialog() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     potColor === color &&
-                                    styles.colorCircleActive,
+                                        styles.colorCircleActive,
                                 ]}
                             />
                         ))}
