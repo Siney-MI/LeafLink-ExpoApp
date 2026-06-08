@@ -1,16 +1,17 @@
+import { Link } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
     Dimensions,
+    Image,
+    Modal,
     PanResponder,
+    Pressable,
     StyleSheet,
     View,
-    Image,
 } from 'react-native';
+import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
-import { ThemedText } from '../../components/themed-text';
-import { Modal, Pressable } from 'react-native';
-import { Link } from 'expo-router';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255; // Dynamischer Bodenabstand basierend auf Bildschirmgröße
@@ -22,13 +23,25 @@ const assets = {
     ground: require('../../../assets/images/spaceInvaders/ground.png'),
 };
 
+// Upgrade Typen
+type Upgrade = {
+    id: string;
+    name: string;
+    description: string;
+    effect: () => void;
+};
+
 // Spielerfigur mit Asset
 const Player = ({ x, y, ...panHandlers }: { x: number; y: number }) => (
-    <Image
-        source={assets.cannon}
-        style={[styles.player, { left: x, top: y }]}
+    <View
+        style={[
+            styles.playerHitbox,
+            { left: x - 100, top: y - 100 }, // Zentriert die Hitbox um die Kanone
+        ]}
         {...panHandlers}
-    />
+    >
+        <Image source={assets.cannon} style={styles.player} />
+    </View>
 );
 
 // Lebenspunkte
@@ -47,6 +60,64 @@ const LifeIndicator = ({ lives }: { lives: number }) => (
             />
         ))}
     </View>
+);
+
+// Fortschrittsleiste für Upgrades
+const ProgressBar = ({
+    progress,
+    requiredKills,
+}: {
+    progress: number;
+    requiredKills: number;
+}) => {
+    const percentage = (progress / requiredKills) * 100;
+    return (
+        <View style={styles.progressBarContainer}>
+            <View style={[styles.progressBar, { width: `${percentage}%` }]} />
+        </View>
+    );
+};
+
+// Upgrade-Modal
+const UpgradeModal = ({
+    visible,
+    upgrades,
+    onSelectUpgrade,
+}: {
+    visible: boolean;
+    upgrades: Upgrade[];
+    onSelectUpgrade: (upgrade: Upgrade) => void;
+}) => (
+    <Modal
+        visible={visible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => {}}
+    >
+        <ThemedView style={styles.modalContainer}>
+            <ThemedView style={styles.upgradeModalContent}>
+                <ThemedText style={styles.upgradeTitle}>
+                    Wähle ein Upgrade
+                </ThemedText>
+                <View style={styles.upgradesContainer}>
+                    {upgrades.map((upgrade, index) => (
+                        <Pressable
+                            key={index}
+                            onPress={() => onSelectUpgrade(upgrade)}
+                            style={styles.upgradeButton}
+                        >
+                            <ThemedText style={styles.upgradeName}>
+                                {upgrade.name}
+                            </ThemedText>
+                            <ThemedText style={styles.upgradeDescription}>
+                                {upgrade.description}
+                            </ThemedText>
+                        </Pressable>
+                    ))}
+                </View>
+            </ThemedView>
+        </ThemedView>
+    </Modal>
 );
 
 const GameOverModal = ({
@@ -94,8 +165,8 @@ const GameOverModal = ({
 export default function SpaceInvadersScreen() {
     // Position des Spielers (Tamagotchi)
     const [playerPosition, setPlayerPosition] = useState({
-        x: SCREEN_WIDTH / 2 - 75,
-        y: SCREEN_HEIGHT - 200,
+        x: SCREEN_WIDTH / 2 - 25,
+        y: SCREEN_HEIGHT - BOTTOM_MARGIN - 10,
     });
     const playerPositionRef = React.useRef(playerPosition);
 
@@ -110,6 +181,12 @@ export default function SpaceInvadersScreen() {
     const [lives, setLives] = useState<number>(10);
     const [gameOver, setGameOver] = useState<boolean>(false);
     const [difficultyLevel, setDifficultyLevel] = useState<number>(0);
+    const [progress, setProgress] = useState<number>(0);
+    const [requiredKills, setRequiredKills] = useState<number>(10);
+    const [level, setLevel] = useState<number>(1);
+    const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
+    const [availableUpgrades, setAvailableUpgrades] = useState<Upgrade[]>([]);
+    const [shootInterval, setShootInterval] = useState<number>(1500); // Standard: 1500ms
 
     // PanResponder für Touch-Steuerung
     const panResponder = PanResponder.create({
@@ -118,7 +195,7 @@ export default function SpaceInvadersScreen() {
         onPanResponderMove: (_, gestureState) => {
             const newX = playerPosition.x + gestureState.dx;
             setPlayerPosition({
-                x: Math.max(30, Math.min(newX, SCREEN_WIDTH - 40)),
+                x: Math.max(0, Math.min(newX, SCREEN_WIDTH - 50)),
                 y: playerPosition.y,
             });
         },
@@ -132,6 +209,80 @@ export default function SpaceInvadersScreen() {
     const collisionIntervalRef = useRef<number | null>(null);
     const difficultyIntervalRef = useRef<number | null>(null);
     const difficultySpawnRef = useRef<number | null>(null);
+
+    // Upgrade-Effekte definieren
+    const applyUpgrade = (upgradeId: string) => {
+        switch (upgradeId) {
+            case 'fireRate':
+                setShootInterval((prev) => {
+                    const newInterval = Math.max(500, prev - 300);
+                    console.log(
+                        'Aktuelles Schussintervall:',
+                        newInterval,
+                        'ms',
+                    );
+
+                    return newInterval;
+                });
+                break;
+            default:
+                break;
+        }
+    };
+
+    // Upgrade-Auswahl
+    const handleSelectUpgrade = (upgrade: Upgrade) => {
+        applyUpgrade(upgrade.id);
+        setShowUpgradeModal(false);
+        resumeGame();
+    };
+
+    // Upgrade-Modal öffnen
+    const openUpgradeModal = () => {
+        pauseGame();
+        setShowUpgradeModal(true);
+        // 3 Upgrades für das aktuelle Level generieren
+        const upgrades: Upgrade[] = [
+            {
+                id: 'fireRate',
+                name: 'Schnellere Schussrate',
+                description: 'Verringert den Abstand zwischen den Schüssen',
+                effect: () => applyUpgrade('fireRate'),
+            },
+            {
+                id: 'placeholder1',
+                name: 'Upgrade 2',
+                description: 'Platzhalter für ein zukünftiges Upgrade',
+                effect: () => {},
+            },
+            {
+                id: 'placeholder2',
+                name: 'Upgrade 3',
+                description: 'Platzhalter für ein zukünftiges Upgrade',
+                effect: () => {},
+            },
+        ];
+        setAvailableUpgrades(upgrades);
+    };
+
+    // Fortschritt aktualisieren
+    const incrementProgress = () => {
+        setProgress((prev) => {
+            const newProgress = prev + 1;
+            if (newProgress >= requiredKills) {
+                // Level-Up!
+                setLevel((prevLevel) => {
+                    const newLevel = prevLevel + 1;
+                    setRequiredKills(newLevel + 9); // 10, 12, 15, 18, ... (10 + 2 + 0, 10 + 2 + 1, 10 + 2 + 2, ...)
+                    setProgress(0);
+                    openUpgradeModal();
+                    return newLevel;
+                });
+                return 0;
+            }
+            return newProgress;
+        });
+    };
 
     //Pause / Fortsetzen Logik
     const pauseGame = () => {
@@ -169,13 +320,17 @@ export default function SpaceInvadersScreen() {
         setLasers([]);
         setGameOver(false);
         setDifficultyLevel(0);
+        setProgress(0);
+        setLevel(1);
+        setRequiredKills(10);
+        setShootInterval(1500);
         resumeGame();
     };
 
     // METEORITEN SPAWN LOGIK
     const startSpawnInterval = () => {
         spawnIntervalRef.current = window.setInterval(() => {
-            const randomX = Math.random() * (SCREEN_WIDTH - 30);
+            const randomX = 30 + Math.random() * (SCREEN_WIDTH - 100);
             setMeteorites((prev) => [
                 ...prev,
                 { x: randomX, y: -70, speed: 2 + Math.random() * 2 },
@@ -244,7 +399,7 @@ export default function SpaceInvadersScreen() {
                 }
                 // Neues Spawn-Interval mit dem KORREKTEN Wert starten
                 difficultySpawnRef.current = window.setInterval(() => {
-                    const randomX = Math.random() * (SCREEN_WIDTH - 30);
+                    const randomX = 30 + Math.random() * (SCREEN_WIDTH - 100);
                     setMeteorites((prev) => [
                         ...prev,
                         { x: randomX, y: -70, speed: 2 + Math.random() * 5 },
@@ -265,15 +420,20 @@ export default function SpaceInvadersScreen() {
 
     // LASER AUTO SHOOT
     const startShootInterval = () => {
+        // Altes Intervall löschen (falls vorhanden)
+        if (shootIntervalRef.current) {
+            clearInterval(shootIntervalRef.current);
+        }
+        // Neues Intervall mit aktuellem shootInterval starten
         shootIntervalRef.current = window.setInterval(() => {
             setLasers((prev) => [
                 ...prev,
                 {
-                    x: playerPositionRef.current.x + 7,
-                    y: playerPositionRef.current.y,
+                    x: playerPositionRef.current.x + 25,
+                    y: playerPositionRef.current.y + 25,
                 },
             ]);
-        }, 1500) as unknown as number; // Alle 1.5 Sekunden einen Laser abschießen
+        }, shootInterval) as unknown as number;
     };
 
     useEffect(() => {
@@ -282,7 +442,7 @@ export default function SpaceInvadersScreen() {
             if (shootIntervalRef.current)
                 clearInterval(shootIntervalRef.current);
         };
-    }, []);
+    }, [shootInterval]);
 
     // LASER BEWEGUNGSLOGIK
     const startLaserMoveInterval = () => {
@@ -322,6 +482,7 @@ export default function SpaceInvadersScreen() {
                             newMeteorites.splice(hitMeteoriteIndex, 1);
                             return newMeteorites;
                         });
+                        incrementProgress(); // Fortschritt erhöhen wenn Gegner getroffen wird
                         return false;
                     }
                     return true;
@@ -340,6 +501,8 @@ export default function SpaceInvadersScreen() {
 
     return (
         <ThemedView style={styles.container}>
+            {/* Fortschrittsleiste */}
+            <ProgressBar progress={progress} requiredKills={requiredKills} />
             {/* spielerfigur mit Touch-Steuerung */}
             <View style={styles.gameArea}>
                 <Player
@@ -375,6 +538,12 @@ export default function SpaceInvadersScreen() {
                 ))}
             </View>
 
+            <UpgradeModal
+                visible={showUpgradeModal}
+                upgrades={availableUpgrades}
+                onSelectUpgrade={handleSelectUpgrade}
+            />
+
             <GameOverModal
                 visible={gameOver}
                 onRestart={restartGame}
@@ -393,13 +562,6 @@ const styles = StyleSheet.create({
         flex: 1,
         position: 'relative',
         overflow: 'hidden',
-    },
-    player: {
-        position: 'absolute',
-        width: 10,
-        height: 10,
-        resizeMode: 'contain',
-        transform: [{ scale: 15.0 }],
     },
     ground: {
         position: 'absolute',
@@ -477,6 +639,69 @@ const styles = StyleSheet.create({
         color: colors.text.main,
         fontSize: 18,
         fontWeight: 'bold',
+        textAlign: 'center',
+    },
+    playerHitbox: {
+        position: 'absolute',
+        width: 250, // Größe der "Hitbox" der Kanone
+        height: 250, // Größe der "Hitbox" der Kanone
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(189, 252, 201, 0.2)',
+        borderWidth: 1,
+        borderColor: 'rgba(22, 223, 59, 0.8)',
+    },
+    player: {
+        position: 'absolute',
+        width: 10,
+        height: 10,
+        resizeMode: 'contain',
+        transform: [{ scale: 15.0 }],
+    },
+    progressBarContainer: {
+        height: 10,
+        width: '100%',
+        backgroundColor: colors.background.background,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.green.success300,
+    },
+    progressBar: {
+        height: '100%',
+        backgroundColor: colors.green.success300,
+    },
+    upgradeModalContent: {
+        backgroundColor: colors.background.background,
+        padding: 30,
+        borderRadius: 20,
+        alignItems: 'center',
+        width: '90%',
+    },
+    upgradeTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: colors.text.main,
+        marginBottom: 20,
+    },
+    upgradesContainer: {
+        flexDirection: 'column',
+        gap: 15,
+        width: '100%',
+    },
+    upgradeButton: {
+        padding: 20,
+        backgroundColor: colors.blue.greyBlue,
+        borderRadius: 10,
+        alignItems: 'center',
+    },
+    upgradeName: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+        marginBottom: 5,
+    },
+    upgradeDescription: {
+        fontSize: 14,
+        color: colors.text.secondary,
         textAlign: 'center',
     },
 });
