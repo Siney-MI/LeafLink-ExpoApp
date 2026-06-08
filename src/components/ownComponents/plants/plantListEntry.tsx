@@ -1,5 +1,6 @@
+import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '../../../constants/colors';
 import { Icons } from '../../../constants/icons';
 import { Plant } from '../../../database/types/Plants';
@@ -14,7 +15,24 @@ interface PlantListEntryProp {
 
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isDead = plant.Alive === false;
-    const isOverdue = plant.Days_until_watering <= 0;
+    const isThirsty = plant.Days_until_watering <= 0;
+    const isHungry = plant.Days_until_fertilising <= 0;
+
+    const getTamagotchiHealth = (health: number) => {
+        if (health == 0) {
+            return require('../../../../assets/images/ani/FlockeTot.gif');
+        }
+        if (health <= 2) {
+            return require('../../../../assets/images/ani/FlockeBad.gif');
+        }
+        if (health <= 5) {
+            return require('../../../../assets/images/ani/FlockeSad.gif');
+        }
+        if (health <= 7) {
+            return require('../../../../assets/images/ani/FlockeMeh.gif');
+        }
+        return require('../../../../assets/images/ani/Flocke.gif'); 
+    };
 
 
     return (
@@ -38,38 +56,46 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                             isDead && styles.graveyardImageSection,
                         ]}
                     >
+                        
+                    <View style={styles.centerAnchor}>
                         <Image
                             source={require('../../../../assets/images/userImages/plants/testImage1.png')}
                             alt={plant.Name}
                             style={[styles.plantImage, isDead && { opacity: 0.6 }]}
                         />
-                        <View style={styles.tamagotchiContainer}>
+                        <View style={styles.tamagotchiWrapper}>
+                            <View style={styles.tamagotchiBackground} />
                         <Image
-                            source={
-                                isDead
-                                    ? require('../../../../assets/images/userImages/tamagotchi/totTamagotchi1.png')
-                                    : require('../../../../assets/images/userImages/tamagotchi/testTamagotchi1.png')
-                            }
+                            source={getTamagotchiHealth(plant.Health)}
                             alt="Tamagotchi"
-                            style={
-                                styles.tamagotchiImage}
+                            style={styles.tamagotchiImage}
+                            contentFit='contain'
                         >
                         </Image>
 
-                        {isOverdue && !isDead && (
-                            <View style={styles.warningIconBadge}>
-                                <Text style={{ fontSize: 12 }}>
+                        </View>
+                    </View>
+
+                     {isHungry && !isDead && (
+                            <View style={styles.warningIconHungry}>
                                     <Icons.warning.Lib
                                         name={Icons.warning.name}
                                         size={18}
-                                        color={colors.green.success300}
+                                        color={colors.error.red}
                                     />
-                                </Text>
                             </View>
                         )}
 
-                    </View>
-                     </View>
+                         {isThirsty && !isDead && (
+                            <View style={styles.warningIconThirsty}>
+                                    <Icons.waterAlert.Lib
+                                        name={Icons.waterAlert.name}
+                                        size={20}
+                                        color={colors.blue.blue}
+                                    />
+                            </View>
+                        )}
+                            </View>
 
                     <Heading size="md" className="mb-1">
                         {plant.Name}
@@ -86,7 +112,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                     >
                         {isDead
                             ? 'Rest in Peace'
-                            : `Watering in: ${plant.Days_until_watering} Days`}
+                            : `In ${plant.Days_until_watering} Tagen gießen`}
                     </Text>
                     <Text style={styles.rightText} size="sm">
                         Level: {plant.Level}
@@ -122,11 +148,18 @@ const styles = StyleSheet.create({
         padding: 16,
         height: 140,
         justifyContent: 'center',
-        position: 'relative',
     },
     
     graveyardImageSection: {
         backgroundColor: colors.background.white,
+    },
+
+    centerAnchor: {
+        alignItems: 'center', 
+        justifyContent: 'center',
+        position: 'relative',
+        width: 90,
+        height: 90,
     },
 
     plantImage: {
@@ -135,132 +168,74 @@ const styles = StyleSheet.create({
         borderRadius: 45,
         backgroundColor: colors.background.white,
     },
-    tamagotchiContainer: {
+
+    tamagotchiWrapper: {
         position: 'absolute',
-        bottom: 10,
-        right: 15,
-        padding: 4,
-    },
-    tamagotchiImage: {
-        width: 50,
-        height: 50,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: colors.background.white,
-    },
-    warningIconBadge: {
-        position: 'absolute',
-        bottom: 12,
-        left: 12,
-        backgroundColor: colors.background.white,
-        borderRadius: 12,
-        padding: 4,
-    },
-    contentSection: {
-        flexDirection: 'row',
-        padding: 16,
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-    },
-    infoColumn: {
-        flex: 1,
-        paddingRight: 8,
-    },
-    plantName: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#1A1A1A',
-        marginBottom: 2,
-    },
-    scientificName: {
-        fontSize: 13,
-        fontStyle: 'italic',
-        color: colors.text.secondary,
-        marginBottom: 8,
-    },
-    metaRow: {
-        flexDirection: 'row',
+        left: 65,
+        top: -30,
+        width: 150,
+        height: 150,
+        zIndex: 10,
+        justifyContent: 'center', 
         alignItems: 'center',
-        marginBottom: 4,
-    },
-    metaText: {
-        fontSize: 12,
-        color: colors.text.secondary,
-    },
-    actionColumn: {
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        height: '100%',
-        minHeight: 75,
-    },
-    statusBadge: {
-        paddingHorizontal: 10,
-        paddingVertical: 6,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginBottom: 8,
-    },
-    badgeOverdue: {
-        backgroundColor: '#FADBD8',
-    },
-    badgeOk: {
-        backgroundColor: '#E8F8F5',
-    },
-    badgeDead: {
-        backgroundColor: '#E5E7E9',
-    },
-    badgeText: {
-        fontSize: 12,
-        fontWeight: '600',
-    },
-    actionButton: {
-        backgroundColor: '#AEE2FF',
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 12,
-        width: 110,
-        alignItems: 'center',
-    },
-    actionButtonText: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#004A7C',
     },
 
-    text: {
-        color: '#171717',
+    tamagotchiBackground: {
+        position: 'absolute',
+        width: 70,
+        height: 80,
+        borderRadius: 34,
+        backgroundColor: '#ffffff',
+        elevation: 2,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 3,
+        marginTop: -10,
+        top: 58,
+        left: 31,
     },
+
+    tamagotchiImage: {
+        width: 150,
+        height: 150,
+    },
+    warningIconHungry: {
+        position: 'absolute',
+        bottom: 16,
+        left: 50,
+        backgroundColor: colors.orange.orange100,
+        borderRadius: 15,
+        padding: 4,
+        elevation: 2,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.5,
+
+    },
+    warningIconThirsty: {
+        position: 'absolute',
+        bottom: 16,
+        left: 16,
+        backgroundColor: colors.blue.pastelBlue,
+        borderRadius: 15,
+        padding: 4,
+        elevation: 2,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.5,
+
+    },
+  
     italicText: {
-        color: '#171717',
+        color: colors.text.secondary,
         fontStyle: 'italic',
     },
     rightText: {
-        color: '#171717',
+        color: colors.text.secondary,
         textAlign: 'right',
-    },
-    imagesContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        backgroundColor: '#CADFC7',
-        overflow: 'hidden',
-        height: 150,
-    },
-    imageContainer: {
-        justifyContent: 'flex-end',
-        overflow: 'hidden',
-    },
-    profileImage: {
-        height: 100,
-        width: 100,
-        borderRadius: 100,
-    },
-    rectangleImage: {
-        resizeMode: 'contain',
-        // height: 100,
-        width: '66%',
-        borderTopRightRadius: 8,
     },
 
     graveyardText: {
