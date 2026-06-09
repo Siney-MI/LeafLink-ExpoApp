@@ -17,6 +17,7 @@ import {
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 import { Amber } from '../../utils/renderTamagotchi';
+import saveAmber from './saveAmber';
 
 type QuestionItem = DocumentData & {
     question?: string;
@@ -161,7 +162,7 @@ export default function MillionaireScreen(
     };
 
     const handleFinish = () => {
-        //TODO: Bärenstein Household gutschreiben
+        saveAmber(baerenstein);
         router.back();
     };
 
