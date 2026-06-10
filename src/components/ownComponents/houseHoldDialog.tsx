@@ -1,4 +1,3 @@
-import { HouseholdService } from '@/services/households/householdService';
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
@@ -11,6 +10,7 @@ import {
     View,
 } from 'react-native';
 import { colors } from '../../constants/colors';
+import { HouseholdService } from '../../services/households/householdService';
 
 interface Props {
     isVisible: boolean;

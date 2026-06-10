@@ -140,4 +140,29 @@ export const HouseholdService = {
 
         return houseData;
     },
+
+    async getCurrentHousehold(): Promise<{
+        id: string;
+        name: string;
+    } | null> {
+        const data = await AsyncStorage.getItem('@currentHousehold');
+
+        if (!data) return null;
+
+        try {
+            return JSON.parse(data);
+        } catch {
+            return null;
+        }
+    },
+
+    async getCurrentHouseholdId(): Promise<string | null> {
+        const household = await this.getCurrentHousehold();
+        return household?.id ?? null;
+    },
+
+    async getCurrentHouseholdName(): Promise<string | null> {
+        const household = await this.getCurrentHousehold();
+        return household?.name ?? null;
+    },
 };
