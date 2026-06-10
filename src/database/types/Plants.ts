@@ -1,4 +1,5 @@
 import { Timestamp } from '@react-native-firebase/firestore';
+import { Tamagotchi } from './Tamagotchi';
 
 export type Plant = {
     id: string;
@@ -17,6 +18,8 @@ export type Plant = {
     Name: string;
     Room_position: string;
     Species: string;
+    householdId: string;
     cloudinaryFlowerURL: string;
     cloudinaryLeafURL: string;
+    tamagotchi: Tamagotchi;
 };
