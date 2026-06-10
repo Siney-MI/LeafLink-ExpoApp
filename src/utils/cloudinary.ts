@@ -6,7 +6,7 @@ export async function compressImage(uri: string): Promise<string> {
         const result = await ImageManipulator.manipulateAsync(
             uri,
             [{ resize: { width: 1024 } }], // hoehe berechnet sich automatisch :)
-            { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG }
+            { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG },
         );
         return result.uri;
     } catch (error) {
@@ -17,9 +17,8 @@ export async function compressImage(uri: string): Promise<string> {
 
 export async function uploadImageToCloudinary(
     imageURI: string,
-    retries: number = 2 // bei fehler automatisch x-mal neu versuchen, falls unstable internet
+    retries: number = 2, // bei fehler automatisch x-mal neu versuchen, falls unstable internet
 ): Promise<string> {
-
     // bild komprimieren
     imageURI = await compressImage(imageURI);
 
@@ -82,18 +81,17 @@ export async function uploadImageToCloudinary(
                 return '';
             }
 
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await new Promise((resolve) => setTimeout(resolve, 1000));
         }
     }
-
 
     return '';
 }
 
 export async function uploadMultipleImages(
-    uris: (string | undefined | null)[]
+    uris: (string | undefined | null)[],
 ): Promise<string[]> {
-    const uploadUris = uris.map(uri => {
+    const uploadUris = uris.map((uri) => {
         if (uri) {
             return uploadImageToCloudinary(uri);
         } else {
@@ -103,14 +101,14 @@ export async function uploadMultipleImages(
 
     const results = await Promise.allSettled(uploadUris);
 
-    return results.map(result => {
+    return results.map((result) => {
         if (result.status === 'fulfilled') {
             return result.value || '';
         } else {
             console.error(result.reason);
             return '';
         }
-    })
+    });
 }
 
 export async function fetchImageFromCloudinary(url: string) {

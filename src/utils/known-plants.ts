@@ -86,7 +86,7 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
     const userDoc = await getDoc(knownPlantDocRef);
     const userDocData = userDoc.data();
 
-    var missingAttributes: string[] = [];
+    let missingAttributes: string[] = [];
 
     if (!userDocData) {
         return;
@@ -116,10 +116,8 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
         missingAttributes.push('soil_type');
     }
 
-    const geminiResult = await rerunGeminiPlantCareInfo(missingAttributes, userDocData.species);
-
-    
-
-
-
+    const geminiResult = await rerunGeminiPlantCareInfo(
+        missingAttributes,
+        userDocData.species,
+    );
 }

@@ -118,153 +118,182 @@ export default function Camera() {
         return (
             <View style={styles.containerPicture}>
                 <View style={styles.topSectionWrapper}>
-                <View style={styles.previewSection}>
-                    <View style={styles.imageCardShadow}>
-                <View style={styles.containerTwoImages}>
-                    <Image
-                        source={uriLeaf}
-                        contentFit="cover"
-                        style={styles.imageContainer}
-                    />
+                    <View style={styles.previewSection}>
+                        <View style={styles.imageCardShadow}>
+                            <View style={styles.containerTwoImages}>
+                                <Image
+                                    source={uriLeaf}
+                                    contentFit="cover"
+                                    style={styles.imageContainer}
+                                />
 
-                    {/* render a second image when user took a picture of the flower */}
-                    {uriFlower && (
-                        <Image
-                            source={uriFlower}
-                            contentFit="cover"
-                            style={styles.imageContainer}
-                        />
-                    )}
-                </View>
-            </View>
+                                {/* render a second image when user took a picture of the flower */}
+                                {uriFlower && (
+                                    <Image
+                                        source={uriFlower}
+                                        contentFit="cover"
+                                        style={styles.imageContainer}
+                                    />
+                                )}
+                            </View>
+                        </View>
 
-                <Text style={styles.previewContextText}>
-                    {uriFlower ? 'Beide Bilder aufgenommen 🌷' : 'Nur Blattbild aufgenommen 🌱'}
-                </Text>
-            </View>
-
-            <View style={[styles.buttonGroupContainer, { marginBottom: insets.bottom + 10 }]}>
-            <Link
-                href={{
-                    pathname: '../../camera/addPlant',
-                    params: { uriLeaf: uriLeaf, uriFlower: uriFlower },
-                }}
-                    push
-                    asChild
-                >
-                    <Pressable
-                        style={StyleSheet.flatten([
-                            styles.optionRow,
-                            styles.primaryButton,
-                        ])}
-                    >
-                        <Text style={[styles.buttonTitle, styles.primaryButtonText]}>
-                            {!uriFlower ? 'Ohne Blüte fortfahren' : 'Weiter zu den Details'}
+                        <Text style={styles.previewContextText}>
+                            {uriFlower
+                                ? 'Beide Bilder aufgenommen 🌷'
+                                : 'Nur Blattbild aufgenommen 🌱'}
                         </Text>
-                         <Icons.arrowRight.Lib
-                                name="arrow-right"
-                                size={22}
-                                color={colors.background.white}
-                                style={styles.rightIcon}
-                            />
-                    </Pressable>
-                </Link>
+                    </View>
 
-                    {/* reset the uri depending on which picture the user took --> leafs or flower */}
-                    {!uriFlower ? (
-                        // uriFlower is null so user retake a picture of the leafs
-                        <>
+                    <View
+                        style={[
+                            styles.buttonGroupContainer,
+                            { marginBottom: insets.bottom + 10 },
+                        ]}
+                    >
+                        <Link
+                            href={{
+                                pathname: '../../camera/addPlant',
+                                params: {
+                                    uriLeaf: uriLeaf,
+                                    uriFlower: uriFlower,
+                                },
+                            }}
+                            push
+                            asChild
+                        >
                             <Pressable
-                                style={[
-                                    styles.optionRow, styles.secondaryButton]}
-                                onPress={() => {
-                                    setUriLeaf(null);
-                                    setShowPictures(false);
-                                }}
+                                style={StyleSheet.flatten([
+                                    styles.optionRow,
+                                    styles.primaryButton,
+                                ])}
                             >
-                                
-                                <Text style={styles.buttonTitle}>
-                                    Blatt neu fotografieren
+                                <Text
+                                    style={[
+                                        styles.buttonTitle,
+                                        styles.primaryButtonText,
+                                    ]}
+                                >
+                                    {!uriFlower
+                                        ? 'Ohne Blüte fortfahren'
+                                        : 'Weiter zu den Details'}
                                 </Text>
-                                 <Icons.retake.Lib
+                                <Icons.arrowRight.Lib
+                                    name="arrow-right"
+                                    size={22}
+                                    color={colors.background.white}
+                                    style={styles.rightIcon}
+                                />
+                            </Pressable>
+                        </Link>
+
+                        {/* reset the uri depending on which picture the user took --> leafs or flower */}
+                        {!uriFlower ? (
+                            // uriFlower is null so user retake a picture of the leafs
+                            <>
+                                <Pressable
+                                    style={[
+                                        styles.optionRow,
+                                        styles.secondaryButton,
+                                    ]}
+                                    onPress={() => {
+                                        setUriLeaf(null);
+                                        setShowPictures(false);
+                                    }}
+                                >
+                                    <Text style={styles.buttonTitle}>
+                                        Blatt neu fotografieren
+                                    </Text>
+                                    <Icons.retake.Lib
                                         name={Icons.retake.name}
                                         size={22}
                                         color={colors.text.secondary}
                                         style={styles.rightIcon}
                                     />
-                            </Pressable>
+                                </Pressable>
 
-                            {/* When the user took a picture of the leaf he can now take a picture of the flower */}
-                            <Pressable
-                                style={[
-                                    styles.optionRow,styles.secondaryButton]}
-                                onPress={() => setShowPictures(false)}
-                            >
-                                <Text style={styles.buttonTitle}>
-                                    Blüte fotografieren
-                                </Text>
-                                  <Icons.camera.Lib
+                                {/* When the user took a picture of the leaf he can now take a picture of the flower */}
+                                <Pressable
+                                    style={[
+                                        styles.optionRow,
+                                        styles.secondaryButton,
+                                    ]}
+                                    onPress={() => setShowPictures(false)}
+                                >
+                                    <Text style={styles.buttonTitle}>
+                                        Blüte fotografieren
+                                    </Text>
+                                    <Icons.camera.Lib
                                         name={Icons.camera.name}
                                         size={22}
                                         color={colors.text.secondary}
                                         style={styles.rightIcon}
                                     />
-                            </Pressable>
-                        </>
-                    ) : (
-                        // the user took a picture of the flower --> now he can retake the flower-picture or start from the beginning
-                        <>
-                            <Pressable
-                                style={[
-                                    styles.optionRow, styles.secondaryButton]}
-                                onPress={() => {
-                                    setUriFlower(null);
-                                    setShowPictures(false);
-                                }}
-                            >
-                                <Text style={styles.buttonTitle}>
-                                    Blüte neu aufnehmen
-                                </Text>
-                                <Icons.retake.Lib 
-                                    name={Icons.retake.name}
-                                    size={22}
-                                    color={colors.text.secondary}
-                                    style={styles.rightIcon}
-                                />
-                            </Pressable>
+                                </Pressable>
+                            </>
+                        ) : (
+                            // the user took a picture of the flower --> now he can retake the flower-picture or start from the beginning
+                            <>
+                                <Pressable
+                                    style={[
+                                        styles.optionRow,
+                                        styles.secondaryButton,
+                                    ]}
+                                    onPress={() => {
+                                        setUriFlower(null);
+                                        setShowPictures(false);
+                                    }}
+                                >
+                                    <Text style={styles.buttonTitle}>
+                                        Blüte neu aufnehmen
+                                    </Text>
+                                    <Icons.retake.Lib
+                                        name={Icons.retake.name}
+                                        size={22}
+                                        color={colors.text.secondary}
+                                        style={styles.rightIcon}
+                                    />
+                                </Pressable>
 
-                            <Pressable
-                                style={[
-                                    styles.optionRow, styles.secondaryButton]}
-                                onPress={() => {
-                                    setUriLeaf(null);
-                                    setUriFlower(null);
-                                    setShowPictures(false);
-                                }}
-                            >
-                                <Text style={styles.buttonTitle}>
-                                    Alles zurücksetzen
-                                </Text>
-                                <Icons.magnifyScan.Lib
-                                    name="refresh"
-                                    size={22}
-                                    color={colors.text.secondary}
-                                    style={styles.rightIcon}
-                                />
-                            </Pressable>
-                        </>
-                    )}
+                                <Pressable
+                                    style={[
+                                        styles.optionRow,
+                                        styles.secondaryButton,
+                                    ]}
+                                    onPress={() => {
+                                        setUriLeaf(null);
+                                        setUriFlower(null);
+                                        setShowPictures(false);
+                                    }}
+                                >
+                                    <Text style={styles.buttonTitle}>
+                                        Alles zurücksetzen
+                                    </Text>
+                                    <Icons.magnifyScan.Lib
+                                        name="refresh"
+                                        size={22}
+                                        color={colors.text.secondary}
+                                        style={styles.rightIcon}
+                                    />
+                                </Pressable>
+                            </>
+                        )}
                     </View>
                 </View>
 
-                    <View style={[styles.gifWrapper, { marginBottom: insets.bottom + 5 }]}>
-                        <Image
-                            source={require('../../../assets/images/ani/cherry.gif')}
-                            style={styles.gifStyle}
-                            contentFit="contain"
-                        />
-                    </View>
+                <View
+                    style={[
+                        styles.gifWrapper,
+                        { marginBottom: insets.bottom + 5 },
+                    ]}
+                >
+                    <Image
+                        source={require('../../../assets/images/ani/cherry.gif')}
+                        style={styles.gifStyle}
+                        contentFit="contain"
+                    />
                 </View>
+            </View>
         );
     };
 
@@ -406,7 +435,6 @@ const styles = StyleSheet.create({
     previewSection: {
         alignItems: 'center',
         marginTop: 20,
-   
     },
     imageCardShadow: {
         backgroundColor: colors.background.white,
@@ -462,8 +490,7 @@ const styles = StyleSheet.create({
         maxWidth: 340,
         alignSelf: 'center',
     },
-   
-    
+
     primaryButton: {
         backgroundColor: colors.green.success300,
         shadowColor: colors.green.success300,
@@ -584,5 +611,4 @@ const styles = StyleSheet.create({
         height: 140,
         marginTop: 5,
     },
-  
 });

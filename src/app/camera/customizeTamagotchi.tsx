@@ -106,17 +106,16 @@ export default function CustomizeTamagotchi() {
         contrast(currentContrast),
     );
 
-     const vaseUrls = [
+    const vaseUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
         },
-
     ];
 
     const Vase1 = () => (
@@ -148,8 +147,6 @@ export default function CustomizeTamagotchi() {
             contentFit="contain"
         />
     );
-
-    
 
     /////////// plants //////////////////
 
@@ -458,8 +455,6 @@ export default function CustomizeTamagotchi() {
         setCurrentMouthUrl(mouthUrls[newIndex].uri);
     }
 
-   
-
     function handleChangeHat() {
         //console.log('Hut wechseln');
         const newIndex = (hatIndex + 1) % hats.length;
@@ -476,7 +471,6 @@ export default function CustomizeTamagotchi() {
         setCurrentGlasses(glasses[newIndex]());
     }
 
-
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
         cloudinaryLeafURL: string;
@@ -484,10 +478,8 @@ export default function CustomizeTamagotchi() {
     }> {
         // laedt beide bilder gleichzeitig hoch,
         // falls uriFlower undefined ist -> gibt an der 2. stelle automatisch einen leeren string zurueck
-        const [cloudinaryLeafURL, cloudinaryFlowerURL] = await uploadMultipleImages([
-            params.uriLeaf,
-            params.uriFlower,
-        ]);
+        const [cloudinaryLeafURL, cloudinaryFlowerURL] =
+            await uploadMultipleImages([params.uriLeaf, params.uriFlower]);
 
         return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }

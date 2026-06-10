@@ -74,7 +74,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
         }
         console.log(response.text);
 
-        var responseJson = JSON.parse(response.text);
+        let responseJson = JSON.parse(response.text);
 
         // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
         if (
@@ -141,12 +141,11 @@ async function validatePlantCareInfo(responseText: string): Promise<boolean> {
     return rerunProps.length >= 1;
 }
 
-
 export async function rerunGeminiPlantCareInfo(
     missingAttributes: string[],
     species: string,
 ): Promise<string> {
-    var propString: string = '';
+    let propString: string = '';
     missingAttributes.forEach((missingAttribute) => {
         propString.concat(missingAttribute);
     });
