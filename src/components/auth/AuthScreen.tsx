@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import {
     Image,
+    KeyboardAvoidingView,
+    Platform,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
     View,
 } from 'react-native';
 import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { TutorialIntroDialog } from '../ownComponents/tutorial/TutorialIntroDialog';
 import { TutorialScreen } from '../ownComponents/tutorial/TutorialScreen';
@@ -23,6 +27,8 @@ export default function AuthScreen() {
     const [isRegistering, setIsRegistering] = useState(false);
     const [showTutorialDialog, setShowTutorialDialog] = useState(true);
     const [showTutorialScreen, setShowTutorialScreen] = useState(false);
+    const [showToast, setShowToast] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleDeclineTutorial = () => {
         setShowTutorialDialog(false);
@@ -58,8 +64,19 @@ export default function AuthScreen() {
         return password.length >= 6;
     };
 
+    const currentIcon = showPassword ? Icons.eyeShown : Icons.eyeHidden ;
+
     return (
-        <View style={styles.global}>
+        <KeyboardAvoidingView   
+        style={styles.globalKeyboard}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+        <ScrollView
+                style={styles.scrollViewWrapper} 
+                contentContainerStyle={styles.scrollContainer}
+                showsVerticalScrollIndicator={false} //damit dieser graue scroll balken nicht angezeigt wird
+                keyboardShouldPersistTaps="handled" //bestimmt wie das ScrollView auf Berührungen reagiert, wenn die Tastatur sichtbar ist.
+            >
             <View style={styles.loginContainer}>
                 <View style={styles.header}>
                     <Image
@@ -92,25 +109,53 @@ export default function AuthScreen() {
                     keyboardType="email-address"
                     style={styles.inputStyle}
                 />
+                
+                <View style={styles.passwordInputContainer}>
                 <TextInput
                     placeholder="Passwort"
                     placeholderTextColor={textColor2}
                     value={pass}
                     onChangeText={setPass}
-                    secureTextEntry
-                    style={styles.inputStyle}
+                    secureTextEntry={!showPassword}
+                    style={styles.passwordTextInput}
                 />
 
+                <Pressable 
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.iconStyle}
+                >
+                    <currentIcon.Lib
+                        name={currentIcon.name} 
+                        size={22} 
+                        color={colors.text.secondary} 
+                    />
+                </Pressable>
+                </View>
+
+
                 {isRegistering && (
+                <View style={styles.passwordInputContainer}>
                     <TextInput
                         placeholder="Passwort bestätigen"
                         placeholderTextColor={textColor2}
                         value={passConfirm}
                         onChangeText={setPassConfirm}
-                        secureTextEntry
-                        style={styles.inputStyle}
+                        secureTextEntry={!showPassword}
+                    style={styles.passwordTextInput}
+                    /> 
+
+                 <Pressable 
+                    onPress={() => setShowPassword(!showPassword)}
+                    style={styles.iconStyle}
+                >
+                    <currentIcon.Lib
+                        name={currentIcon.name} 
+                        size={22} 
+                        color={colors.text.secondary} 
                     />
-                )}
+                </Pressable>
+                </View>
+                 )}
 
                 {!isRegistering && (
                     <View style={styles.forgotPasswordContainer}>
@@ -219,6 +264,7 @@ export default function AuthScreen() {
                     </Text>
                 )}
             </View>
+            </ScrollView>
 
             {toast && (
                 <View style={styles.toastOverlay}>
@@ -236,7 +282,7 @@ export default function AuthScreen() {
                 visible={showTutorialScreen}
                 onClose={handleCloseTutorial}
             />
-        </View>
+        </KeyboardAvoidingView>
     );
 }
 
@@ -244,14 +290,18 @@ const styles = StyleSheet.create({
     global: {
         flex: 1,
         backgroundColor: colors.background.white,
+    },
+    scrollContainer: {
+        flexGrow: 1,
         paddingHorizontal: 30,
-        paddingTop: 60,
+        paddingTop: 10,
         paddingBottom: 20,
+        backgroundColor: colors.background.background,
     },
     loginContainer: {
         paddingHorizontal: 30,
-        paddingTop: 50,
-        paddingBottom: 30,
+        paddingTop: 0,
+        paddingBottom: 5,
         justifyContent: 'center',
     },
     header: {
@@ -259,9 +309,8 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     logo: {
-        width: 270,
-        height: 270,
-        resizeMode: 'contain',
+        width: 240,
+        height: 240,
     },
     title: {
         fontSize: 36,
@@ -273,7 +322,7 @@ const styles = StyleSheet.create({
     sectionLabel: {
         textAlign: 'center',
         color: colors.text.secondary,
-        marginBottom: 20,
+        marginBottom: 10,
         fontSize: 20,
         fontWeight: '500',
     },
@@ -293,7 +342,7 @@ const styles = StyleSheet.create({
         padding: 18,
         alignItems: 'center',
         marginTop: 10,
-        marginBottom: 10,
+        marginBottom: 20,
     },
     buttonText: {
         color: colors.background.white,
@@ -312,7 +361,7 @@ const styles = StyleSheet.create({
         padding: 15,
         width: '100%',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 15,
     },
     toastOverlay: {
         position: 'absolute',
@@ -326,18 +375,46 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     toastText: {
-        color: '#fff',
+        color: colors.background.white,
         fontWeight: 'bold',
         textAlign: 'center',
     },
     forgotPasswordContainer: {
         width: '100%',
-        alignItems: 'center',
-        marginBottom: 20,
+        alignItems: 'flex-start',
+        marginBottom: 15,
     },
     forgotPasswordText: {
         color: colors.green.success300,
         fontSize: 14,
         fontWeight: '600',
     },
+    passwordInputContainer: {
+        flexDirection: 'row', 
+        borderWidth: 1,
+        borderRadius: 12,
+        borderColor: colors.green.detailA,
+        backgroundColor: colors.background.white,
+        marginBottom: 15,
+    },
+    passwordTextInput: {
+        flex: 1,
+        padding: 15,
+        color: colors.text.main,
+        fontSize: 16,
+    },
+
+    iconStyle: {
+        paddingHorizontal: 15,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    globalKeyboard: {
+        flex: 1,
+    },
+    scrollViewWrapper: {
+        flex: 1,
+        backgroundColor: colors.background.background,
+    },
+
 });
