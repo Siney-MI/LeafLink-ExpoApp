@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
+import { uploadMultipleImages } from '../../utils/cloudinary';
 
 import Slider from '@react-native-community/slider';
 import {
@@ -106,6 +106,19 @@ export default function CustomizeTamagotchi() {
         contrast(currentContrast),
     );
 
+     const vaseUrls = [
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png'
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png'
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png'
+        },
+
+    ];
+
     const Vase1 = () => (
         <Image
             source={{
@@ -136,7 +149,24 @@ export default function CustomizeTamagotchi() {
         />
     );
 
+    
+
     /////////// plants //////////////////
+
+    const plantUrls = [
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+        },
+    ];
 
     const bonsai = () => (
         <Image
@@ -210,6 +240,18 @@ export default function CustomizeTamagotchi() {
 
     ////////// eyes //////////////////
 
+    const eyesUrls = [
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
+        },
+    ];
+
     const eyes1 = () => (
         <Image
             source={{
@@ -253,6 +295,15 @@ export default function CustomizeTamagotchi() {
     );
 
     ////////////////// mouths //////////////////
+
+    const mouthUrls = [
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+        },
+    ];
 
     const mouth1 = () => (
         <Image
@@ -331,6 +382,9 @@ export default function CustomizeTamagotchi() {
     const emptyElement = () => <View />;
 
     const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
+    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(
+        vaseUrls[0].uri,
+    );
     const [vaseIndex, setVaseIndex] = useState<number>(0);
 
     const [currentHat, setCurrentHat] =
@@ -343,13 +397,22 @@ export default function CustomizeTamagotchi() {
 
     const [currentPlant, setCurrentPlant] =
         useState<React.JSX.Element>(bonsai());
+    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(
+        plantUrls[0].uri,
+    );
     const [plantIndex, setPlantIndex] = useState<number>(0);
 
     const [currentEyes, setCurrentEyes] = useState<React.JSX.Element>(eyes1());
+    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(
+        eyesUrls[0].uri,
+    );
     const [eyesIndex, setEyesIndex] = useState<number>(0);
 
     const [currentMouth, setCurrentMouth] =
         useState<React.JSX.Element>(mouth1());
+    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(
+        mouthUrls[0].uri,
+    );
     const [mouthIndex, setMouthIndex] = useState<number>(0);
 
     const vases = [Vase1, Vase2, Vase3];
@@ -365,6 +428,7 @@ export default function CustomizeTamagotchi() {
         setVaseIndex(newIndex);
         //console.log('Neuer Vase Index: ' + newIndex);
         setCurrentVase(vases[newIndex]());
+        setCurrentVaseUrl(vaseUrls[newIndex].uri);
     }
 
     function handleChangePlant() {
@@ -373,6 +437,7 @@ export default function CustomizeTamagotchi() {
         setPlantIndex(newIndex);
         //console.log('Neuer Pflanzen Index: ' + newIndex);
         setCurrentPlant(plants[newIndex]());
+        setCurrentPlantUrl(plantUrls[newIndex].uri);
     }
 
     function handleChangeEyes() {
@@ -381,6 +446,7 @@ export default function CustomizeTamagotchi() {
         setEyesIndex(newIndex);
         //console.log('Neuer Augen Index: ' + newIndex);
         setCurrentEyes(eyes[newIndex]());
+        setCurrentEyesUrl(eyesUrls[newIndex].uri);
     }
 
     function handleChangeMouth() {
@@ -389,7 +455,10 @@ export default function CustomizeTamagotchi() {
         setMouthIndex(newIndex);
         //console.log('Neuer Mund Index: ' + newIndex);
         setCurrentMouth(mouths[newIndex]());
+        setCurrentMouthUrl(mouthUrls[newIndex].uri);
     }
+
+   
 
     function handleChangeHat() {
         //console.log('Hut wechseln');
@@ -406,6 +475,7 @@ export default function CustomizeTamagotchi() {
         //console.log('Neuer Brillen Index: ' + newIndex);
         setCurrentGlasses(glasses[newIndex]());
     }
+
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
@@ -456,15 +526,10 @@ export default function CustomizeTamagotchi() {
                 cloudinaryLeafURL: cloudinaryLeafURL,
                 cloudinaryFlowerURL: cloudinaryFlowerURL,
                 tamagotchi: {
-                    bodyShape: skipCustomization ? 'Rund' : 'Rund', // körperform vorerst raus genommen und durch pixellayers ersetzt
-                    leafShape: skipCustomization ? 'Normal' : 'leafShape', //blattform vorerst raus genommen und durch pixellayers ersetzt
-                    potShape: skipCustomization ? 'Klassisch' : 'Klassisch', //topfform vorerst raus genommen und durch pixellayers ersetzt
-                    bodyColor: skipCustomization
-                        ? colors.green.success300
-                        : colors.green.success300, //körperfarbe vorerst raus genommen und durch pixellayers ersetzt
-                    potColor: skipCustomization
-                        ? colors.error.brown
-                        : colors.error.brown, //potfarbe vorerst raus genommen und durch pixellayers ersetzt
+                    vaseUrl: currentVaseUrl,
+                    bodyUrl: currentPlantUrl,
+                    eyesUrl: currentEyesUrl,
+                    mouthUrl: currentMouthUrl,
                 },
             });
 

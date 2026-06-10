@@ -26,6 +26,7 @@ export const Icons = {
     waterAlert: { Lib: MaterialCommunityIcons, name: 'water-alert-outline' },
     filter: { Lib: Feather, name: 'filter' },
     location: { Lib: Entypo, name: 'location-pin' },
+    delete: { Lib: MaterialCommunityIcons, name: 'delete' },
     weather: { Lib: FontAwesome5, name: 'cloud-sun' },
     watering: { Lib: FontAwesome5, name: 'hand-holding-water' },
     thumbnails: { Lib: Foundation, name: 'thumbnails' },

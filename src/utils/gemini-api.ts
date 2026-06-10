@@ -1,5 +1,14 @@
 import { GoogleGenAI } from '@google/genai';
 
+export interface PlantCareInfo {
+    water_d: number;
+    fert_d: number;
+    repot_d: number;
+    light_percentage: number;
+    room_position: string;
+    soil_type: string;
+}
+
 // The client gets the API key from the environment variable `GEMINI_API_KEY`.
 const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
@@ -9,20 +18,36 @@ if (!apiKey) {
 
 const ai = new GoogleGenAI({ apiKey });
 
-export async function main() {
-    const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
-        contents: 'Explain how AI works in a few words',
-    });
-    console.log(response.text);
+export async function getPlantCareInfo(
+    plantName: string,
+): Promise<PlantCareInfo> {
+    const generatedPlantCareInfo = await generatePlantCareInfo(plantName);
+
+    console.log('Got generated Result: ' + generatedPlantCareInfo);
+
+    const validateResult = await validatePlantCareInfo(generatedPlantCareInfo);
+
+    if (!validateResult) {
+        const rerunResult: PlantCareInfo = await getPlantCareInfo(plantName);
+
+        return rerunResult;
+    } else {
+        const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
+
+        const result: PlantCareInfo = {
+            water_d: generatedPlantCareInfoJson.water_d,
+            fert_d: generatedPlantCareInfoJson.fert_d,
+            repot_d: generatedPlantCareInfoJson.repot_d,
+            light_percentage: generatedPlantCareInfoJson.light_percentage,
+            room_position: generatedPlantCareInfoJson.room_position,
+            soil_type: generatedPlantCareInfoJson.soil_type,
+        };
+
+        return result;
+    }
 }
 
-export async function getPlantCareInfo(plantName: string): Promise<{
-    water_d: number;
-    fert_d: number;
-    repot_d: number;
-    light_percentage: number;
-}> {
+async function generatePlantCareInfo(plantName: string): Promise<any> {
     const config = {
         responseMimeType: 'application/json',
     };
@@ -32,7 +57,7 @@ export async function getPlantCareInfo(plantName: string): Promise<{
             role: 'user',
             parts: [
                 {
-                    text: `JSON only. No strings. Provide care for ${plantName}. Keys: "water_d", "fert_d", "repot_d", "light_percentage".`,
+                    text: `JSON only. Provide care for ${plantName}. Keys: "water_d" (number), "fert_d" (number), "repot_d" (number), "light_percentage" (number), "room_position" (string), "soil_type" (string)`,
                 },
             ],
         },
@@ -49,14 +74,106 @@ export async function getPlantCareInfo(plantName: string): Promise<{
         }
         console.log(response.text);
 
-        const responseJson = JSON.parse(response.text);
-        const water_d: number = responseJson.water_d;
-        const fert_d: number = responseJson.fert_d;
-        const repot_d: number = responseJson.repot_d;
-        const light_percentage: number = responseJson.light_percentage;
+        var responseJson = JSON.parse(response.text);
+
+        // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
+        if (
+            Number.isNaN(Number(responseJson.water_d)) ||
+            Number.isNaN(Number(responseJson.fert_d)) ||
+            Number.isNaN(Number(responseJson.repot_d)) ||
+            Number.isNaN(Number(responseJson.light_percentage))
+        ) {
+            responseJson = getPlantCareInfo(plantName);
+        }
+        const water_d: number = Number(responseJson.water_d);
+        const fert_d: number = Number(responseJson.fert_d);
+        const repot_d: number = Number(responseJson.repot_d);
+        const light_percentage: number = Number(responseJson.light_percentage);
 
         return { water_d, fert_d, repot_d, light_percentage };
+        return response.text;
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);
     }
+}
+
+async function validatePlantCareInfo(responseText: string): Promise<boolean> {
+    const responseJson = JSON.parse(responseText);
+
+    let rerunProps: string[] = [];
+
+    // Check ob einer der Props nicht den richtigen Datentyp hat
+    if (responseJson.water_d && Number.isNaN(Number(responseJson.water_d))) {
+        rerunProps.push('water_d (number)');
+    }
+
+    if (responseJson.fert_d && Number.isNaN(Number(responseJson.fert_d))) {
+        rerunProps.push('fert_d (number)');
+    }
+
+    if (responseJson.repot_d && Number.isNaN(Number(responseJson.repot_d))) {
+        rerunProps.push('repot_d (number)');
+    }
+
+    if (
+        responseJson.light_percentage &&
+        Number.isNaN(Number(responseJson.ligh_percentage))
+    ) {
+        rerunProps.push('light_percentage (number)');
+    }
+
+    if (
+        responseJson.room_position &&
+        !Number.isNaN(Number(responseJson.room_position))
+    ) {
+        rerunProps.push('room_position (string)');
+    }
+
+    if (
+        responseJson.soil_type &&
+        !Number.isNaN(Number(responseJson.soil_type))
+    ) {
+        rerunProps.push('soil_type (string)');
+    }
+
+    // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
+    console.log(`Validate: ${rerunProps.length >= 1}`);
+    return rerunProps.length >= 1;
+}
+
+
+export async function rerunGeminiPlantCareInfo(
+    missingAttributes: string[],
+    species: string,
+): Promise<string> {
+    var propString: string = '';
+    missingAttributes.forEach((missingAttribute) => {
+        propString.concat(missingAttribute);
+    });
+
+    const config = {
+        responseMimeType: 'application/json',
+    };
+    const model = 'gemini-3.1-flash-lite';
+    const contents = [
+        {
+            role: 'user',
+            parts: [
+                {
+                    text: `JSON only. Provide care for ${species}. Keys: ${propString}`,
+                },
+            ],
+        },
+    ];
+
+    const response = await ai.models.generateContent({
+        model,
+        config,
+        contents,
+    });
+    if (!response.text) {
+        throw new Error(`Gemini overcooked: no text in the response :/`);
+    }
+
+    return response.text;
 }

@@ -45,6 +45,9 @@ import { Plant } from '../../database/types/Plants';
 
 
 export default function PlantsScreen() {
+    // const params = useLocalSearchParams<{ plantId: string }>();
+    // const handled = useRef<string | null>(null);
+
     const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
     const [allPlants, setAllPlants] = useState<Plant[]>([]); // jeder filter kriegt eigenen state
@@ -93,6 +96,18 @@ export default function PlantsScreen() {
             { merge: true },
         );
     };
+
+    // useFocusEffect(
+    //     useCallback(() => {
+    //         if (params.plantId) {
+    //             handled.current = params.plantId;   // back from details won't re-trigger
+    //             router.push({
+    //                 pathname: '/plants/plantDetails',
+    //                 params: { plantId: params.plantId },
+    //             });
+    //         }
+    //     }, [params.plantId]),
+    // );
 
     useEffect(() => {
         if (!currentHousehold?.householdId) {

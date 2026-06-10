@@ -30,8 +30,8 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="plants">
-                <NativeTabs.Trigger.Label>Pflanzen</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="plants" disablePopToTop>
+                <NativeTabs.Trigger.Label>Plants</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/plant.png')}
                     renderingMode="template"

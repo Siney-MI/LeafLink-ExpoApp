@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
+    deleteDoc,
     doc,
     documentId,
     getFirestore,
@@ -11,10 +12,12 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { DeletePlantDialog } from '../../components/ownComponents/plants/deletePlantDialog';
+import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
@@ -29,11 +32,13 @@ export default function PlantScreen() {
 
     const [plant, setPlant] = useState<Plant>();
     const [loading, setLoading] = useState(true);
-    // const [loadingImage, setLoadingImage] = useState<boolean>(true);
 
+    // Attribute der Pflanze
     const [daysSinceWatering, setDaysSinceWatering] = useState<number>();
     const [daysSinceFertilising, setDaysSinceFertilising] = useState<number>();
     const [daysSinceRepotting, setDaysSinceRepotting] = useState<number>();
+
+    // Bilder
     // const [urlImages, setUrlImages] = useState<string[]>([]);
 
     // loading indicator states
@@ -41,11 +46,13 @@ export default function PlantScreen() {
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+    const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
 
     const db = getFirestore();
 
     // load Plant
     useEffect(() => {
+        console.log('plantDetails mounted');
         const colRef = collection(db, 'Plants');
 
         const q = query(colRef, where(documentId(), '==', params.plantId));
@@ -68,7 +75,10 @@ export default function PlantScreen() {
             },
         );
 
-        return () => unsubscribe();
+        return () => {
+            unsubscribe();
+            console.log('PlantDetails unmounted');
+        };
     }, [db, params.plantId]);
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
@@ -87,10 +97,12 @@ export default function PlantScreen() {
     // set States
     useEffect(() => {
         if (plant) {
+            // console.log('plant:', plant);
+            // console.log('plant?.Tamagotchi:', plant?.tamagotchi);
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
-            loadImageUrls();
+            //loadImageUrls();
         }
     }, [plant]);
 
@@ -197,30 +209,48 @@ export default function PlantScreen() {
         }, 1000);
     }
 
-    async function loadImageUrls() {
-        if (!plant) {
-            return;
-        }
-        // setLoadingImage(true);
+    // async function loadImageUrls() {
+    //     if (!plant) {
+    //         return;
+    //     }
 
-        let imageURLs: string[] = [];
-        if (
-            plant.cloudinaryLeafURL.startsWith(
-                'https://res.cloudinary.com/leaflinkbht/image/upload/',
-            )
-        ) {
-            imageURLs.push(plant.cloudinaryLeafURL);
-        }
-        if (
-            plant.cloudinaryFlowerURL.startsWith(
-                'https://res.cloudinary.com/leaflinkbht/image/upload/',
-            )
-        ) {
-            imageURLs.push(plant.cloudinaryFlowerURL);
-        }
+    //     let imageURLs: string[] = [];
+    //     if (
+    //         plant.cloudinaryLeafURL.startsWith(
+    //             'https://res.cloudinary.com/leaflinkbht/image/upload/',
+    //         )
+    //     ) {
+    //         imageURLs.push(plant.cloudinaryLeafURL);
+    //     }
+    //     if (
+    //         plant.cloudinaryFlowerURL.startsWith(
+    //             'https://res.cloudinary.com/leaflinkbht/image/upload/',
+    //         )
+    //     ) {
+    //         imageURLs.push(plant.cloudinaryFlowerURL);
+    //     }
 
-        // setUrlImages(imageURLs);
-        // setLoadingImage(false);
+    //     setUrlImages(imageURLs);
+    //     console.log(`Images URL: ${urlImages}`)
+    // }
+
+    // Delete Plant
+    async function deletePlant(deleteItem: boolean) {
+        console.log(deleteItem);
+        if (deleteItem) {
+            try {
+                console.log(`Deleting plant with id ${params.plantId}.`);
+                const docRef = doc(db, 'Plants', params.plantId);
+
+                await deleteDoc(docRef);
+
+                router.dismissAll();
+            } catch (error) {
+                console.error('Failed to delete plant:', error);
+            }
+        } else {
+            setShowDeleteDialog(false);
+        }
     }
 
     // loading
@@ -243,33 +273,30 @@ export default function PlantScreen() {
             >
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
-            {/* Pictures Carousel */}
-            {/* Show skeleton when images are still loading */}
-            {/* {loadingImage ?
-                <Skeleton variant="sharp" className="h-[100px]" />
-                :
-                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-                    <HorizontalCenteredHeroCarousel itemSpacing={8}>
-                        {urlImages.length > 0 ?
-                            urlImages.map(url =>
-                                <Image
-                                    key={url}
-                                    source={{ uri: url }}
-                                    style={{ width: 300, height: 300 }}
-                                    onLoadStart={() => { setLoadingImage(true) }}
-                                    onLoadEnd={() => { setLoadingImage(false) }}></Image>
-                            )
-                            :
-                            <></>
 
-                        }
-                    </HorizontalCenteredHeroCarousel>
-                </Host>
-            } */}
-            {/* Tamagotchi */}
+            {/* Delete-Dialog */}
+            {showDeleteDialog && <DeletePlantDialog onClose={deletePlant} />}
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
+                {/* Delete-Buttons */}
+                <View style={{ width: '100%', alignItems: 'flex-end' }}>
+                    <Pressable
+                        style={styles.deleteBtn}
+                        onPress={() => setShowDeleteDialog(true)}
+                    >
+                        <Icons.delete.Lib
+                            name={Icons.delete.name}
+                            size={20}
+                            color={colors.background.white}
+                        />
+                    </Pressable>
+                </View>
+
+                {/* Tamagotchi */}
+                {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+
+                {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
                     {plant.Name}
                 </Heading>
@@ -287,6 +314,26 @@ export default function PlantScreen() {
                         {plant.Level}
                     </Text>
                 </View>
+            </View>
+
+            <View>
+                <Link
+                    href={{
+                        pathname: '/plants/editPlant',
+                        params: { plantId: params.plantId },
+                    }}
+                    push
+                    asChild
+                >
+                    <Pressable style={styles.actionBtn}>
+                        <Icons.flower.Lib
+                            name={Icons.flower.name}
+                            size={20}
+                            color={colors.green.success700}
+                        />
+                        <Text>Bearbeiten</Text>
+                    </Pressable>
+                </Link>
             </View>
 
             {/* Gießen */}
@@ -508,8 +555,10 @@ const styles = StyleSheet.create({
 
     // Header Styles
     headerContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
         marginBottom: 20,
-        backgroundColor: colors.background.white,
+        backgroundColor: colors.green.success300,
         padding: 16,
         borderRadius: 20,
         shadowColor: colors.black.black,
@@ -519,21 +568,20 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     plantName: {
+        marginTop: 20,
         fontSize: 22,
         fontWeight: 'bold',
-        color: colors.text.main,
+        color: colors.text.gray,
     },
     speciesText: {
         fontSize: 14,
-        color: colors.text.secondary,
+        color: colors.text.gray,
         marginTop: 4,
         fontStyle: 'italic',
     },
     levelBadge: {
-        position: 'absolute',
-        right: 16,
-        top: 20,
         backgroundColor: colors.green.success700,
+        marginTop: 10,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 99,
@@ -588,6 +636,15 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: colors.black.black,
+    },
+
+    deleteBtn: {
+        width: 35,
+        height: 35,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 100,
+        backgroundColor: colors.error.red,
     },
 
     waterBtn: {
