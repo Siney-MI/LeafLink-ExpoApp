@@ -20,8 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
-
+import { uploadMultipleImages } from '../../utils/cloudinary';
 //erstmal test daten später dann bilder :)
 // const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
 // const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
@@ -298,20 +297,12 @@ export default function CustomizeTamagotchi() {
         cloudinaryLeafURL: string;
         cloudinaryFlowerURL: string;
     }> {
-        // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        let cloudinaryLeafURL: string = '';
-        let cloudinaryFlowerURL: string = '';
-
-        if (params.uriLeaf) {
-            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
-        }
-
-        // wenn ein Bild von der Blüte gemacht wurde, hochladen
-        if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(
-                params.uriFlower,
-            );
-        }
+        // laedt beide bilder gleichzeitig hoch,
+        // falls uriFlower undefined ist -> gibt an der 2. stelle automatisch einen leeren string zurueck
+        const [cloudinaryLeafURL, cloudinaryFlowerURL] = await uploadMultipleImages([
+            params.uriLeaf,
+            params.uriFlower,
+        ]);
 
         return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }
@@ -566,7 +557,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Normal' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Normal
@@ -584,7 +575,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Palme' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Palme
@@ -602,7 +593,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Fächer' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Fächer
@@ -620,7 +611,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Kaktus' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kaktus
@@ -653,7 +644,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Klassisch' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Klassisch
@@ -723,7 +714,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Kasten' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kasten
@@ -752,7 +743,7 @@ export default function CustomizeTamagotchi() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     bodyColor === color &&
-                                        styles.colorCircleActive,
+                                    styles.colorCircleActive,
                                 ]}
                             />
                         ))}
@@ -772,7 +763,7 @@ export default function CustomizeTamagotchi() {
                                     styles.colorCircle,
                                     { backgroundColor: color },
                                     potColor === color &&
-                                        styles.colorCircleActive,
+                                    styles.colorCircleActive,
                                 ]}
                             />
                         ))}
