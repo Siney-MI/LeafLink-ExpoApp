@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
-import { uploadImageToCloudinary } from '../../utils/cloudinary';
+import { uploadMultipleImages } from '../../utils/cloudinary';
 
 import Slider from '@react-native-community/slider';
 import {
@@ -106,6 +106,19 @@ export default function CustomizeTamagotchi() {
         contrast(currentContrast),
     );
 
+     const vaseUrls = [
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png'
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png'
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png'
+        },
+
+    ];
+
     const Vase1 = () => (
         <Image
             source={{
@@ -135,6 +148,8 @@ export default function CustomizeTamagotchi() {
             contentFit="contain"
         />
     );
+
+    
 
     /////////// plants //////////////////
 
@@ -443,21 +458,7 @@ export default function CustomizeTamagotchi() {
         setCurrentMouthUrl(mouthUrls[newIndex].uri);
     }
 
-    function handleChangeHat() {
-        //console.log('Hut wechseln');
-        const newIndex = (hatIndex + 1) % hats.length;
-        setHatIndex(newIndex);
-        //console.log('Neuer Hut Index: ' + newIndex);
-        setCurrentHat(hats[newIndex]());
-    }
-
-    function handleChangeGlasses() {
-        //console.log('Brille wechseln');
-        const newIndex = (glassesIndex + 1) % glasses.length;
-        setGlassesIndex(newIndex);
-        //console.log('Neuer Brillen Index: ' + newIndex);
-        setCurrentGlasses(glasses[newIndex]());
-    }
+   
 
     function handleChangeHat() {
         //console.log('Hut wechseln');
