@@ -59,7 +59,7 @@ export default function Camera() {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
-            quality: 1,
+            quality: 0.7,
         });
 
         if (!result.canceled && !uriLeaf) {
