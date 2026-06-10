@@ -1,8 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    Animated,
+    Image,
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import Video, { VideoRef } from 'react-native-video';
 import { colors } from '../../../constants/colors';
-import { Animated } from 'react-native';
 
 const SPIKE_GIF = require('../../../../assets/images/tutorial/Spike.gif');
 const KOHL_GIF = require('../../../../assets/images/ani/Kohl.gif');

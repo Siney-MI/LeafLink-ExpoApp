@@ -1,0 +1,478 @@
+import {
+    collection,
+    DocumentData,
+    getDocs,
+    getFirestore,
+} from '@react-native-firebase/firestore';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { ThemedView } from '../../components/themed-view';
+import { colors } from '../../constants/colors';
+import { Amber } from '../../utils/renderTamagotchi';
+import saveAmber from './saveAmber';
+
+type QuestionItem = DocumentData & {
+    question?: string;
+    false_answers?: string[] | string;
+    correct_answer?: string;
+};
+
+type AnswerOption = {
+    label: string;
+    isCorrect: boolean;
+};
+
+export default function MillionaireScreen(
+    tamagotchi: React.JSX.Element | null,
+) {
+    const [questions, setQuestions] = useState<QuestionItem[]>([]);
+    const [questionsTier2, setQuestionsTier2] = useState<QuestionItem[]>([]);
+    const [questionsTier3, setQuestionsTier3] = useState<QuestionItem[]>([]);
+
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+    const [feedback, setFeedback] = useState<string | null>(null);
+    const [correctCount, setCorrectCount] = useState(0);
+    const [baerenstein, setBaerenstein] = useState(0);
+
+    const [answers, setAnswers] = useState<AnswerOption[]>([]);
+    const [gameOver, setGameOver] = useState(false);
+
+    const router = useRouter();
+
+    useFocusEffect(
+        // damit bei appstart nicht unnötig als default das quiz geladen wird
+        useCallback(() => {
+            const fetchData = async () => {
+                const db = getFirestore();
+                const snapshot = await getDocs(collection(db, 'questions'));
+                const loadedQuestions = snapshot.docs.map(
+                    (doc) => doc.data() as QuestionItem,
+                );
+                setQuestions(loadedQuestions.sort(() => Math.random() - 0.5));
+
+                const snapshot2 = await getDocs(
+                    collection(db, 'questionsTier2'),
+                );
+                const loadedQuestionsTier2 = snapshot2.docs.map(
+                    (doc) => doc.data() as QuestionItem,
+                );
+                setQuestionsTier2(
+                    loadedQuestionsTier2.sort(() => Math.random() - 0.5),
+                );
+
+                const snapshot3 = await getDocs(
+                    collection(db, 'questionsTier3'),
+                );
+                const loadedQuestionsTier3 = snapshot3.docs.map(
+                    (doc) => doc.data() as QuestionItem,
+                );
+                setQuestionsTier3(
+                    loadedQuestionsTier3.sort(() => Math.random() - 0.5),
+                );
+            };
+
+            fetchData();
+
+            return () => {
+                // damit Spiel resettet wird wenn Seite nicht mehr anfokussiert wird
+                setQuestions([]);
+                setQuestionsTier2([]);
+                setQuestionsTier3([]);
+                setCurrentIndex(0);
+                setSelectedAnswer(null);
+                setFeedback(null);
+                setCorrectCount(0);
+                setBaerenstein(0);
+                setAnswers([]);
+            };
+        }, []),
+    );
+
+    const allQuestions = [...questions, ...questionsTier2, ...questionsTier3];
+    const currentQuestion = allQuestions[currentIndex];
+
+    useEffect(() => {
+        if (currentQuestion) {
+            setAnswers(getAnswers(currentQuestion));
+        }
+    }, [currentIndex, allQuestions.length]);
+
+    const getAnswers = (question?: QuestionItem) => {
+        if (!question) {
+            return [];
+        }
+
+        const correct = question.correct_answer || '';
+        let falseAnswers: string[] = [];
+
+        if (Array.isArray(question.false_answers)) {
+            falseAnswers = question.false_answers;
+        } else if (question.false_answers) {
+            falseAnswers = [question.false_answers];
+        }
+
+        const answers: AnswerOption[] = [
+            { label: correct, isCorrect: true },
+            ...falseAnswers.map((a) => ({ label: a, isCorrect: false })),
+        ];
+
+        return answers.sort(() => Math.random() - 0.5); // Zufällige Reihenfolge der Antworten
+    };
+
+    const handleAnswer = (answer: string) => {
+        setSelectedAnswer(answer);
+        const correct = currentQuestion?.correct_answer || '';
+        setFeedback(
+            answer === correct
+                ? 'Korrekt!'
+                : 'Falsch! Die richtige Antwort ist: ' + correct,
+        );
+        if (answer === correct) {
+            setCorrectCount((prev) => prev + 1);
+
+            if (currentIndex < questions.length) {
+                setBaerenstein((prev) => prev + 1);
+            } else if (
+                currentIndex >= questions.length &&
+                currentIndex < questions.length + questionsTier2.length
+            ) {
+                setBaerenstein((prev) => prev + 2);
+            } else if (
+                currentIndex >= questions.length + questionsTier2.length &&
+                currentIndex < allQuestions.length
+            ) {
+                setBaerenstein((prev) => prev + 4);
+            }
+        } else {
+            setGameOver(true);
+        }
+    };
+
+    const handleExit = () => {
+        router.back();
+    };
+
+    const handleFinish = () => {
+        saveAmber(baerenstein);
+        router.back();
+    };
+
+    const handleNext = () => {
+        setSelectedAnswer(null);
+        setFeedback(null);
+        setCurrentIndex((prev) => Math.min(prev + 1, allQuestions.length - 1));
+    };
+
+    return (
+        <ThemedView style={styles.container}>
+            <Text style={styles.title}>Wer wird Millionär</Text>
+
+            <View style={styles.imageContainer}>
+                {/* Platzhalter oder dein Image */}
+                {currentIndex < questions.length && (
+                    <Text style={styles.questionCounter}>Runde 1</Text>
+                )}
+
+                {currentIndex >= questions.length &&
+                    currentIndex < questions.length + questionsTier2.length && (
+                        <Text style={styles.questionCounter}>Runde 2</Text>
+                    )}
+
+                {currentIndex >= questions.length + questionsTier2.length &&
+                    currentIndex < allQuestions.length && (
+                        <Text style={styles.questionCounter}>Runde 3</Text>
+                    )}
+            </View>
+            {!allQuestions.length ? (
+                <Text style={styles.loadingText}>Fragen werden geladen...</Text>
+            ) : (
+                <View style={styles.quizCard}>
+                    <Text style={styles.questionCounter}>
+                        Frage {currentIndex + 1} von {allQuestions.length}
+                    </Text>
+                    <Text style={styles.questionText}>
+                        {currentQuestion?.question || 'Keine Frage verfügbar'}
+                    </Text>
+
+                    <View style={styles.options}>
+                        {answers.map((answer) => (
+                            <TouchableOpacity
+                                key={answer.label}
+                                style={[
+                                    styles.optionButton,
+                                    selectedAnswer === answer.label &&
+                                        answer.isCorrect &&
+                                        styles.optionButtonCorrectSelected,
+                                    selectedAnswer === answer.label &&
+                                        !answer.isCorrect &&
+                                        styles.optionButtonFalseSelected,
+                                ]}
+                                onPress={() => handleAnswer(answer.label)}
+                                disabled={Boolean(selectedAnswer)}
+                            >
+                                <Text
+                                    style={
+                                        selectedAnswer === answer.label
+                                            ? styles.optionTextSelected
+                                            : styles.optionText
+                                    }
+                                >
+                                    {answer.label}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+
+                    {feedback ? (
+                        <View style={styles.feedbackRow}>
+                            <Text style={styles.feedbackText}>{feedback}</Text>
+                            {currentIndex < allQuestions.length - 1 &&
+                            !gameOver ? (
+                                <Pressable
+                                    style={styles.nextButton}
+                                    onPress={handleNext}
+                                >
+                                    <Text style={styles.nextButtonText}>
+                                        Nächste Frage
+                                    </Text>
+                                </Pressable>
+                            ) : null}
+                        </View>
+                    ) : null}
+                </View>
+            )}
+
+            <Modal
+                visible={
+                    gameOver ||
+                    (currentIndex === allQuestions.length - 1 &&
+                        Boolean(selectedAnswer))
+                }
+                transparent
+                animationType="fade"
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalCard}>
+                        <Text style={styles.modalTitle}>
+                            {gameOver
+                                ? `Falsch! Die richtige Antwort ist: ${currentQuestion.correct_answer}`
+                                : 'Glückwunsch!'}
+                        </Text>
+
+                        <Text style={styles.endText}>
+                            Das Quiz ist beendet. Du hast {correctCount} von{' '}
+                            {allQuestions.length} Fragen richtig beantwortet.
+                        </Text>
+
+                        {!gameOver && (
+                            <Text style={styles.modalText}>
+                                Du hast {baerenstein} Bärenstein gesammelt!
+                            </Text>
+                        )}
+                        <Pressable
+                            style={styles.modalButton}
+                            onPress={gameOver ? handleExit : handleFinish}
+                        >
+                            <Text style={styles.modalButtonText}>
+                                {gameOver ? 'Quiz verlassen' : 'Quiz beenden'}
+                            </Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal>
+
+            <View style={styles.amberContainer}>
+                <Text style={styles.amberCountText}>{baerenstein}</Text>
+                <Amber />
+            </View>
+        </ThemedView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        padding: 20,
+        backgroundColor: colors.background.background,
+    },
+    title: {
+        color: colors.text.main,
+        fontSize: 24,
+        fontWeight: '700',
+        marginBottom: 16,
+    },
+    loadingText: {
+        color: colors.text.secondary,
+        fontSize: 16,
+    },
+    quizCard: {
+        backgroundColor: colors.background.white,
+        borderRadius: 16,
+        padding: 20,
+        gap: 14,
+        borderWidth: 1,
+        borderColor: colors.green.lightGreen,
+        shadowColor: colors.text.main,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+        elevation: 4,
+    },
+    questionCounter: {
+        color: colors.text.secondary,
+        fontSize: 14,
+    },
+    questionText: {
+        color: colors.text.main,
+        fontSize: 15,
+        fontWeight: '500',
+    },
+    options: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 10,
+    },
+    optionButton: {
+        width: '48%',
+        backgroundColor: colors.green.lightGreen,
+        borderRadius: 10,
+        paddingVertical: 10,
+        paddingHorizontal: 10,
+        borderWidth: 1,
+        borderColor: colors.green.success300,
+        borderStyle: 'solid',
+        shadowColor: colors.text.main,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+        elevation: 2,
+    },
+    optionButtonCorrectSelected: {
+        backgroundColor: colors.green.success300,
+        borderColor: colors.green.darkGreen,
+    },
+    optionButtonFalseSelected: {
+        backgroundColor: colors.error.red,
+        borderColor: colors.background.background,
+    },
+    optionButtonPressed: {
+        opacity: 0.9,
+    },
+    optionText: {
+        color: colors.green.darkGreen,
+        fontSize: 13,
+        fontWeight: '600',
+        textAlign: 'center',
+    },
+    optionTextSelected: {
+        color: colors.background.white,
+    },
+    feedbackRow: {
+        marginTop: 12,
+        gap: 10,
+    },
+    feedbackText: {
+        color: colors.text.main,
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    nextButton: {
+        backgroundColor: colors.green.success700,
+        borderRadius: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 14,
+        alignSelf: 'flex-start',
+    },
+    nextButtonText: {
+        color: colors.background.background,
+        fontSize: 15,
+        fontWeight: '700',
+    },
+    endText: {
+        color: colors.text.secondary,
+        fontSize: 15,
+    },
+    imageContainer: {
+        width: 250,
+        height: 250,
+        marginBottom: 20,
+        borderRadius: 0,
+        overflow: 'hidden',
+    },
+
+    roundBadge: {
+        position: 'absolute',
+        top: 12,
+        left: 12,
+        color: colors.background.white,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 20,
+        fontSize: 12,
+    },
+
+    //////////////////// modal
+
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+    },
+    modalCard: {
+        backgroundColor: colors.background.white,
+        borderRadius: 20,
+        padding: 28,
+        width: '100%',
+        gap: 16,
+        alignItems: 'center',
+    },
+    modalTitle: {
+        fontSize: 22,
+        fontWeight: '700',
+        color: colors.text.main,
+    },
+    modalText: {
+        fontSize: 16,
+        color: colors.text.secondary,
+        textAlign: 'center',
+    },
+    modalButton: {
+        backgroundColor: colors.green.success700,
+        borderRadius: 12,
+        paddingVertical: 14,
+        paddingHorizontal: 28,
+    },
+    modalButtonText: {
+        color: colors.background.white,
+        fontWeight: '700',
+        fontSize: 16,
+    },
+
+    ///////////////
+
+    amberContainer: {
+        position: 'absolute',
+        bottom: 20,
+        right: -60,
+        width: 150,
+        height: 150,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    amberCountText: {
+        color: colors.text.main,
+        fontSize: 12,
+        fontWeight: '700',
+    },
+});

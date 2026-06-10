@@ -23,9 +23,9 @@ export default function AppTabs() {
             </NativeTabs.Trigger>
 
             <NativeTabs.Trigger name="camera">
-                <NativeTabs.Trigger.Label>Camera</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>Erkennen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
-                    src={require('@/assets/images/tabIcons/camera.png')}
+                    src={require('@/assets/images/tabIcons/search.png')}
                     renderingMode="template"
                 />
             </NativeTabs.Trigger>
@@ -39,8 +39,16 @@ export default function AppTabs() {
                 {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
             </NativeTabs.Trigger>
 
+            <NativeTabs.Trigger name="games">
+                <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Icon
+                    src={require('@/assets/images/tabIcons/controller.png')}
+                    renderingMode="template"
+                />
+            </NativeTabs.Trigger>
+
             <NativeTabs.Trigger name="settings">
-                <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+                <NativeTabs.Trigger.Label>Einstellungen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/settings.png')}
                     renderingMode="template"
