@@ -215,7 +215,7 @@ export default function SpaceInvadersScreen() {
         switch (upgradeId) {
             case 'fireRate':
                 setShootInterval((prev) => {
-                    const newInterval = Math.max(500, prev - 300);
+                    const newInterval = Math.max(600, prev - 200);
                     console.log(
                         'Aktuelles Schussintervall:',
                         newInterval,
@@ -309,7 +309,6 @@ export default function SpaceInvadersScreen() {
         startShootInterval();
         startLaserMoveInterval();
         startCollisionInterval();
-        startDifficultyInterval();
     };
 
     // Neustart Logik
@@ -323,7 +322,7 @@ export default function SpaceInvadersScreen() {
         setProgress(0);
         setLevel(1);
         setRequiredKills(10);
-        setShootInterval(1500);
+        setShootInterval(2000);
         resumeGame();
     };
 
@@ -333,7 +332,7 @@ export default function SpaceInvadersScreen() {
             const randomX = 30 + Math.random() * (SCREEN_WIDTH - 100);
             setMeteorites((prev) => [
                 ...prev,
-                { x: randomX, y: -70, speed: 2 + Math.random() * 2 },
+                { x: randomX, y: -20, speed: 2 + Math.random() * 2 },
             ]);
         }, 2000) as unknown as number;
     };
@@ -379,32 +378,48 @@ export default function SpaceInvadersScreen() {
 
     // SCHWIERIGKEITSANPASSUNG
     const startDifficultyInterval = () => {
+        // Altes Difficulty-Intervall löschen (falls vorhanden)
         if (difficultyIntervalRef.current) {
             clearInterval(difficultyIntervalRef.current);
-            difficultyIntervalRef.current = null;
         }
+        // Altes Spawn-Intervall löschen (falls vorhanden)
         if (difficultySpawnRef.current) {
             clearInterval(difficultySpawnRef.current);
-            difficultySpawnRef.current = null;
         }
 
-        setDifficultyLevel(0);
-
+        // Neues Difficulty-Intervall starten
         difficultyIntervalRef.current = window.setInterval(() => {
             setDifficultyLevel((prev) => {
                 const newLevel = prev + 1;
-                const newSpawnInterval = Math.max(50, 2000 - 100 * newLevel);
+                console.log('[DEBUG] Difficulty-Level erhöht auf:', newLevel);
+
+                // Neues Spawn-Intervall berechnen (mindestens 500ms)
+                const newSpawnInterval = Math.max(500, 2000 - 100 * newLevel);
+                console.log(
+                    '[DEBUG] Neues Spawn-Intervall:',
+                    newSpawnInterval,
+                    'ms',
+                );
+
+                // Altes Spawn-Intervall löschen
                 if (difficultySpawnRef.current) {
                     clearInterval(difficultySpawnRef.current);
                 }
-                // Neues Spawn-Interval mit dem KORREKTEN Wert starten
+
+                // Neues Spawn-Intervall starten
                 difficultySpawnRef.current = window.setInterval(() => {
                     const randomX = 30 + Math.random() * (SCREEN_WIDTH - 100);
                     setMeteorites((prev) => [
                         ...prev,
-                        { x: randomX, y: -70, speed: 2 + Math.random() * 5 },
+                        { x: randomX, y: -20, speed: 2 + Math.random() * 5 },
                     ]);
+                    console.log(
+                        '[DEBUG] Neuer Meteorit gespawnt (Difficulty-Level:',
+                        newLevel,
+                        ')',
+                    );
                 }, newSpawnInterval) as unknown as number;
+
                 return newLevel;
             });
         }, 20000) as unknown as number;
@@ -448,7 +463,7 @@ export default function SpaceInvadersScreen() {
     const startLaserMoveInterval = () => {
         laserMoveIntervalRef.current = window.setInterval(() => {
             setLasers((prev) =>
-                prev.map((l) => ({ ...l, y: l.y - 12 })).filter((l) => l.y > 0),
+                prev.map((l) => ({ ...l, y: l.y - 8 })).filter((l) => l.y > 0),
             );
         }, 10) as unknown as number;
     };
@@ -461,34 +476,47 @@ export default function SpaceInvadersScreen() {
         };
     }, []);
 
+    const meteoritesRef = useRef<{ x: number; y: number; speed: number }[]>([]);
+
+    useEffect(() => {
+        meteoritesRef.current = meteorites;
+    }, [meteorites]);
+
     // KOLLISIONSLOGIK
     const startCollisionInterval = () => {
         collisionIntervalRef.current = window.setInterval(() => {
             setLasers((prevLasers) => {
                 return prevLasers.filter((laser) => {
-                    const hitMeteoriteIndex = meteorites.findIndex(
+                    const hitMeteoriteIndex = meteoritesRef.current.findIndex(
                         (meteorite) => {
+                            // Korrekte Hitbox-Prüfung
+                            const laserRight = laser.x;
+                            const laserBottom = laser.y;
+                            const meteoriteRight = meteorite.x + 50;
+                            const meteoriteBottom = meteorite.y + 70;
+
                             return (
-                                laser.x > meteorite.x &&
-                                laser.x < meteorite.x + 60 &&
-                                laser.y > meteorite.y &&
-                                laser.y < meteorite.y + 70
+                                laser.x - 10 < meteoriteRight &&
+                                laserRight > meteorite.x &&
+                                laser.y < meteoriteBottom &&
+                                laserBottom > meteorite.y
                             );
                         },
                     );
+
                     if (hitMeteoriteIndex !== -1) {
-                        setMeteorites((prevMeteorites) => {
-                            const newMeteorites = [...prevMeteorites];
+                        setMeteorites((prev) => {
+                            const newMeteorites = [...prev];
                             newMeteorites.splice(hitMeteoriteIndex, 1);
                             return newMeteorites;
                         });
-                        incrementProgress(); // Fortschritt erhöhen wenn Gegner getroffen wird
+                        incrementProgress();
                         return false;
                     }
                     return true;
                 });
             });
-        }, 5) as unknown as number;
+        }, 1) as unknown as number;
     };
 
     useEffect(() => {
