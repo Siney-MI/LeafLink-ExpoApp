@@ -4,10 +4,10 @@ import {
     signInAnonymously,
     signInWithEmailAndPassword,
     signOut,
-} from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+} from '@react-native-firebase/auth';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, db } from '../../firebaseConfig';
+import { auth } from '../../firebaseConfig';
+import { UserService } from '../services/users/userService';
 
 const AuthContext = createContext<any>(null); // erstellt einen speicherplatz für die login-daten auf den die ganze app zugreifen kann.
 
@@ -24,12 +24,10 @@ export const AuthProvider = ({ children }: any) => {
                 email,
                 pass,
             ); // neuen user mit email und passwort erstellen
+
             const user = userCredential.user;
-            await setDoc(doc(db, 'users', user.uid), {
-                email: email,
-                username: username,
-                householdIDs: [],
-            });
+
+            await UserService.createUserProfile(user.uid, email, username);
 
             return userCredential;
         } catch (error) {

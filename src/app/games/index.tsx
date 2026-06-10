@@ -3,22 +3,26 @@ import {
     collection,
     getDocs,
     getFirestore,
+    onSnapshot,
     query,
     where,
 } from '@react-native-firebase/firestore';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     Alert,
     FlatList,
     StyleSheet,
+    Text,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { Amber } from '../../utils/renderTamagotchi';
+
 // Spiele-Buttons
 const games = [
     { id: 'quiz', name: 'Quiz', disabled: false },
@@ -33,7 +37,66 @@ export default function GamesScreen() {
         id: string;
         name: string;
     } | null>(null);
+    const [currentHouseholdId, setCurrentHouseholdId] = useState<string | null>(
+        null,
+    );
     const [loading, setLoading] = useState(true);
+    const [bernstein, setBernstein] = useState(0);
+
+    useEffect(() => {
+        setLoading(true);
+        const fetchBernstein = async () => {
+            try {
+                if (!currentHouseholdId) {
+                    setBernstein(0);
+                    setLoading(false);
+                    return;
+                }
+
+                const q = query(
+                    collection(db, 'houses'),
+                    where('household_id', '==', currentHouseholdId),
+                );
+                const querySnapshot = await getDocs(q);
+                if (!querySnapshot.empty) {
+                    const householdDoc = querySnapshot.docs[0];
+                    const data = householdDoc.data();
+                    setBernstein(data.amber || 0);
+                } else {
+                    setBernstein(0);
+                }
+
+                const unsubscribe = onSnapshot(
+                    q,
+                    (snapshot) => {
+                        const docs = snapshot.docs.map((doc) => ({
+                            id: doc.id,
+                            ...doc.data(),
+                        })) as any[];
+
+                        setBernstein(docs[0]?.amber || 0);
+                        setLoading(false);
+                    },
+                    (error) => {
+                        console.error(
+                            'Error fetching real-time updates: ',
+                            error,
+                        );
+                        setLoading(false);
+                    },
+                );
+
+                return () => unsubscribe();
+            } catch (error) {
+                console.error('Fehler beim Laden des Bernsteins: ', error);
+                setBernstein(0);
+                setLoading(false);
+            }
+        };
+
+        fetchBernstein();
+    }, [db, currentHouseholdId]);
+
     const router = useRouter();
 
     // Aktiven Haushalt und Pflanzen laden
@@ -46,10 +109,13 @@ export default function GamesScreen() {
                         await AsyncStorage.getItem('@currentHousehold');
                     if (!currentHouseholdId) {
                         setActiveHousehold(null);
+                        setCurrentHouseholdId(null);
                         setPlants([]);
                         setLoading(false);
                         return;
                     }
+
+                    setCurrentHouseholdId(currentHouseholdId);
 
                     //haushaltsname aus houses-Collection laden
                     const housesQuery = query(
@@ -210,6 +276,10 @@ export default function GamesScreen() {
                     </View>
                 </View>
             </View>
+            <View style={styles.amberContainer}>
+                <Text style={styles.amberCountText}>{bernstein}</Text>
+                <Amber />
+            </View>
         </ThemedView>
     );
 }
@@ -339,5 +409,19 @@ const styles = StyleSheet.create({
     warningText: {
         color: colors.text.blueGray || 'red',
         textAlign: 'center',
+    },
+    amberContainer: {
+        position: 'absolute',
+        bottom: 20,
+        right: -60,
+        width: 150,
+        height: 150,
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    amberCountText: {
+        color: colors.text.main,
+        fontSize: 12,
+        fontWeight: '700',
     },
 });

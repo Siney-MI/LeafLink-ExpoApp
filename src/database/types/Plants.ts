@@ -17,6 +17,14 @@ export type Plant = {
     Name: string;
     Room_position: string;
     Species: string;
+    householdId: string;
     cloudinaryFlowerURL: string;
     cloudinaryLeafURL: string;
+    tamagotchi?: {
+        bodyShape: string;
+        leafShape: string;
+        potShape: string;
+        bodyColor: string;
+        potColor: string;
+    };
 };
