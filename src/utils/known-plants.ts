@@ -1,11 +1,14 @@
 import {
     addDoc,
     collection,
+    doc,
+    getDoc,
     getDocs,
     getFirestore,
     query,
     where,
 } from '@react-native-firebase/firestore';
+import { rerunGeminiPlantCareInfo } from './gemini-api';
 
 export interface PlantCareInfo {
     water_d: number;
@@ -75,4 +78,48 @@ export async function addPlantToKnownPlants(
     console.log(
         `Plant '${species}' was added to knownPlants with id: ${docRef.id} :)`,
     );
+}
+
+export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
+    const db = getFirestore();
+    const knownPlantDocRef = doc(db, 'knownPlants', knownPlantId);
+    const userDoc = await getDoc(knownPlantDocRef);
+    const userDocData = userDoc.data();
+
+    var missingAttributes: string[] = [];
+
+    if (!userDocData) {
+        return;
+    }
+
+    if (!userDocData.days_until_watering) {
+        missingAttributes.push('water_d');
+    }
+
+    if (!userDocData.days_until_fertilising) {
+        missingAttributes.push('fert_d');
+    }
+
+    if (!userDocData.days_until_repotting) {
+        missingAttributes.push('repot_d');
+    }
+
+    if (!userDocData.light_percentage) {
+        missingAttributes.push('light_percentage');
+    }
+
+    if (!userDocData.room_position) {
+        missingAttributes.push('room_position');
+    }
+
+    if (!userDocData.soil_type) {
+        missingAttributes.push('soil_type');
+    }
+
+    const geminiResult = await rerunGeminiPlantCareInfo(missingAttributes, userDocData.species);
+
+    
+
+
+
 }

@@ -123,38 +123,39 @@ async function validatePlantCareInfo(responseText: string): Promise<boolean> {
     return rerunProps.length >= 1;
 }
 
-// async function rerunGeminiPlantCareInfo(
-//     props: string[],
-//     plantName: string,
-// ): Promise<string> {
-//     var propString: string = '';
-//     props.forEach((prop) => {
-//         propString.concat(prop);
-//     });
 
-//     const config = {
-//         responseMimeType: 'application/json',
-//     };
-//     const model = 'gemini-3.1-flash-lite';
-//     const contents = [
-//         {
-//             role: 'user',
-//             parts: [
-//                 {
-//                     text: `JSON only. Provide care for ${plantName}. Keys: ${propString}`,
-//                 },
-//             ],
-//         },
-//     ];
+export async function rerunGeminiPlantCareInfo(
+    missingAttributes: string[],
+    species: string,
+): Promise<string> {
+    var propString: string = '';
+    missingAttributes.forEach((missingAttribute) => {
+        propString.concat(missingAttribute);
+    });
 
-//     const response = await ai.models.generateContent({
-//         model,
-//         config,
-//         contents,
-//     });
-//     if (!response.text) {
-//         throw new Error(`Gemini overcooked: no text in the response :/`);
-//     }
+    const config = {
+        responseMimeType: 'application/json',
+    };
+    const model = 'gemini-3.1-flash-lite';
+    const contents = [
+        {
+            role: 'user',
+            parts: [
+                {
+                    text: `JSON only. Provide care for ${species}. Keys: ${propString}`,
+                },
+            ],
+        },
+    ];
 
-//     return response.text;
-// }
+    const response = await ai.models.generateContent({
+        model,
+        config,
+        contents,
+    });
+    if (!response.text) {
+        throw new Error(`Gemini overcooked: no text in the response :/`);
+    }
+
+    return response.text;
+}
