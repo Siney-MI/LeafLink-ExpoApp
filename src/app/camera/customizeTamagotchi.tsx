@@ -412,20 +412,12 @@ export default function CustomizeTamagotchi() {
         cloudinaryLeafURL: string;
         cloudinaryFlowerURL: string;
     }> {
-        // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        let cloudinaryLeafURL: string = '';
-        let cloudinaryFlowerURL: string = '';
-
-        if (params.uriLeaf) {
-            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
-        }
-
-        // wenn ein Bild von der Blüte gemacht wurde, hochladen
-        if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(
-                params.uriFlower,
-            );
-        }
+        // laedt beide bilder gleichzeitig hoch,
+        // falls uriFlower undefined ist -> gibt an der 2. stelle automatisch einen leeren string zurueck
+        const [cloudinaryLeafURL, cloudinaryFlowerURL] = await uploadMultipleImages([
+            params.uriLeaf,
+            params.uriFlower,
+        ]);
 
         return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }
@@ -751,7 +743,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Fächer' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Fächer
@@ -769,7 +761,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 leafShape === 'Kaktus' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kaktus
@@ -802,7 +794,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Klassisch' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Klassisch
@@ -872,7 +864,7 @@ export default function CustomizeTamagotchi() {
                             style={[
                                 styles.optionText,
                                 potShape === 'Kasten' &&
-                                    styles.optionTextActive,
+                                styles.optionTextActive,
                             ]}
                         >
                             Kasten

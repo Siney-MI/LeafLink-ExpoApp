@@ -19,7 +19,7 @@ export default function PlantsLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Mein Garten',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },

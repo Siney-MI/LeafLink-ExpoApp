@@ -29,7 +29,7 @@ export const Icons = {
     weather: { Lib: FontAwesome5, name: 'cloud-sun' },
     watering: { Lib: FontAwesome5, name: 'hand-holding-water' },
     thumbnails: { Lib: Foundation, name: 'thumbnails' },
-    smile: { Lib: AntDesign, name: 'smileo' },
+    smile: { Lib: AntDesign, name: 'smile' },
     plus: { Lib: AntDesign, name: 'plus' },
     droplet: { Lib: Feather, name: 'droplet' },
     seedPlus: { Lib: MaterialCommunityIcons, name: 'seed-plus' },
@@ -46,6 +46,16 @@ export const Icons = {
     login: { Lib: MaterialIcons, name: 'login' },
     eye: { Lib: FontAwesome, name: 'eye' },
     mouth: { Lib: MaterialCommunityIcons, name: 'eye-closed' },
+    eyeHidden: { Lib: AntDesign, name: 'eye-invisible' },
+    eyeShown: { Lib: AntDesign, name: 'eye' },
+    arrowRight: { Lib: FontAwesome6, name: 'arrow-right' },
+    refresh: { Lib: MaterialCommunityIcons, name: 'refresh' },
+    retake: { Lib: MaterialIcons, name: 'flip-camera-ios' },
+    holder: { Lib: AntDesign, name: 'holder' },
+    grave: { Lib: MaterialCommunityIcons, name: 'grave-stone' },
+    triangle: { Lib: Entypo, name: 'triangle-down' },
+    plusCircle: { Lib: AntDesign, name: 'plus-circle' },
+    warning: { Lib: AntDesign, name: 'warning' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
