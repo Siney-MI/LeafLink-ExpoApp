@@ -85,12 +85,12 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
         ) {
             responseJson = getPlantCareInfo(plantName);
         }
-        const water_d: number = Number(responseJson.water_d);
-        const fert_d: number = Number(responseJson.fert_d);
-        const repot_d: number = Number(responseJson.repot_d);
-        const light_percentage: number = Number(responseJson.light_percentage);
+        // const water_d: number = Number(responseJson.water_d);
+        // const fert_d: number = Number(responseJson.fert_d);
+        // const repot_d: number = Number(responseJson.repot_d);
+        // const light_percentage: number = Number(responseJson.light_percentage);
 
-        return { water_d, fert_d, repot_d, light_percentage };
+        // return { water_d, fert_d, repot_d, light_percentage };
         return response.text;
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);

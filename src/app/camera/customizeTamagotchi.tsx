@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -106,7 +106,7 @@ export default function CustomizeTamagotchi() {
         contrast(currentContrast),
     );
 
-     const vaseUrls = [
+    const vaseUrls = [
         {
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png'
         },
@@ -149,7 +149,7 @@ export default function CustomizeTamagotchi() {
         />
     );
 
-    
+
 
     /////////// plants //////////////////
 
@@ -458,7 +458,7 @@ export default function CustomizeTamagotchi() {
         setCurrentMouthUrl(mouthUrls[newIndex].uri);
     }
 
-   
+
 
     function handleChangeHat() {
         //console.log('Hut wechseln');
@@ -547,6 +547,7 @@ export default function CustomizeTamagotchi() {
                 ],
             );
             console.log('Pflanze hinzugefügt: ' + params.name);
+            router.dismissAll();
         } catch (error) {
             setShowLoadingIndicator(false);
             Alert.alert(

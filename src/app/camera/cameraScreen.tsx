@@ -184,7 +184,7 @@ export default function Camera() {
                             >
                                 
                                 <Text style={styles.buttonTitle}>
-                                    Blatt neu fotografieren
+                                    Pflanze neu fotografieren
                                 </Text>
                                  <Icons.retake.Lib
                                         name={Icons.retake.name}
@@ -291,7 +291,7 @@ export default function Camera() {
                                 color={colors.background.white}
                             />
                             <Text style={styles.instructionText}>
-                                Blätter fotografieren
+                                Pflanze fotografieren
                             </Text>
                         </View>
                     ) : (

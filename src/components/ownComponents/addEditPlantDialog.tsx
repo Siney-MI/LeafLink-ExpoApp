@@ -561,7 +561,7 @@ export default function AddEditPlantDialog({
                     ) : (
                         <Link
                             href={{
-                                pathname: '../../camera/customizeTamagotchi',
+                                pathname: '/camera/customizeTamagotchi',
                                 params: {
                                     uriLeaf: uriLeaf,
                                     uriFlower: uriFlower,
@@ -574,7 +574,7 @@ export default function AddEditPlantDialog({
                                     fertDays: inputDaysUntilFertilising,
                                     repotDays: inputDaysUntilRepotting,
                                     lightReq: inputLightRequired,
-                                    plantId: plantId ? plantId : undefined,
+                                    // plantId: plantId ? plantId : undefined,  // brauchen wir, wenn wir das Bearbeiten von Pflanzen implementieren
                                 },
                             }}
                             push

@@ -42,6 +42,7 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
+import { router } from 'expo-router';
 
 
 export default function PlantsScreen() {
@@ -335,7 +336,7 @@ export default function PlantsScreen() {
 
                     <TouchableOpacity 
                         style={styles.addPlantButton}
-                        onPress={() => console.log('Plus gedrückt')}
+                        onPress={() => router.navigate('/camera')}
                     >
                         <Icons.plusCircle.Lib
                         name={Icons.plusCircle.name}
