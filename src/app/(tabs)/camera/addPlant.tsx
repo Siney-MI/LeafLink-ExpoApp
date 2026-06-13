@@ -22,28 +22,26 @@ import {
     SelectItem,
     SelectPortal,
     SelectTrigger,
-} from '../../../components/ui/select';
+} from '../../components/ui/select';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
-    doc,
-    getDoc,
     getDocs,
     getFirestore,
     query,
     where,
 } from '@react-native-firebase/firestore';
-import { APILoadingIndicator } from '../../../components/ownComponents/camera/apiLoadingIndicator';
-import { colors } from '../../../constants/colors';
-import { Icons } from '../../../constants/icons';
-import { getPlantCareInfo } from '../../../utils/gemini-api';
-import { identifyPlant } from '../../../utils/identify-plant';
+import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
+import { getPlantCareInfo } from '../../utils/gemini-api';
+import { identifyPlant } from '../../utils/identify-plant';
 import {
     addPlantToKnownPlants,
     checkIfPlantAlreadyExists,
-} from '../../../utils/known-plants';
-import getPerenualWateringInformation from '../../../utils/perenual';
+} from '../../utils/known-plants';
+import getPerenualWateringInformation from '../../utils/perenual';
 
 type HouseholdIdName = {
     id: string;
@@ -51,8 +49,6 @@ type HouseholdIdName = {
 };
 
 export default function AddPlant() {
-    const insets = useSafeAreaInsets();
-    // get params from parent component (cameraScreen)
     const params = useLocalSearchParams<{
         uriLeaf?: string;
         uriFlower?: string;
@@ -88,51 +84,8 @@ export default function AddPlant() {
 
     // läd automisch die HouseholdIDs (currentHouseholdID und userHouseholdsID) beim aufrufen der Seite
     useEffect(() => {
-        const init = async () => {
-            console.log("In AddPlant");
-            await loadHouseHoldIDs();
-
-            // Wenn es eine plantId in den Params gibt, ist die Seite im "bearbeitungs-Modus". Dann soll also auch die Pflanze geladen werden. 
-            if (params.plantId) {
-                await loadExistingPlant();
-            }
-        };
-
-        init();
-
-        return () => console.log('AddPlant unmounted');
-
+        loadHouseHoldIDs();
     }, []);
-
-    // Läd die Pflanze anhand von params.plantId, wenn die Pflanze bearbeitet werden soll
-    async function loadExistingPlant() {
-
-        const db = getFirestore();
-
-        if (!params.plantId) {
-            return
-        }
-
-        const docRef = doc(db, "Plants", params.plantId);
-        const docSnap = await getDoc(docRef);
-
-        if (docSnap.exists()) {
-            setInputName(docSnap.data().Name);
-            setInputDescription(docSnap.data().Description);
-            setInputSpecies(docSnap.data().Species);
-            setInputRoomPosition(docSnap.data().Room_position);
-
-            setInputHouseholdId(docSnap.data().householdId);
-
-            setInputDaysUntilWatering(docSnap.data().Days_until_watering);
-            setInputDaysUntilFertilising(docSnap.data().Days_until_fertilising);
-            setInputDaysUntilRepotting(docSnap.data().Days_until_repotting);
-
-        } else {
-            // docSnap.data() will be undefined in this case
-            console.log("No such document!");
-        }
-    }
 
     // Setzt die inputHouseHoldID auf den Current Household und die houseHoldIDs auf die userHouseholds
     async function loadHouseHoldIDs() {
@@ -195,9 +148,6 @@ export default function AddPlant() {
         let identifiedPlantname: string = '';
 
         try {
-            if (!params.uriLeaf) {
-                return
-            };
             identifiedPlantname = await identifyPlant(
                 params.uriLeaf,
                 params.uriFlower,
@@ -441,43 +391,43 @@ export default function AddPlant() {
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                                userHouseholdIDs
+                                            userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                    (idAndName) => (
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={
-                                                                idAndName.name
-                                                            }
-                                                            value={
-                                                                idAndName.id
-                                                            }
-                                                            style={
-                                                                styles.selectItem
-                                                            }
-                                                        />
-                                                    ),
-                                                )
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
                                                 : userHouseholdIDs?.map(
-                                                    (userHouseholdID) => (
-                                                        <>
-                                                            <SelectItem
-                                                                key={
-                                                                    userHouseholdID
-                                                                }
-                                                                label={
-                                                                    userHouseholdID
-                                                                }
-                                                                value={
-                                                                    userHouseholdID
-                                                                }
-                                                                style={
-                                                                    styles.selectItem
-                                                                }
-                                                            />
-                                                        </>
-                                                    ),
-                                                )}
+                                                      (userHouseholdID) => (
+                                                          <>
+                                                              <SelectItem
+                                                                  key={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  label={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  value={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  style={
+                                                                      styles.selectItem
+                                                                  }
+                                                              />
+                                                          </>
+                                                      ),
+                                                  )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
@@ -546,7 +496,6 @@ export default function AddPlant() {
                                 fertDays: inputDaysUntilFertilising,
                                 repotDays: inputDaysUntilRepotting,
                                 lightReq: inputLightRequired,
-                                plantId: params.plantId ? params.plantId : undefined,
                             },
                         }}
                         push
@@ -563,115 +512,3 @@ export default function AddPlant() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    mainContainer: {
-        flex: 1,
-        backgroundColor: colors.background.white,
-    },
-    scrollContent: {
-        paddingBottom: 40,
-    },
-
-    imageHeader: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 15,
-        padding: 20,
-        backgroundColor: colors.background.white,
-        borderBottomLeftRadius: 30,
-        borderBottomRightRadius: 30,
-        elevation: 4,
-        shadowColor: colors.black.black,
-        shadowOpacity: 0.1,
-        shadowRadius: 10,
-    },
-    image: {
-        width: 160,
-        height: 160,
-        borderRadius: 10,
-        backgroundColor: colors.background.background,
-    },
-    placeholderContainer: {
-        width: 150,
-        height: 150,
-        borderRadius: 15,
-        backgroundColor: colors.background.background,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: colors.green.detailA,
-        borderStyle: 'dashed',
-    },
-
-    identifyBtn: {
-        flexDirection: 'row',
-        backgroundColor: colors.green.success700,
-        marginHorizontal: 25,
-        padding: 15,
-        marginTop: 10,
-        borderRadius: 15,
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 10,
-        elevation: 5,
-    },
-    identifyBtnText: {
-        color: colors.background.white,
-        fontWeight: 'bold',
-        fontSize: 16,
-    },
-    formContainer: {
-        padding: 25,
-    },
-    sectionTitle: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: colors.green.success700,
-        marginBottom: 15,
-    },
-    inputWrapper: {
-        marginBottom: 15,
-        flex: 1,
-    },
-    label: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: '#666',
-        marginBottom: 6,
-        marginLeft: 4,
-    },
-    textInput: {
-        backgroundColor: colors.background.white,
-        borderWidth: 1,
-        borderColor: colors.green.detailA,
-        borderRadius: 12,
-        padding: 12,
-        fontSize: 15,
-        color: colors.text.secondary,
-    },
-    selectContent: {
-        width: '100%',
-    },
-    selectItem: {
-        width: '100%',
-        borderStyle: 'solid',
-        borderBottomWidth: 1,
-    },
-    row: {
-        flexDirection: 'row',
-        gap: 15,
-    },
-    saveBtn: {
-        backgroundColor: colors.green.success700,
-        marginHorizontal: 25,
-        padding: 18,
-        borderRadius: 15,
-        alignItems: 'center',
-    },
-    saveBtnText: {
-        color: colors.background.white,
-        fontSize: 18,
-        fontWeight: 'bold',
-    },
-});

@@ -7,7 +7,7 @@ import {
     updateDoc
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -22,34 +22,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../../constants/colors';
 import { Icons } from '../../../constants/icons';
-import { uploadImageToCloudinary } from '../../../utils/cloudinary';
+import { uploadMultipleImages } from '../../../utils/cloudinary';
 
-//erstmal test daten später dann bilder :)
-// const BODY_SHAPES = ['Rund', 'Oval', 'Pummel', 'Eckig'];
-// const LEAF_SHAPES = ['Normal', 'Palme', 'Fächer', 'Kaktus'];
-// const POT_SHAPES = ['Klassisch', 'Rund', 'Hoch', 'Kasten'];
-const BODY_COLORS = [
-    colors.green.success300,
-    colors.green.success700,
-    colors.blue.blue,
-    colors.blue.pastelBlue,
-    colors.orange.orange100,
-    colors.error.red,
-    colors.error.error0,
-    colors.error.brown,
-    colors.purple.lightPurple,
-];
-const POT_COLORS = [
-    colors.green.success300,
-    colors.green.success700,
-    colors.blue.blue,
-    colors.blue.pastelBlue,
-    colors.orange.orange100,
-    colors.error.red,
-    colors.error.error0,
-    colors.error.brown,
-    colors.purple.lightPurple,
-];
+import Slider from '@react-native-community/slider';
+import {
+    ColorMatrix,
+    concatColorMatrices,
+    contrast,
+    hueRotate,
+    saturate,
+} from 'react-native-color-matrix-image-filters';
 
 export default function CustomizeTamagotchi() {
     const params = useLocalSearchParams<{
@@ -72,15 +54,60 @@ export default function CustomizeTamagotchi() {
     const db = getFirestore();
 
     const [activeTab, setActiveTab] = useState('Körper');
-    const [leafShape, setLeafShape] = useState('Normal');
-    const [potShape, setPotShape] = useState('Klassisch');
-    const [bodyColor, setBodyColor] = useState<string>(colors.green.success300);
-    const [potColor, setPotColor] = useState<string>(colors.error.brown);
+    //const [potShape, setPotShape] = useState('Klassisch');
 
     const [showLoadingIndicator, setShowLoadingIndicator] =
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+
+    const vase1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png';
+    const vase2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png';
+    const vase3Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png';
+
+    const bonsaiUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png';
+    const monsterraUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png';
+    const grassUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png';
+    const kaktusUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png';
+
+    const eyes1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png';
+    const eyes2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png';
+    const eyes3Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png';
+
+    const mouth1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png';
+    const mouth2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png';
+
+    const hat1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/hut1_lshtfg.png';
+
+    const glasses1Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille1_zfmaau.png';
+    const glasses2Uri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille2_k04ztb.png';
+    const kartoffelUri =
+        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584617/Kartoffel_wkdui9.png';
+
+    const [hueAngle, setHueAngle] = useState<number>(0);
+    const [saturation, setSaturation] = useState<number>(1);
+    const [currentContrast, setContrast] = useState<number>(1);
+
+    const universalMatrice = concatColorMatrices(
+        hueRotate(hueAngle),
+        saturate(saturation),
+        contrast(currentContrast),
+    );
 
     const vaseUrls = [
         {
@@ -92,12 +119,13 @@ export default function CustomizeTamagotchi() {
         {
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png'
         },
+
     ];
 
     const Vase1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png',
+                uri: vase1Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
@@ -107,7 +135,7 @@ export default function CustomizeTamagotchi() {
     const Vase2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png',
+                uri: vase2Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
@@ -117,34 +145,36 @@ export default function CustomizeTamagotchi() {
     const Vase3 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
+                uri: vase3Uri,
             }}
             style={{ width: '100%', height: '100%' }}
             contentFit="contain"
         />
     );
 
+
+
     /////////// plants //////////////////
 
     const plantUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png'
-        }
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+        },
     ];
 
     const bonsai = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+                uri: bonsaiUri,
             }}
             style={{
                 position: 'absolute',
@@ -158,7 +188,7 @@ export default function CustomizeTamagotchi() {
     const monsterra = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
+                uri: monsterraUri,
             }}
             style={{
                 position: 'absolute',
@@ -172,7 +202,7 @@ export default function CustomizeTamagotchi() {
     const grass = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
+                uri: grassUri,
             }}
             style={{
                 position: 'absolute',
@@ -186,7 +216,21 @@ export default function CustomizeTamagotchi() {
     const kaktus = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+                uri: kaktusUri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const kartoffel = () => (
+        <Image
+            source={{
+                uri: kartoffelUri,
             }}
             style={{
                 position: 'absolute',
@@ -201,20 +245,20 @@ export default function CustomizeTamagotchi() {
 
     const eyesUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
         },
     ];
 
     const eyes1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png',
+                uri: eyes1Uri,
             }}
             style={{
                 position: 'absolute',
@@ -228,7 +272,7 @@ export default function CustomizeTamagotchi() {
     const eyes2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png',
+                uri: eyes2Uri,
             }}
             style={{
                 position: 'absolute',
@@ -242,7 +286,7 @@ export default function CustomizeTamagotchi() {
     const eyes3 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
+                uri: eyes3Uri,
             }}
             style={{
                 position: 'absolute',
@@ -257,17 +301,17 @@ export default function CustomizeTamagotchi() {
 
     const mouthUrls = [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png'
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png'
-        }
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+        },
     ];
 
     const mouth1 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png',
+                uri: mouth1Uri,
             }}
             style={{
                 position: 'absolute',
@@ -281,7 +325,7 @@ export default function CustomizeTamagotchi() {
     const mouth2 = () => (
         <Image
             source={{
-                uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+                uri: mouth2Uri,
             }}
             style={{
                 position: 'absolute',
@@ -292,29 +336,94 @@ export default function CustomizeTamagotchi() {
         />
     );
 
+    /////////// hats //////////////////
+
+    const hat1 = () => (
+        <Image
+            source={{
+                uri: hat1Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    /////// glasses //////////////////
+
+    const glasses1 = () => (
+        <Image
+            source={{
+                uri: glasses1Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const glasses2 = () => (
+        <Image
+            source={{
+                uri: glasses2Uri,
+            }}
+            style={{
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+            }}
+            contentFit="contain"
+        />
+    );
+
+    const emptyElement = () => <View />;
+
     const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
-    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(vaseUrls[0].uri);
+    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(
+        vaseUrls[0].uri,
+    );
     const [vaseIndex, setVaseIndex] = useState<number>(0);
+
+    const [currentHat, setCurrentHat] =
+        useState<React.JSX.Element>(emptyElement());
+    const [hatIndex, setHatIndex] = useState<number>(0);
+
+    const [currentGlasses, setCurrentGlasses] =
+        useState<React.JSX.Element>(emptyElement());
+    const [glassesIndex, setGlassesIndex] = useState<number>(0);
 
     const [currentPlant, setCurrentPlant] =
         useState<React.JSX.Element>(bonsai());
-    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(plantUrls[0].uri);
+    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(
+        plantUrls[0].uri,
+    );
     const [plantIndex, setPlantIndex] = useState<number>(0);
 
     const [currentEyes, setCurrentEyes] = useState<React.JSX.Element>(eyes1());
-    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(eyesUrls[0].uri);
+    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(
+        eyesUrls[0].uri,
+    );
     const [eyesIndex, setEyesIndex] = useState<number>(0);
 
     const [currentMouth, setCurrentMouth] =
         useState<React.JSX.Element>(mouth1());
-    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(mouthUrls[0].uri);
+    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(
+        mouthUrls[0].uri,
+    );
     const [mouthIndex, setMouthIndex] = useState<number>(0);
 
     const vases = [Vase1, Vase2, Vase3];
-    const plants = [bonsai, monsterra, grass, kaktus];
+    const plants = [bonsai, monsterra, grass, kaktus, kartoffel];
     const eyes = [eyes1, eyes2, eyes3];
     const mouths = [mouth1, mouth2];
-    //let currentVase = vases[0];
+    const hats = [emptyElement, hat1];
+    const glasses = [emptyElement, glasses1, glasses2];
 
     function handleChangeVase() {
         //console.log('Vase wechseln');
@@ -352,25 +461,36 @@ export default function CustomizeTamagotchi() {
         setCurrentMouthUrl(mouthUrls[newIndex].uri);
     }
 
+
+
+    function handleChangeHat() {
+        //console.log('Hut wechseln');
+        const newIndex = (hatIndex + 1) % hats.length;
+        setHatIndex(newIndex);
+        //console.log('Neuer Hut Index: ' + newIndex);
+        setCurrentHat(hats[newIndex]());
+    }
+
+    function handleChangeGlasses() {
+        //console.log('Brille wechseln');
+        const newIndex = (glassesIndex + 1) % glasses.length;
+        setGlassesIndex(newIndex);
+        //console.log('Neuer Brillen Index: ' + newIndex);
+        setCurrentGlasses(glasses[newIndex]());
+    }
+
+
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
         cloudinaryLeafURL: string;
         cloudinaryFlowerURL: string;
     }> {
-        // wenn ein Bild von den Blätter gemacht wurde, hochladen
-        let cloudinaryLeafURL: string = '';
-        let cloudinaryFlowerURL: string = '';
-
-        if (params.uriLeaf) {
-            cloudinaryLeafURL = await uploadImageToCloudinary(params.uriLeaf);
-        }
-
-        // wenn ein Bild von der Blüte gemacht wurde, hochladen
-        if (params.uriFlower) {
-            cloudinaryFlowerURL = await uploadImageToCloudinary(
-                params.uriFlower,
-            );
-        }
+        // laedt beide bilder gleichzeitig hoch,
+        // falls uriFlower undefined ist -> gibt an der 2. stelle automatisch einen leeren string zurueck
+        const [cloudinaryLeafURL, cloudinaryFlowerURL] = await uploadMultipleImages([
+            params.uriLeaf,
+            params.uriFlower,
+        ]);
 
         return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }
@@ -430,6 +550,72 @@ export default function CustomizeTamagotchi() {
                 ],
             );
             console.log('Pflanze hinzugefügt: ' + params.name);
+            router.dismissAll();
+        } catch (error) {
+            setShowLoadingIndicator(false);
+            Alert.alert(
+                'Fehler',
+                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                [
+                    {
+                        text: 'ok',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log(
+                `Fehler beim Hinzufügen der Pflanze ${params.name}. \n Error: ${error}`,
+            );
+        }
+    }
+
+    async function updatePlant(skipCustomization: boolean = false) {
+        // show loading-indicator
+        setShowLoadingIndicator(true);
+        setloadingIndicatorText(
+            'Deine Pflanze wird aktualisiert',
+        );
+
+        // Aufruf auf Firestore, um die Pflanze zu speichern
+        try {
+
+            if (!params.plantId) {
+                return;
+            }
+            const plantRef = doc(db, "Plants", params.plantId);
+
+            await updateDoc(plantRef, {
+                Name: params.name || '',
+                Description: params.description || '',
+                Days_until_fertilising: Number(params.fertDays) || 0,
+                Days_until_repotting: Number(params.repotDays) || 0,
+                Days_until_watering: Number(params.waterDays) || 0,
+                Light_required: Number(params.lightReq) || 0,
+                Room_position: params.roomPosition || '',
+                householdId: params.householdId || '',
+                tamagotchi: {
+                    vaseUrl: currentVaseUrl,
+                    bodyUrl: currentPlantUrl,
+                    eyesUrl: currentEyesUrl,
+                    mouthUrl: currentMouthUrl,
+                },
+            });
+
+            // hide loading-indicator
+            setShowLoadingIndicator(false);
+
+            Alert.alert(
+                'Pflanze hinzugefügt',
+                'Yay! Deine Pflanze wurde dem Haushallt hinzugefügt :)',
+                [
+                    {
+                        text: 'Super!',
+                        style: 'cancel',
+                    },
+                ],
+            );
+            console.log('Pflanze hinzugefügt: ' + params.name);
+            router.dismissAll();
         } catch (error) {
             setShowLoadingIndicator(false);
             Alert.alert(
@@ -595,6 +781,12 @@ export default function CustomizeTamagotchi() {
                                     plantIndex === 3 && styles.dotActive,
                                 ]}
                             />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    plantIndex === 4 && styles.dotActive,
+                                ]}
+                            />
                         </View>
                     </Pressable>
 
@@ -671,47 +863,74 @@ export default function CustomizeTamagotchi() {
         }
         if (activeTab === 'Blätter') {
             return (
-                <ScrollView
-                    horizontal
-                    contentContainerStyle={styles.optionsScroll}
-                >
+                <View style={styles.switchLayerRow}>
                     <Pressable
-                        onPress={() => setLeafShape('Normal')}
-                        style={[
-                            styles.optionCard,
-                            leafShape === 'Normal' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeHat}
+                        style={styles.switchLayer}
                     >
-                        <Text
-                            style={[
-                                styles.optionText,
-                                leafShape === 'Normal' &&
-                                styles.optionTextActive,
-                            ]}
-                        >
-                            Normal
+                        <Icons.mouth.Lib
+                            name="eye-closed"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Hut{'\n'}wechseln
                         </Text>
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    hatIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    hatIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                        </View>
                     </Pressable>
 
                     <Pressable
-                        onPress={() => setLeafShape('Palme')}
-                        style={[
-                            styles.optionCard,
-                            leafShape === 'Palme' && styles.optionCardActive,
-                        ]}
+                        onPress={handleChangeGlasses}
+                        style={styles.switchLayer}
                     >
-                        <Text
-                            style={[
-                                styles.optionText,
-                                leafShape === 'Palme' &&
-                                styles.optionTextActive,
-                            ]}
-                        >
-                            Palme
+                        <Icons.mouth.Lib
+                            name="eye-closed"
+                            size={16}
+                            color={colors.green.success700}
+                            style={{ marginBottom: 4 }}
+                        />
+                        <Text style={styles.switchLayerText}>
+                            Brille{'\n'}wechseln
                         </Text>
+                        {/* Punkte */}
+                        <View style={styles.dotContainer}>
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 0 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 1 && styles.dotActive,
+                                ]}
+                            />
+                            <View
+                                style={[
+                                    styles.dot,
+                                    glassesIndex === 2 && styles.dotActive,
+                                ]}
+                            />
+                        </View>
                     </Pressable>
 
-                    <Pressable
+                    {/* <Pressable
                         onPress={() => setLeafShape('Fächer')}
                         style={[
                             styles.optionCard,
@@ -745,8 +964,8 @@ export default function CustomizeTamagotchi() {
                         >
                             Kaktus
                         </Text>
-                    </Pressable>
-                </ScrollView>
+                    </Pressable> */}
+                </View>
             );
         }
 
@@ -756,7 +975,7 @@ export default function CustomizeTamagotchi() {
                     horizontal
                     contentContainerStyle={styles.optionsScroll}
                 >
-                    <Pressable
+                    {/* <Pressable
                         onPress={() => setPotShape('Klassisch')}
                         style={[
                             styles.optionCard,
@@ -848,7 +1067,7 @@ export default function CustomizeTamagotchi() {
                         >
                             Kasten
                         </Text>
-                    </Pressable>
+                    </Pressable> */}
                 </ScrollView>
             );
         }
@@ -863,40 +1082,14 @@ export default function CustomizeTamagotchi() {
                             styles.optionsScroll,
                             { paddingBottom: 10 },
                         ]}
-                    >
-                        {BODY_COLORS.map((color) => (
-                            <Pressable
-                                key={color}
-                                onPress={() => setBodyColor(color)}
-                                style={[
-                                    styles.colorCircle,
-                                    { backgroundColor: color },
-                                    bodyColor === color &&
-                                    styles.colorCircleActive,
-                                ]}
-                            />
-                        ))}
-                    </ScrollView>
+                    ></ScrollView>
 
                     <Text style={styles.colorSectionTitle}>TOPFFARBE</Text>
                     <ScrollView
                         horizontal={true}
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.optionsScroll}
-                    >
-                        {POT_COLORS.map((color) => (
-                            <Pressable
-                                key={color}
-                                onPress={() => setPotColor(color)}
-                                style={[
-                                    styles.colorCircle,
-                                    { backgroundColor: color },
-                                    potColor === color &&
-                                    styles.colorCircleActive,
-                                ]}
-                            />
-                        ))}
-                    </ScrollView>
+                    ></ScrollView>
                 </View>
             );
         }
@@ -926,19 +1119,47 @@ export default function CustomizeTamagotchi() {
             {/* Tamagotchi preview */}
             <View style={styles.previewContainer}>
                 <View style={{ width: 300, height: 200, position: 'relative' }}>
-                    {currentVase}
-                    {currentPlant}
-                    {currentEyes}
-                    {currentMouth}
+                    <ColorMatrix matrix={universalMatrice}>
+                        {currentVase}
+                        {currentPlant}
+                        {currentEyes}
+                        {currentMouth}
+                        {currentHat}
+                        {currentGlasses}
+                    </ColorMatrix>
                 </View>
-                <View
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={hueAngle}
+                    onValueChange={setHueAngle}
+                />
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={saturation}
+                    onValueChange={setSaturation}
+                />
+                <Slider
+                    style={styles.slider}
+                    minimumValue={0}
+                    maximumValue={6}
+                    step={0.1}
+                    value={currentContrast}
+                    onValueChange={setContrast}
+                />
+                {/* <View
                     style={[
                         styles.tamagotchiPot,
                         {
                             backgroundColor: potColor,
                         },
                     ]}
-                />
+                /> */}
             </View>
 
             {/* Customization Menü */}
@@ -955,12 +1176,14 @@ export default function CustomizeTamagotchi() {
                         isActive={activeTab === 'Körper'}
                         onPress={() => setActiveTab('Körper')}
                     />
-                    {/* <TabItem
-                        title="Blätter"
+
+                    <TabItem
+                        title="Accessoires"
                         icon="leaf"
                         isActive={activeTab === 'Blätter'}
                         onPress={() => setActiveTab('Blätter')}
                     />
+                    {/* 
                     <TabItem
                         title="Topf"
                         icon="archive"
@@ -1050,7 +1273,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        paddingBottom: 20,
+        paddingBottom: 120,
     },
     tamagotchiBody: {
         width: 150,
@@ -1259,4 +1482,5 @@ const styles = StyleSheet.create({
         width: 6,
         height: 6,
     },
+    slider: { width: 300, height: 10, marginTop: 5 },
 });

@@ -4,8 +4,16 @@ import {
     getDocs,
     getFirestore,
 } from '@react-native-firebase/firestore';
+import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+    Image,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../../components/ownComponents/houseHoldDialog';
 import { ThemedText } from '../../../components/themed-text';
@@ -209,6 +217,26 @@ export default function HausScreen() {
                             style={styles.gifStyle}
                         />
                     </View>
+                </View>
+
+                <View>
+                    <Link
+                        href={{
+                            pathname: '/plants/plantDetails',
+                            params: { plantId: 'AAiSi4PCFzfG84PpI381' },
+                        }}
+                        push
+                        asChild
+                    >
+                        <Pressable style={styles.sectionCard}>
+                            <Icons.game.Lib
+                                name={Icons.game.name}
+                                size={20}
+                                color={colors.green.success700}
+                            />
+                            <Text>Games</Text>
+                        </Pressable>
+                    </Link>
                 </View>
 
                 {/* Anstehende Aufgaben Sektion */}

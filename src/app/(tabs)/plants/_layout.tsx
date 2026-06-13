@@ -14,7 +14,7 @@ export default function PlantsLayout() {
     return (
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Mein Garten',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },

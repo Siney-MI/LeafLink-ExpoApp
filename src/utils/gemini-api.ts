@@ -23,18 +23,17 @@ export async function getPlantCareInfo(
 ): Promise<PlantCareInfo> {
     const generatedPlantCareInfo = await generatePlantCareInfo(plantName);
 
-    console.log("Got generated Result: " +  generatedPlantCareInfo)
+    // console.log('Got generated Result: ' + generatedPlantCareInfo);
 
-    const validateResult = await validatePlantCareInfo(generatedPlantCareInfo);
+    const validateResult = validatePlantCareInfo(generatedPlantCareInfo);
 
-    if(!validateResult) {
+    if (!validateResult) {
         const rerunResult: PlantCareInfo = await getPlantCareInfo(plantName);
 
         return rerunResult;
     } else {
-
         const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
-        
+
         const result: PlantCareInfo = {
             water_d: generatedPlantCareInfoJson.water_d,
             fert_d: generatedPlantCareInfoJson.fert_d,
@@ -42,15 +41,13 @@ export async function getPlantCareInfo(
             light_percentage: generatedPlantCareInfoJson.light_percentage,
             room_position: generatedPlantCareInfoJson.room_position,
             soil_type: generatedPlantCareInfoJson.soil_type,
-        }
+        };
 
         return result;
     }
-
 }
 
-async function generatePlantCareInfo(plantName:string): Promise<any> {
-
+async function generatePlantCareInfo(plantName: string): Promise<any> {
     const config = {
         responseMimeType: 'application/json',
     };
@@ -75,84 +72,131 @@ async function generatePlantCareInfo(plantName:string): Promise<any> {
         if (!response.text) {
             throw new Error(`Gemini overcooked: no text in the response :/`);
         }
-        console.log(response.text);
-        return response.text
+        // console.log(response.text);
 
+        var responseJson = JSON.parse(response.text);
+
+        // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
+        if (
+            Number.isNaN(Number(responseJson.water_d)) ||
+            Number.isNaN(Number(responseJson.fert_d)) ||
+            Number.isNaN(Number(responseJson.repot_d)) ||
+            Number.isNaN(Number(responseJson.light_percentage))
+        ) {
+            responseJson = getPlantCareInfo(plantName);
+        }
+        // const water_d: number = Number(responseJson.water_d);
+        // const fert_d: number = Number(responseJson.fert_d);
+        // const repot_d: number = Number(responseJson.repot_d);
+        // const light_percentage: number = Number(responseJson.light_percentage);
+
+        // return { water_d, fert_d, repot_d, light_percentage };
+        return response.text;
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);
     }
 }
 
-async function validatePlantCareInfo(
-    responseText: string
-): Promise<boolean> {
-
+function validatePlantCareInfo(responseText: string): boolean {
+    // console.log("validatePlantCareInfo")
+    // console.log(`Validate PlantCare Info: ${responseText}`)
     const responseJson = JSON.parse(responseText);
 
-    var rerunProps: string[] = [];
+    let rerunProps: string[] = [];
 
     // Check ob einer der Props nicht den richtigen Datentyp hat
     if (responseJson.water_d && Number.isNaN(Number(responseJson.water_d))) {
-        rerunProps.push('water_d (number)');
+        rerunProps.push('water_d');
     }
 
     if (responseJson.fert_d && Number.isNaN(Number(responseJson.fert_d))) {
-        rerunProps.push('fert_d (number)');
+        rerunProps.push('fert_d');
     }
 
     if (responseJson.repot_d && Number.isNaN(Number(responseJson.repot_d))) {
-        rerunProps.push('repot_d (number)');
+        rerunProps.push('repot_d');
     }
 
-    if (responseJson.light_percentage && Number.isNaN(Number(responseJson.ligh_percentage))) {
-        rerunProps.push('light_percentage (number)');
+    if (
+        responseJson.light_percentage &&
+        Number.isNaN(Number(responseJson.light_percentage))
+    ) {
+        rerunProps.push('light_percentage');
     }
 
-    if (responseJson.room_position && !Number.isNaN(Number(responseJson.room_position))) {
-        rerunProps.push('room_position (string)');
+    if (
+        responseJson.room_position &&
+        !Number.isNaN(Number(responseJson.room_position))
+    ) {
+        rerunProps.push('room_position');
     }
 
-    if (responseJson.soil_type && !Number.isNaN(Number(responseJson.soil_type))) {
-        rerunProps.push('soil_type (string)');
+    if (
+        responseJson.soil_type &&
+        !Number.isNaN(Number(responseJson.soil_type))
+    ) {
+        rerunProps.push('soil_type');
     }
 
     // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
-    console.log(`Validate: ${rerunProps.length >= 1}`)
-    return rerunProps.length >= 1;
+    // console.log(`Validate: ${rerunProps.length <= 1}`);
+    // console.log(`${responseJson.species} RerunProps: ${rerunProps}`)
+    if(rerunProps.length >= 1) {
+        rerunGeminiPlantCareInfo(rerunProps, responseJson.species);
+    }
+    return rerunProps.length <= 1;
 }
 
-// async function rerunGeminiPlantCareInfo(
-//     props: string[],
-//     plantName: string,
-// ): Promise<string> {
-//     var propString: string = '';
-//     props.forEach((prop) => {
-//         propString.concat(prop);
-//     });
 
-//     const config = {
-//         responseMimeType: 'application/json',
-//     };
-//     const model = 'gemini-3.1-flash-lite';
-//     const contents = [
-//         {
-//             role: 'user',
-//             parts: [
-//                 {
-//                     text: `JSON only. Provide care for ${plantName}. Keys: ${propString}`,
-//                 },
-//             ],
-//         },
-//     ];
+export async function rerunGeminiPlantCareInfo(
+    missingAttributes: string[],
+    species: string,
+): Promise<string> {
 
-//     const response = await ai.models.generateContent({
-//         model,
-//         config,
-//         contents,
-//     });
-//     if (!response.text) {
-//         throw new Error(`Gemini overcooked: no text in the response :/`);
-//     }
+    // console.log("rerunGeminiPlantCareInfo")
+    // console.log(`MissingAttributes ${missingAttributes}`)
 
-//     return response.text;
-// }
+
+    const propertiesSchema: Record<string, any> = {};
+    missingAttributes.forEach(attr => {
+        propertiesSchema[attr] = {
+            type: attr === "room_position" || attr === "soil_type" ? 'STRING' : 'NUMBER',
+            description: `Short care instruction for ${attr}`
+        };
+    });
+
+    const config = {
+        responseMimeType: 'application/json',
+        responseSchema: {
+        type: "OBJECT",
+        properties: propertiesSchema,
+        required: missingAttributes,
+    },
+    };
+    const model = 'gemini-3.1-flash-lite';
+    const contents = [
+        {
+            role: 'user',
+            parts: [
+                {
+                    text: `JSON only. Provide short care for ${species}.`,
+                },
+            ],
+        },
+    ];
+
+    const response = await ai.models.generateContent({
+        model,
+        config,
+        contents,
+    });
+    if (!response.text) {
+        throw new Error(`Gemini overcooked: no text in the response :/`);
+    }
+
+    // console.log(`Rerun Gemini response: ${response.text}`);
+
+    validatePlantCareInfo(response.text);
+
+    return response.text;
+}

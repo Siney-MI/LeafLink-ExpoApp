@@ -5,8 +5,8 @@ import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../../constants/colors';
-import { Icons } from '../../../constants/icons';
+import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 
 export default function Camera() {
     const [permission, requestPermission] = useCameraPermissions();
@@ -59,7 +59,7 @@ export default function Camera() {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ['images'],
             allowsEditing: true,
-            quality: 1,
+            quality: 0.7,
         });
 
         if (!result.canceled && !uriLeaf) {
@@ -117,6 +117,9 @@ export default function Camera() {
         // console.log(uriFlower);
         return (
             <View style={styles.containerPicture}>
+                <View style={styles.topSectionWrapper}>
+                <View style={styles.previewSection}>
+                    <View style={styles.imageCardShadow}>
                 <View style={styles.containerTwoImages}>
                     <Image
                         source={uriLeaf}
@@ -133,74 +136,79 @@ export default function Camera() {
                         />
                     )}
                 </View>
+            </View>
 
-                <View style={{ width: '90%', gap: 12 }}>
+                <Text style={styles.previewContextText}>
+                    {uriFlower ? 'Beide Bilder aufgenommen 🌷' : 'Nur Blattbild aufgenommen 🌱'}
+                </Text>
+            </View>
+
+            <View style={[styles.buttonGroupContainer, { marginBottom: insets.bottom + 10 }]}>
+            <Link
+                href={{
+                    pathname: '../../camera/addPlant',
+                    params: { uriLeaf: uriLeaf, uriFlower: uriFlower },
+                }}
+                    push
+                    asChild
+                >
+                    <Pressable
+                        style={StyleSheet.flatten([
+                            styles.optionRow,
+                            styles.primaryButton,
+                        ])}
+                    >
+                        <Text style={[styles.buttonTitle, styles.primaryButtonText]}>
+                            {!uriFlower ? 'Ohne Blüte fortfahren' : 'Weiter zu den Details'}
+                        </Text>
+                         <Icons.arrowRight.Lib
+                                name="arrow-right"
+                                size={22}
+                                color={colors.background.white}
+                                style={styles.rightIcon}
+                            />
+                    </Pressable>
+                </Link>
+
                     {/* reset the uri depending on which picture the user took --> leafs or flower */}
                     {!uriFlower ? (
                         // uriFlower is null so user retake a picture of the leafs
                         <>
                             <Pressable
                                 style={[
-                                    styles.optionRow,
-                                    {
-                                        backgroundColor:
-                                            colors.green.lightGreen,
-                                    },
-                                ]}
+                                    styles.optionRow, styles.secondaryButton]}
                                 onPress={() => {
                                     setUriLeaf(null);
                                     setShowPictures(false);
                                 }}
                             >
-                                <View
-                                    style={[
-                                        styles.miniIcon,
-                                        {
-                                            backgroundColor:
-                                                colors.green.detailA,
-                                        },
-                                    ]}
-                                >
-                                    <Icons.camera.Lib
-                                        name={Icons.camera.name}
-                                        size={16}
-                                        color={colors.green.success700}
-                                    />
-                                </View>
+                                
                                 <Text style={styles.buttonTitle}>
-                                    Blatt neu fotografieren
+                                    Pflanze neu fotografieren
                                 </Text>
+                                 <Icons.retake.Lib
+                                        name={Icons.retake.name}
+                                        size={22}
+                                        color={colors.text.secondary}
+                                        style={styles.rightIcon}
+                                    />
                             </Pressable>
 
                             {/* When the user took a picture of the leaf he can now take a picture of the flower */}
                             <Pressable
                                 style={[
-                                    styles.optionRow,
-                                    {
-                                        backgroundColor: colors.blue.pastelBlue,
-                                        marginTop: 12,
-                                    },
-                                ]}
+                                    styles.optionRow,styles.secondaryButton]}
                                 onPress={() => setShowPictures(false)}
                             >
-                                <View
-                                    style={[
-                                        styles.miniIcon,
-                                        {
-                                            backgroundColor:
-                                                colors.blue.lightBlue,
-                                        },
-                                    ]}
-                                >
-                                    <Icons.flower.Lib
-                                        name={Icons.flower.name}
-                                        size={16}
-                                        color={colors.blue.greyBlue}
-                                    />
-                                </View>
                                 <Text style={styles.buttonTitle}>
                                     Blüte fotografieren
                                 </Text>
+                                  <Icons.camera.Lib
+                                        name={Icons.camera.name}
+                                        size={22}
+                                        color={colors.text.secondary}
+                                        style={styles.rightIcon}
+                                    />
                             </Pressable>
                         </>
                     ) : (
@@ -208,123 +216,55 @@ export default function Camera() {
                         <>
                             <Pressable
                                 style={[
-                                    styles.optionRow,
-                                    { backgroundColor: colors.blue.pastelBlue },
-                                ]}
+                                    styles.optionRow, styles.secondaryButton]}
                                 onPress={() => {
                                     setUriFlower(null);
                                     setShowPictures(false);
                                 }}
                             >
-                                <View
-                                    style={[
-                                        styles.miniIcon,
-                                        {
-                                            backgroundColor:
-                                                colors.blue.lightBlue,
-                                        },
-                                    ]}
-                                >
-                                    <Icons.camera.Lib
-                                        name={Icons.camera.name}
-                                        size={16}
-                                        color={colors.blue.greyBlue}
-                                    />
-                                </View>
                                 <Text style={styles.buttonTitle}>
                                     Blüte neu aufnehmen
                                 </Text>
+                                <Icons.retake.Lib 
+                                    name={Icons.retake.name}
+                                    size={22}
+                                    color={colors.text.secondary}
+                                    style={styles.rightIcon}
+                                />
                             </Pressable>
 
                             <Pressable
                                 style={[
-                                    styles.optionRow,
-                                    {
-                                        backgroundColor: colors.text.gray,
-                                        marginTop: 12,
-                                    },
-                                ]}
+                                    styles.optionRow, styles.secondaryButton]}
                                 onPress={() => {
                                     setUriLeaf(null);
                                     setUriFlower(null);
                                     setShowPictures(false);
                                 }}
                             >
-                                <View
-                                    style={[
-                                        styles.miniIcon,
-                                        {
-                                            backgroundColor:
-                                                colors.background.white,
-                                        },
-                                    ]}
-                                >
-                                    <Icons.magnifyScan.Lib
-                                        name="refresh"
-                                        size={16}
-                                        color={colors.text.main}
-                                    />
-                                </View>
                                 <Text style={styles.buttonTitle}>
                                     Alles zurücksetzen
                                 </Text>
+                                <Icons.magnifyScan.Lib
+                                    name="refresh"
+                                    size={22}
+                                    color={colors.text.secondary}
+                                    style={styles.rightIcon}
+                                />
                             </Pressable>
                         </>
                     )}
+                    </View>
                 </View>
 
-                {/* When the user took a picture of the leaf he can now take a picture of the flower */}
-
-                {/* navigate to the addPlant-Page */}
-
-                <View
-                    style={[
-                        styles.footer,
-                        { paddingBottom: insets.bottom + 20 },
-                    ]}
-                >
-                    <Link
-                        href={{
-                            pathname: '../../camera/addPlant',
-                            params: { uriLeaf: uriLeaf, uriFlower: uriFlower },
-                        }}
-                        push
-                        asChild
-                    >
-                        <Pressable
-                            style={StyleSheet.flatten([
-                                styles.optionRow,
-                                {
-                                    backgroundColor: colors.error.error50,
-                                },
-                            ])}
-                        >
-                            <View
-                                style={[
-                                    styles.miniIcon,
-                                    { backgroundColor: colors.error.error100 },
-                                ]}
-                            >
-                                <Icons.fullFlower.Lib
-                                    name="flower"
-                                    size={20}
-                                    color={colors.error.red}
-                                />
-                            </View>
-                            <Text
-                                style={[
-                                    styles.buttonTitle,
-                                    { color: colors.text.main },
-                                ]}
-                            >
-                                {!uriFlower
-                                    ? 'Ohne Blüte fortfahren'
-                                    : 'Weiter zu den Details '}
-                            </Text>
-                        </Pressable>
-                    </Link>
+                    <View style={[styles.gifWrapper, { marginBottom: insets.bottom + 5 }]}>
+                        <Image
+                            source={require('../../../assets/images/ani/cherry.gif')}
+                            style={styles.gifStyle}
+                            contentFit="contain"
+                        />
+                    </View>
                 </View>
-            </View>
         );
     };
 
@@ -347,11 +287,11 @@ export default function Camera() {
                         >
                             <Icons.camera.Lib
                                 name={Icons.camera.name}
-                                size={20}
+                                size={22}
                                 color={colors.background.white}
                             />
                             <Text style={styles.instructionText}>
-                                Blätter fotografieren
+                                Pflanze fotografieren
                             </Text>
                         </View>
                     ) : (
@@ -442,8 +382,14 @@ export default function Camera() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background.white,
+        backgroundColor: colors.background.background,
         alignItems: 'center',
+        justifyContent: 'center',
+    },
+    topSectionWrapper: {
+        width: '100%',
+        alignItems: 'center',
+        flex: 1,
         justifyContent: 'center',
     },
     containerPicture: {
@@ -452,9 +398,26 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         justifyContent: 'space-between',
         alignItems: 'center',
+        paddingVertical: 20,
     },
     cameraContainer: StyleSheet.absoluteFillObject,
     camera: StyleSheet.absoluteFillObject,
+
+    previewSection: {
+        alignItems: 'center',
+        marginTop: 20,
+   
+    },
+    imageCardShadow: {
+        backgroundColor: colors.background.white,
+        borderRadius: 24,
+        padding: 8,
+        elevation: 8,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+    },
     shutterContainer: {
         left: 0,
         alignItems: 'center',
@@ -462,14 +425,71 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: 30,
     },
-    imageContainer: {
-        width: 160,
-        height: 200,
-        borderRadius: 20,
-        backgroundColor: colors.background.background,
-        marginTop: 20,
+
+    containerTwoImages: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
     },
 
+    imageContainer: {
+        width: 140,
+        height: 180,
+        borderRadius: 20,
+        backgroundColor: colors.background.background,
+    },
+
+    previewContextText: {
+        marginTop: 10,
+        marginBottom: 10,
+        fontSize: 14,
+        fontWeight: '500',
+        color: colors.text.secondary,
+        letterSpacing: 0.3,
+    },
+    buttonGroupContainer: {
+        width: '100%',
+        gap: 10,
+        paddingHorizontal: 24,
+    },
+    optionRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 14,
+        paddingHorizontal: 20,
+        borderRadius: 16,
+        width: '100%',
+        maxWidth: 340,
+        alignSelf: 'center',
+    },
+   
+    
+    primaryButton: {
+        backgroundColor: colors.green.success300,
+        shadowColor: colors.green.success300,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 6,
+        elevation: 3,
+    },
+    primaryButtonText: {
+        color: colors.background.white,
+        fontWeight: '700',
+    },
+    secondaryButton: {
+        backgroundColor: colors.background.white,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+    },
+    buttonTitle: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: colors.text.main,
+        flex: 1,
+    },
+    rightIcon: {
+        marginLeft: 8,
+    },
     galleryContainer: {
         alignItems: 'flex-end',
         flexDirection: 'column',
@@ -484,7 +504,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-
     galleryShutterContainer: {
         position: 'absolute',
         width: '100%',
@@ -493,7 +512,6 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
         paddingHorizontal: 30,
     },
-
     shutterBtn: {
         backgroundColor: colors.green.success700,
         borderWidth: 4,
@@ -509,19 +527,6 @@ const styles = StyleSheet.create({
         height: 35,
         borderRadius: 35,
     },
-
-    containerTwoImages: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-    },
-    footer: {
-        width: '90%',
-        alignSelf: 'center',
-        paddingBottom: 40,
-        marginTop: 20,
-    },
-
     permissionText: {
         textAlign: 'center',
         fontSize: 16,
@@ -540,7 +545,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 16,
     },
-
     instructionBadge: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -554,7 +558,6 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.2,
         shadowRadius: 3,
     },
-
     badgeLeaf: { backgroundColor: 'rgba(102, 181, 132, 0.5)' },
     badgeFlower: { backgroundColor: 'rgba(254, 202, 202, 0.5)' },
     instructionText: {
@@ -562,7 +565,6 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 16,
     },
-
     instructionOverlay: {
         position: 'absolute',
         top: 20,
@@ -570,22 +572,17 @@ const styles = StyleSheet.create({
         right: 20,
         alignItems: 'center',
     },
-    optionRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 15,
-        paddingHorizontal: 15,
-        borderRadius: 18,
-        width: 300,
-        alignSelf: 'center',
+
+    gifStyle: {
+        width: 230,
+        height: 230,
     },
-    miniIcon: {
-        width: 32,
-        height: 32,
-        borderRadius: 8,
+    gifWrapper: {
+        alignItems: 'center',
         justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
+        width: '100%',
+        height: 140,
+        marginTop: 5,
     },
-    buttonTitle: { fontSize: 15, fontWeight: '600', color: colors.text.main },
+  
 });
