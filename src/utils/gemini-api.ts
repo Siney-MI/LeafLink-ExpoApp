@@ -25,7 +25,7 @@ export async function getPlantCareInfo(
 
     console.log('Got generated Result: ' + generatedPlantCareInfo);
 
-    const validateResult = await validatePlantCareInfo(generatedPlantCareInfo);
+    const validateResult = validatePlantCareInfo(generatedPlantCareInfo);
 
     if (!validateResult) {
         const rerunResult: PlantCareInfo = await getPlantCareInfo(plantName);
@@ -97,48 +97,54 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
     }
 }
 
-async function validatePlantCareInfo(responseText: string): Promise<boolean> {
+function validatePlantCareInfo(responseText: string): boolean {
+    console.log("validatePlantCareInfo")
+    console.log(`Validate PlantCare Info: ${responseText}`)
     const responseJson = JSON.parse(responseText);
 
     let rerunProps: string[] = [];
 
     // Check ob einer der Props nicht den richtigen Datentyp hat
     if (responseJson.water_d && Number.isNaN(Number(responseJson.water_d))) {
-        rerunProps.push('water_d (number)');
+        rerunProps.push('water_d');
     }
 
     if (responseJson.fert_d && Number.isNaN(Number(responseJson.fert_d))) {
-        rerunProps.push('fert_d (number)');
+        rerunProps.push('fert_d');
     }
 
     if (responseJson.repot_d && Number.isNaN(Number(responseJson.repot_d))) {
-        rerunProps.push('repot_d (number)');
+        rerunProps.push('repot_d');
     }
 
     if (
         responseJson.light_percentage &&
-        Number.isNaN(Number(responseJson.ligh_percentage))
+        Number.isNaN(Number(responseJson.light_percentage))
     ) {
-        rerunProps.push('light_percentage (number)');
+        rerunProps.push('light_percentage');
     }
 
     if (
         responseJson.room_position &&
         !Number.isNaN(Number(responseJson.room_position))
     ) {
-        rerunProps.push('room_position (string)');
+        rerunProps.push('room_position');
     }
 
     if (
         responseJson.soil_type &&
         !Number.isNaN(Number(responseJson.soil_type))
     ) {
-        rerunProps.push('soil_type (string)');
+        rerunProps.push('soil_type');
     }
 
     // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
-    console.log(`Validate: ${rerunProps.length >= 1}`);
-    return rerunProps.length >= 1;
+    console.log(`Validate: ${rerunProps.length <= 1}`);
+    console.log(`${responseJson.species} RerunProps: ${rerunProps}`)
+    if(rerunProps.length >= 1) {
+        rerunGeminiPlantCareInfo(rerunProps, responseJson.species);
+    }
+    return rerunProps.length <= 1;
 }
 
 
@@ -146,13 +152,32 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes: string[],
     species: string,
 ): Promise<string> {
-    var propString: string = '';
-    missingAttributes.forEach((missingAttribute) => {
-        propString.concat(missingAttribute);
+    // var propString: string = '';
+    // missingAttributes.forEach((missingAttribute) => {
+    //     propString = propString.concat(missingAttribute);
+    //     console.log("in for-loop mit string: " + propString)
+    //     propString = propString.concat(', ');
+    // });
+    // console.log("rerunGeminiPlantCareInfo")
+    // console.log(`PropString: ${propString}`);
+    // console.log(`MissingAttributes ${missingAttributes}`)
+
+
+    const propertiesSchema: Record<string, any> = {};
+    missingAttributes.forEach(attr => {
+        propertiesSchema[attr] = {
+            type: attr === "room_position" || attr === "soil_type" ? 'STRING' : 'NUMBER',
+            description: `Short care instruction for ${attr}`
+        };
     });
 
     const config = {
         responseMimeType: 'application/json',
+        responseSchema: {
+        type: "OBJECT",
+        properties: propertiesSchema,
+        required: missingAttributes,
+    },
     };
     const model = 'gemini-3.1-flash-lite';
     const contents = [
@@ -160,7 +185,7 @@ export async function rerunGeminiPlantCareInfo(
             role: 'user',
             parts: [
                 {
-                    text: `JSON only. Provide care for ${species}. Keys: ${propString}`,
+                    text: `JSON only. Provide short care for ${species}.`,
                 },
             ],
         },
@@ -174,6 +199,10 @@ export async function rerunGeminiPlantCareInfo(
     if (!response.text) {
         throw new Error(`Gemini overcooked: no text in the response :/`);
     }
+
+    console.log(`Rerun Gemini response: ${response.text}`);
+
+    validatePlantCareInfo(response.text);
 
     return response.text;
 }
