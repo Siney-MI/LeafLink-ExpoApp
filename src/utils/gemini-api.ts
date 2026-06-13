@@ -23,7 +23,7 @@ export async function getPlantCareInfo(
 ): Promise<PlantCareInfo> {
     const generatedPlantCareInfo = await generatePlantCareInfo(plantName);
 
-    console.log('Got generated Result: ' + generatedPlantCareInfo);
+    // console.log('Got generated Result: ' + generatedPlantCareInfo);
 
     const validateResult = validatePlantCareInfo(generatedPlantCareInfo);
 
@@ -72,7 +72,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
         if (!response.text) {
             throw new Error(`Gemini overcooked: no text in the response :/`);
         }
-        console.log(response.text);
+        // console.log(response.text);
 
         var responseJson = JSON.parse(response.text);
 
@@ -98,8 +98,8 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
 }
 
 function validatePlantCareInfo(responseText: string): boolean {
-    console.log("validatePlantCareInfo")
-    console.log(`Validate PlantCare Info: ${responseText}`)
+    // console.log("validatePlantCareInfo")
+    // console.log(`Validate PlantCare Info: ${responseText}`)
     const responseJson = JSON.parse(responseText);
 
     let rerunProps: string[] = [];
@@ -139,8 +139,8 @@ function validatePlantCareInfo(responseText: string): boolean {
     }
 
     // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
-    console.log(`Validate: ${rerunProps.length <= 1}`);
-    console.log(`${responseJson.species} RerunProps: ${rerunProps}`)
+    // console.log(`Validate: ${rerunProps.length <= 1}`);
+    // console.log(`${responseJson.species} RerunProps: ${rerunProps}`)
     if(rerunProps.length >= 1) {
         rerunGeminiPlantCareInfo(rerunProps, responseJson.species);
     }
@@ -152,14 +152,8 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes: string[],
     species: string,
 ): Promise<string> {
-    // var propString: string = '';
-    // missingAttributes.forEach((missingAttribute) => {
-    //     propString = propString.concat(missingAttribute);
-    //     console.log("in for-loop mit string: " + propString)
-    //     propString = propString.concat(', ');
-    // });
+
     // console.log("rerunGeminiPlantCareInfo")
-    // console.log(`PropString: ${propString}`);
     // console.log(`MissingAttributes ${missingAttributes}`)
 
 
@@ -200,7 +194,7 @@ export async function rerunGeminiPlantCareInfo(
         throw new Error(`Gemini overcooked: no text in the response :/`);
     }
 
-    console.log(`Rerun Gemini response: ${response.text}`);
+    // console.log(`Rerun Gemini response: ${response.text}`);
 
     validatePlantCareInfo(response.text);
 

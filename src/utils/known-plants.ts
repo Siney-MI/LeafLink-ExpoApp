@@ -49,7 +49,7 @@ export async function addPlantToKnownPlants(
 export async function checkIfPlantAlreadyExists(
     plantName: string,
 ): Promise<PlantCareInfo | null> {
-    console.log(checkIfPlantAlreadyExists);
+    // console.log(checkIfPlantAlreadyExists);
     const q = query(
         collection(db, 'knownPlants'),
         where('species', '==', plantName),
@@ -87,7 +87,7 @@ export async function checkIfPlantAlreadyExists(
 
 export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
     
-    console.log("checkIfKnownPlantsHasAllAttributes")
+    // console.log("checkIfKnownPlantsHasAllAttributes")
     const db = getFirestore();
     const knownPlantDocRef = doc(db, 'knownPlants', knownPlantId);
     const userDoc = await getDoc(knownPlantDocRef);
@@ -124,10 +124,10 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
     }
 
     if (missingAttributes.length < 1) {
-        console.log(`KnownPlant has all attributes (${userDocData.species})`);
+        // console.log(`KnownPlant has all attributes (${userDocData.species})`);
         return;
     }
-    console.log(`Missing Attributes: ${missingAttributes}`)
+    // console.log(`Missing Attributes: ${missingAttributes}`)
 
     const geminiResult = await rerunGeminiPlantCareInfo(
         missingAttributes,
@@ -136,7 +136,7 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
 
     const geminiResultJson = JSON.parse(geminiResult);
 
-    console.log("Gemini paritial Json result: " + geminiResultJson);
+    //console.log("Gemini paritial Json result: " + geminiResultJson);
 
     try {
         await setDoc(doc(db, 'knownPlants', userDoc.id), geminiResultJson, {
