@@ -2,7 +2,7 @@
 import React from 'react';
 import { createMenu } from '@gluestack-ui/core/menu/creator';
 import { tva } from '@gluestack-ui/utils/nativewind-utils';
-import { cssInterop } from 'nativewind';
+import { cssInterop } from 'react-native-css-interop';
 import { Pressable, Text, View, ViewStyle } from 'react-native';
 import {
   Motion,

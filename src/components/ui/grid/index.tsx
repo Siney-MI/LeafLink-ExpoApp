@@ -8,7 +8,7 @@ import React, {
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 import { View, Dimensions, Platform, ViewProps } from 'react-native';
 import { gridStyle, gridItemStyle } from './styles';
-import { cssInterop } from 'nativewind';
+import { cssInterop } from 'react-native-css-interop';
 import {
   useBreakpointValue,
   getBreakPointValue,
