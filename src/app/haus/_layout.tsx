@@ -19,7 +19,7 @@ export default function HausLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Home',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },

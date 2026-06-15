@@ -57,6 +57,10 @@ export const Icons = {
     triangle: { Lib: Entypo, name: 'triangle-down' },
     plusCircle: { Lib: AntDesign, name: 'plus-circle' },
     warning: { Lib: AntDesign, name: 'warning' },
+    necklace: { Lib: MaterialCommunityIcons, name: 'necklace' },
+    block: { Lib: Entypo, name: 'block' },
+    lock: { Lib: FontAwesome, name: 'lock' },
+    save: { Lib: Feather, name: 'save' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen

@@ -19,7 +19,7 @@ export default function SeettingLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Einstellungen',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },
