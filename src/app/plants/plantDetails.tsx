@@ -22,7 +22,7 @@ import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
 import { Spinner } from '../../components/ui/spinner';
-import { Tabs, TabsContent, TabsContentWrapper, TabsIndicator, TabsList, TabsTrigger, TabsTriggerText } from '../../components/ui/tabs';
+//import { Tabs, TabsContent, TabsContentWrapper, TabsIndicator, TabsList, TabsTrigger, TabsTriggerText } from '../../components/ui/tabs';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -405,9 +405,9 @@ export default function PlantScreen() {
 
             {/* Tabs Pflege - Krankheit */}
 
-            <Tabs defaultValue="care">
+            {/* <Tabs defaultValue="care"> */}
                 {/* Tabbar */}
-                <TabsList>
+                {/* <TabsList>
                     <TabsTrigger value="care">
                         <TabsTriggerText>Pflege</TabsTriggerText>
                     </TabsTrigger>
@@ -415,16 +415,16 @@ export default function PlantScreen() {
                         <TabsTriggerText>Krankheiten</TabsTriggerText>
                     </TabsTrigger>
                     <TabsIndicator />
-                </TabsList>
+                </TabsList> */}
 
                 {/* Tab-Content */}
-                <TabsContentWrapper>
+                {/* <TabsContentWrapper> */}
 
                     {/* Pflege-Tab */}
-                    <TabsContent>
+                    {/* <TabsContent> */}
 
                         {/* Gießen */}
-                        <View style={styles.actionCard}>
+                        {/* <View style={styles.actionCard}>
                             <View style={styles.cardTopRow}>
                                 <View>
                                     <Text style={styles.actionTitle}>Gießen</Text>
@@ -479,10 +479,10 @@ export default function PlantScreen() {
                                     </Text>
                                 )}
                             </View>
-                        </View>
+                        </View> */}
 
                         {/* Düngen */}
-                        <View style={styles.actionCard}>
+                        {/* <View style={styles.actionCard}>
                             <View style={styles.cardTopRow}>
                                 <View>
                                     <Text style={styles.actionTitle}>Düngen</Text>
@@ -541,10 +541,10 @@ export default function PlantScreen() {
                                     </Text>
                                 )}
                             </View>
-                        </View>
+                        </View> */}
 
                         {/* Umtopfen */}
-                        <View style={styles.actionCard}>
+                        {/* <View style={styles.actionCard}>
                             <View style={styles.cardTopRow}>
                                 <View>
                                     <Text style={styles.actionTitle}>Umtopfen</Text>
@@ -602,11 +602,11 @@ export default function PlantScreen() {
                                 )}
                             </View>
                         </View>
-                    </TabsContent>
+                    </TabsContent> */}
 
 
                     {/* Krankheiten-Tab */}
-                    <TabsContent>
+                    {/* <TabsContent>
                         <View>
                             <Link
                                 href={{
@@ -629,7 +629,7 @@ export default function PlantScreen() {
                     </TabsContent>
 
                 </TabsContentWrapper>
-            </ Tabs>
+            </ Tabs> */}
 
 
 
