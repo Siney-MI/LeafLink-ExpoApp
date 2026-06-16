@@ -3,12 +3,14 @@ import {
     collection,
     deleteDoc,
     doc,
+    getDoc,
     getDocs,
     getFirestore,
     onSnapshot,
     query,
     serverTimestamp,
     setDoc,
+    updateDoc,
     where,
 } from '@react-native-firebase/firestore';
 import { Plant } from '../../database/types/Plants';
@@ -61,20 +63,16 @@ export const PlantService = {
     async getPlantById(plantId: string): Promise<Plant | null> {
         if (!plantId) throw new Error('plantId ist undefined');
 
-        const q = query(
-            collection(db, 'Plants'),
-            where('__name__', '==', plantId), // __name__ = documentnt id
-        );
+        const docRef = doc(db, 'Plants', plantId);
+        const docSnap = await getDoc(docRef);
 
-        const querySnapshot = await getDocs(q);
-        if (querySnapshot.empty) {
+        if (!docSnap.exists()) {
             return null;
         }
 
-        const plantDoc = querySnapshot.docs[0];
         return {
-            id: plantDoc.id,
-            ...plantDoc.data(),
+            id: docSnap.id,
+            ...docSnap.data(),
         } as Plant;
     },
 
@@ -135,5 +133,39 @@ export const PlantService = {
             );
             throw error;
         }
+    },
+
+    observePlant(
+        plantId: string,
+        callback: (plant: Plant | null) => void,
+    ): () => void {
+        if (!plantId) throw new Error('plantId ist undefined');
+
+        const docRef = doc(db, 'Plants', plantId);
+        return onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                callback({ id: docSnap.id, ...docSnap.data() } as Plant);
+            } else {
+                callback(null);
+            }
+        });
+    },
+
+    async waterPlant(plantId: string): Promise<void> {
+        await updateDoc(doc(db, 'Plants', plantId), {
+            Last_watered: serverTimestamp(),
+        });
+    },
+
+    async fertilisePlant(plantId: string): Promise<void> {
+        await updateDoc(doc(db, 'Plants', plantId), {
+            Last_fertilised: serverTimestamp(),
+        });
+    },
+
+    async repottPlant(plantId: string): Promise<void> {
+        await updateDoc(doc(db, 'Plants', plantId), {
+            Last_repotted: serverTimestamp(),
+        });
     },
 };

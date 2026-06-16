@@ -1,9 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    collection,
-    getDocs,
-    getFirestore,
-} from '@react-native-firebase/firestore';
 import { Link } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
@@ -20,6 +14,7 @@ import { ThemedText } from '../../components/themed-text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
+import { UserService } from '../../services/users/userService';
 
 export default function HausScreen() {
     const { user } = useAuth();
@@ -27,44 +22,21 @@ export default function HausScreen() {
     const insets = useSafeAreaInsets();
 
     useEffect(() => {
-        const checkHouseholdStatus = async () => {
-            try {
-                const userHouseholds =
-                    await AsyncStorage.getItem('@userHouseholds');
-                const currentHousehold =
-                    await AsyncStorage.getItem('@currentHousehold');
+        if (!user?.uid) return;
 
-                if (!userHouseholds && !currentHousehold) {
-                    setShowHouseholdModal(true);
-                    return;
-                }
-
-                // Falls @userHouseholds existiert prüfe alle Haushalte ob der jetzige User Mitglied ist, standartmäßig false
-                if (userHouseholds) {
-                    const db = getFirestore();
-                    let isMemberOfAnyHousehold = false;
-
-                    const housesSnapshot = await getDocs(
-                        collection(db, 'houses'),
-                    );
-                    for (const houseDoc of housesSnapshot.docs) {
-                        const householdData = houseDoc.data();
-                        if (householdData?.members?.includes(user?.uid)) {
-                            isMemberOfAnyHousehold = true;
-                            break;
-                        }
-                    }
-
-                    setShowHouseholdModal(!isMemberOfAnyHousehold);
-                } else {
-                    setShowHouseholdModal(true);
-                }
-            } catch (error) {
-                console.error('Fehler in checkHouseholdStatus:', error);
+        const unsubscribe = UserService.observeUser(user.uid, (userData) => {
+            if (
+                userData &&
+                userData.households &&
+                userData.households.length > 0
+            ) {
+                setShowHouseholdModal(false);
+            } else {
                 setShowHouseholdModal(true);
             }
-        };
-        checkHouseholdStatus();
+        });
+
+        return () => unsubscribe();
     }, [user]);
 
     // Beispieldaten ersmtal

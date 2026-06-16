@@ -1,16 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    collection,
-    deleteDoc,
-    doc,
-    documentId,
-    getFirestore,
-    onSnapshot,
-    query,
-    serverTimestamp,
-    updateDoc,
-    where,
-} from '@react-native-firebase/firestore';
+
 
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -26,6 +15,7 @@ import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
+import { PlantService } from '../../services/plants/plantService';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -48,38 +38,23 @@ export default function PlantScreen() {
         useState<string>('');
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
 
-    const db = getFirestore();
 
-    // load Plant
+
     useEffect(() => {
         console.log('plantDetails mounted');
-        const colRef = collection(db, 'Plants');
 
-        const q = query(colRef, where(documentId(), '==', params.plantId));
-
-        const unsubscribe = onSnapshot(
-            q,
-            (snapshot) => {
-                const plants = snapshot.docs.map((doc) => ({
-                    id: doc.id,
-                    ...doc.data(),
-                })) as Plant[];
-
-                setPlant(plants[0]);
-                setLoading(false);
-                // loadPlantFromAsyncStorage();
-            },
-            (error) => {
-                console.error('Error fetching real-time updates: ', error);
-                loadPlantFromAsyncStorage();
-            },
-        );
+        const unsubscribe = PlantService.observePlant(params.plantId, (fetchedPlant) => {
+            if (fetchedPlant) {
+                setPlant(fetchedPlant);
+            }
+            setLoading(false);
+        });
 
         return () => {
             unsubscribe();
             console.log('PlantDetails unmounted');
         };
-    }, [db, params.plantId]);
+    }, [params.plantId]);
 
     // Wird glaube ich nicht gebraucht, würde aber die Pflanze aus dem async-storage holen
     async function loadPlantFromAsyncStorage() {
@@ -170,10 +145,7 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_watered: serverTimestamp(),
-        });
+        await PlantService.waterPlant(plant.id);
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
@@ -185,10 +157,7 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_fertilised: serverTimestamp(),
-        });
+        await PlantService.fertilisePlant(plant.id);
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
@@ -200,10 +169,7 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_repotted: serverTimestamp(),
-        });
+        await PlantService.repottPlant(plant.id);
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
@@ -240,9 +206,7 @@ export default function PlantScreen() {
         if (deleteItem) {
             try {
                 console.log(`Deleting plant with id ${params.plantId}.`);
-                const docRef = doc(db, 'Plants', params.plantId);
-
-                await deleteDoc(docRef);
+                await PlantService.deletePlant(params.plantId);
 
                 router.dismissAll();
             } catch (error) {

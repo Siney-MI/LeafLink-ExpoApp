@@ -25,15 +25,6 @@ import {
 } from '../../components/ui/select';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    collection,
-    doc,
-    getDoc,
-    getDocs,
-    getFirestore,
-    query,
-    where,
-} from '@react-native-firebase/firestore';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -44,6 +35,9 @@ import {
     checkIfPlantAlreadyExists,
 } from '../../utils/known-plants';
 import getPerenualWateringInformation from '../../utils/perenual';
+
+import { PlantService } from '../../services/plants/plantService';
+import { HouseholdService } from '../../services/households/householdService';
 
 interface AddEditPlantDialogProps {
     uriLeaf?: string;
@@ -109,28 +103,24 @@ export default function AddEditPlantDialog({
 
     // Läd die Pflanze anhand von plantId, wenn die Pflanze bearbeitet werden soll
     async function loadExistingPlant() {
-        const db = getFirestore();
-
         if (!plantId) {
             return;
         }
 
-        const docRef = doc(db, 'Plants', plantId);
-        const docSnap = await getDoc(docRef);
+        const plant = await PlantService.getPlantById(plantId);
 
-        if (docSnap.exists()) {
-            setInputName(docSnap.data().Name);
-            setInputDescription(docSnap.data().Description);
-            setInputSpecies(docSnap.data().Species);
-            setInputRoomPosition(docSnap.data().Room_position);
+        if (plant) {
+            setInputName(plant.Name);
+            setInputDescription(plant.Description || '');
+            setInputSpecies(plant.Species || '');
+            setInputRoomPosition(plant.Room_position || '');
 
-            setInputHouseholdId(docSnap.data().householdId);
+            setInputHouseholdId(plant.householdId || '');
 
-            setInputDaysUntilWatering(docSnap.data().Days_until_watering);
-            setInputDaysUntilFertilising(docSnap.data().Days_until_fertilising);
-            setInputDaysUntilRepotting(docSnap.data().Days_until_repotting);
+            setInputDaysUntilWatering(plant.Days_until_watering || 0);
+            setInputDaysUntilFertilising(plant.Days_until_fertilising || 0);
+            setInputDaysUntilRepotting(plant.Days_until_repotting || 0);
         } else {
-            // docSnap.data() will be undefined in this case
             console.log('No such document!');
         }
     }
@@ -164,19 +154,14 @@ export default function AddEditPlantDialog({
     async function loadHouseHoldNamesFromFirestore(
         userHouseholdIDsArray: string[],
     ) {
-        const db = getFirestore();
-        const householfRef = collection(db, 'houses');
+        const fetchedHouseholds = await HouseholdService.getHouseholdsByIds(
+            userHouseholdIDsArray,
+        );
 
-        const householdIdAndNames: HouseholdIdName[] = await Promise.all(
-            userHouseholdIDsArray.map(async (id) => {
-                const q = query(householfRef, where('household_id', '==', id));
-
-                const result = await getDocs(q);
-
-                return {
-                    id,
-                    name: result.docs[0]?.data()?.household_name ?? 'Unknown',
-                };
+        const householdIdAndNames: HouseholdIdName[] = fetchedHouseholds.map(
+            (h) => ({
+                id: h.household_id,
+                name: h.household_name || 'Unknown',
             }),
         );
 
@@ -438,44 +423,43 @@ export default function AddEditPlantDialog({
                                             <SelectDragIndicatorWrapper>
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
+
                                             {userHouseholdIdAndNames &&
-                                                userHouseholdIDs
-                                                ? userHouseholdIdAndNames?.map(
-                                                    (idAndName) => (
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={
-                                                                idAndName.name
-                                                            }
-                                                            value={
-                                                                idAndName.id
-                                                            }
-                                                            style={
-                                                                styles.selectItem
-                                                            }
-                                                        />
-                                                    ),
-                                                )
+                                            userHouseholdIdAndNames.length > 0
+                                                ? userHouseholdIdAndNames.map(
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
                                                 : userHouseholdIDs?.map(
-                                                    (userHouseholdID) => (
-                                                        <>
-                                                            <SelectItem
-                                                                key={
-                                                                    userHouseholdID
-                                                                }
-                                                                label={
-                                                                    userHouseholdID
-                                                                }
-                                                                value={
-                                                                    userHouseholdID
-                                                                }
-                                                                style={
-                                                                    styles.selectItem
-                                                                }
-                                                            />
-                                                        </>
-                                                    ),
-                                                )}
+                                                      (userHouseholdID) => (
+                                                          <SelectItem
+                                                              key={
+                                                                  userHouseholdID
+                                                              }
+                                                              label={
+                                                                  userHouseholdID
+                                                              }
+                                                              value={
+                                                                  userHouseholdID
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>

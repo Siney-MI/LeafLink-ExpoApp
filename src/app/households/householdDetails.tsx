@@ -1,11 +1,4 @@
-import {
-    collection,
-    documentId,
-    getFirestore,
-    onSnapshot,
-    query,
-    where,
-} from '@react-native-firebase/firestore';
+
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -16,6 +9,7 @@ import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Household } from '../../database/types/Households';
+import { HouseholdService } from '../../services/households/householdService';
 
 export default function HouseholdScreen() {
     const params = useLocalSearchParams<{ householdId: string }>();
@@ -23,31 +17,18 @@ export default function HouseholdScreen() {
     const [household, setHousehold] = useState<Household>();
     const [loading, setLoading] = useState(true);
 
-    const db = getFirestore();
+
 
     useEffect(() => {
-        const colRef = collection(db, 'houses');
-
-        const q = query(colRef, where(documentId(), '==', params.householdId));
-
-        const unsubscribe = onSnapshot(
-            q,
-            (snapshot) => {
-                const households = snapshot.docs.map((doc) => ({
-                    id: doc.id,
-                    ...doc.data(),
-                })) as Household[];
-
-                setHousehold(households[0]);
-                setLoading(false);
-            },
-            (error) => {
-                console.error('Error fetching real-time updates: ', error);
-            },
-        );
+        const unsubscribe = HouseholdService.observeHousehold(params.householdId, (fetchedHousehold) => {
+            if (fetchedHousehold) {
+                setHousehold(fetchedHousehold);
+            }
+            setLoading(false);
+        });
 
         return () => unsubscribe();
-    }, [db, params.householdId]);
+    }, [params.householdId]);
 
     // loading
     if (loading) {

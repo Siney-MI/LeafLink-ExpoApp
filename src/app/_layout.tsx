@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, getFirestore } from '@react-native-firebase/firestore';
+
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import AppTabs from '../components/app-tabs';
 import AuthScreen from '../components/auth/AuthScreen';
+import { UserService } from '../services/users/userService';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
 import { GluestackUIProvider } from '../components/ui/gluestack-ui-provider';
@@ -30,38 +31,33 @@ function Root() {
 
             setIsStorageSynced(false); //wenn fertig geladen und user da: sync starten
             try {
-                const db = getFirestore();
-                const userDocRef = doc(db, 'users', user.uid);
-                const userDoc = await getDoc(userDocRef);
+                const userData = await UserService.getUserProfile(user.uid);
 
-                if (userDoc.exists()) {
-                    const userData = userDoc.data();
-                    if (userData) {
-                        const currentHousehold = userData.currentHousehold;
-                        const households = userData.households || [];
+                if (userData) {
+                    const currentHousehold = userData.currentHousehold;
+                    const households = userData.households || [];
 
-                        if (currentHousehold) {
-                            const currentHouseholdString =
-                                typeof currentHousehold === 'string'
-                                    ? currentHousehold
-                                    : JSON.stringify(currentHousehold);
+                    if (currentHousehold) {
+                        const currentHouseholdString =
+                            typeof currentHousehold === 'string'
+                                ? currentHousehold
+                                : JSON.stringify(currentHousehold);
 
-                            await AsyncStorage.setItem(
-                                '@currentHousehold',
-                                currentHouseholdString,
-                            );
-                        } else {
-                            await AsyncStorage.removeItem('@currentHousehold');
-                        }
+                        await AsyncStorage.setItem(
+                            '@currentHousehold',
+                            currentHouseholdString,
+                        );
+                    } else {
+                        await AsyncStorage.removeItem('@currentHousehold');
+                    }
 
-                        if (households.length > 0) {
-                            await AsyncStorage.setItem(
-                                '@userHouseholds',
-                                JSON.stringify(households),
-                            );
-                        } else {
-                            await AsyncStorage.removeItem('@userHouseholds');
-                        }
+                    if (households.length > 0) {
+                        await AsyncStorage.setItem(
+                            '@userHouseholds',
+                            JSON.stringify(households),
+                        );
+                    } else {
+                        await AsyncStorage.removeItem('@userHouseholds');
                     }
                 } else {
                     console.log(

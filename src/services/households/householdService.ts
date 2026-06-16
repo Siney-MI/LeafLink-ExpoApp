@@ -6,6 +6,7 @@ import {
     doc,
     getDocs,
     getFirestore,
+    onSnapshot,
     query,
     setDoc,
     where,
@@ -164,5 +165,42 @@ export const HouseholdService = {
     async getCurrentHouseholdName(): Promise<string | null> {
         const household = await this.getCurrentHousehold();
         return household?.name ?? null;
+    },
+
+    // in services/householdService.ts
+
+    async getHouseholdsByIds(ids: string[]): Promise<Household[]> {
+        if (!ids || ids.length === 0) return [];
+
+        try {
+            // 'in' firestore -> 10 Elemente pro abfrage
+            const q = query(
+                collection(db, 'houses'),
+                where('household_id', 'in', ids),
+            );
+            const querySnapshot = await getDocs(q);
+
+            return querySnapshot.docs.map((doc) => ({
+                id: doc.id,
+                ...doc.data(),
+            })) as Household[];
+        } catch (error) {
+            console.error('Fehler beim Abrufen der Haushalte by IDs:', error);
+            return [];
+        }
+    },
+
+    observeHousehold(
+        documentId: string,
+        callback: (household: Household | null) => void,
+    ): () => void {
+        const docRef = doc(db, 'houses', documentId);
+        return onSnapshot(docRef, (docSnap) => {
+            if (docSnap.exists()) {
+                callback({ id: docSnap.id, ...docSnap.data() } as Household);
+            } else {
+                callback(null);
+            }
+        });
     },
 };

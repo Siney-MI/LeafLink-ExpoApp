@@ -1,11 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    collection,
-    getDocs,
-    getFirestore,
-    query,
-    where,
-} from '@react-native-firebase/firestore';
+
 import { Link } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -17,13 +11,13 @@ import { Spinner } from '../../components/ui/spinner';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { useAuth } from '../../context/auth-context';
+import { HouseholdService } from '../../services/households/householdService';
 import { Household } from '../../database/types/Households';
 
 export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
     const [loading, setLoading] = useState(true);
     const [households, setHouseholds] = useState<Household[]>([]);
 
-    const db = getFirestore();
     const { user } = useAuth();
 
     const loadHouseholds = useCallback(async () => {
@@ -38,38 +32,12 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
                     )
                     .filter((id: string) => id && typeof id === 'string');
 
-                const householdsWithData = await Promise.all(
-                    householdIds.map(async (id: string) => {
-                        try {
-                            const q = query(
-                                collection(db, 'houses'),
-                                where('household_id', '==', id),
-                            );
-                            const querySnapshot = await getDocs(q);
-                            if (!querySnapshot.empty) {
-                                const householdDoc = querySnapshot.docs[0];
-                                const data = householdDoc.data();
-                                if (data?.members?.includes(user?.uid)) {
-                                    return {
-                                        id: householdDoc.id,
-                                        ...data,
-                                    } as Household;
-                                }
-                            }
-                            return null;
-                        } catch (error) {
-                            console.error(
-                                'Error loading household:',
-                                id,
-                                error,
-                            );
-                            return null;
-                        }
-                    }),
+                const fetchedHouseholds =
+                    await HouseholdService.getHouseholdsByIds(householdIds);
+                const memberHouseholds = fetchedHouseholds.filter((h) =>
+                    h.members?.includes(user?.uid),
                 );
-                setHouseholds(
-                    householdsWithData.filter((h) => h !== null) as Household[],
-                );
+                setHouseholds(memberHouseholds);
             } else {
                 setHouseholds([]);
             }
@@ -79,7 +47,7 @@ export default function HouseholdsScreen({ onBack }: { onBack?: () => void }) {
             setHouseholds([]);
             setLoading(false);
         }
-    }, [user, db]);
+    }, [user]);
 
     useEffect(() => {
         loadHouseholds();
