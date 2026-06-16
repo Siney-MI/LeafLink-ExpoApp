@@ -336,6 +336,92 @@ export default function PlantScreen() {
                 </Link>
             </View>
 
+            {/* Status-Leiste */}
+            <View style={styles.actionCard}>
+
+                {/* Health-Bar */}
+                <View >
+                    <View>
+                        <Text>Leben</Text>
+                        <Progress
+                            value={
+                                plant
+                                    ? (plant.Health /
+                                        10) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-red-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack style={styles.progressFillHealth} />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+
+                {/* Durst-Bar / Wasser-bar */}
+                <View>
+                    <View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Icons.droplet.Lib
+                                name={Icons.droplet.name}
+                                size={18}
+                                color={colors.blue.blue}
+                            />
+                            <Text>Wasser</Text>
+                        </View>
+                        <Progress
+                            value={
+                                daysSinceWatering !== undefined
+                                    ? ((plant.Days_until_watering -
+                                        daysSinceWatering) /
+                                        plant.Days_until_watering) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-blue-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack style={styles.progressFillWater} />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+
+                {/* Hunger-Bar / Dünger-bar */}
+                <View>
+                    <View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Icons.apple.Lib
+                                name={Icons.apple.name}
+                                size={18}
+                                color={colors.green.success700}
+                            />
+                            <Text>Dünger</Text>
+                        </View>
+                        <Progress
+                            value={
+                                daysSinceFertilising !== undefined
+                                    ? ((plant.Days_until_fertilising -
+                                        daysSinceFertilising) /
+                                        plant.Days_until_fertilising) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-green-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack
+                                style={styles.progressFillFertilize}
+                            />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+            </View>
+
+
             {/* Gießen */}
             <View style={styles.actionCard}>
                 <View style={styles.cardTopRow}>
@@ -363,9 +449,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceWatering !== undefined
                                 ? ((plant.Days_until_watering -
-                                      daysSinceWatering) /
-                                      plant.Days_until_watering) *
-                                  100
+                                    daysSinceWatering) /
+                                    plant.Days_until_watering) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -374,7 +460,7 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillWater} />
                     </Progress>
                     {daysSinceWatering !== undefined &&
-                    plant.Days_until_watering - daysSinceWatering > 0 ? (
+                        plant.Days_until_watering - daysSinceWatering > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceWatering !== undefined
@@ -421,9 +507,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceFertilising !== undefined
                                 ? ((plant.Days_until_fertilising -
-                                      daysSinceFertilising) /
-                                      plant.Days_until_fertilising) *
-                                  100
+                                    daysSinceFertilising) /
+                                    plant.Days_until_fertilising) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -434,12 +520,12 @@ export default function PlantScreen() {
                         />
                     </Progress>
                     {daysSinceFertilising !== undefined &&
-                    plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
+                        plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceFertilising !== undefined
                                 ? plant.Days_until_fertilising -
-                                  daysSinceFertilising
+                                daysSinceFertilising
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -448,7 +534,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceFertilising !== undefined
                                 ? daysSinceFertilising -
-                                  plant.Days_until_fertilising
+                                plant.Days_until_fertilising
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
@@ -483,9 +569,9 @@ export default function PlantScreen() {
                         value={
                             daysSinceRepotting !== undefined
                                 ? ((plant.Days_until_repotting -
-                                      daysSinceRepotting) /
-                                      plant.Days_until_repotting) *
-                                  100
+                                    daysSinceRepotting) /
+                                    plant.Days_until_repotting) *
+                                100
                                 : 0
                         }
                         className="h-2 w-full rounded-full bg-gray-100"
@@ -494,12 +580,12 @@ export default function PlantScreen() {
                         <ProgressFilledTrack style={styles.progressFillRepot} />
                     </Progress>
                     {daysSinceRepotting !== undefined &&
-                    plant.Days_until_repotting - daysSinceRepotting > 0 ? (
+                        plant.Days_until_repotting - daysSinceRepotting > 0 ? (
                         <Text style={styles.countdownText}>
                             In{' '}
                             {daysSinceRepotting !== undefined
                                 ? plant.Days_until_repotting -
-                                  daysSinceRepotting
+                                daysSinceRepotting
                                 : '--'}{' '}
                             Tagen fällig
                         </Text>
@@ -508,7 +594,7 @@ export default function PlantScreen() {
                             Seit{' '}
                             {daysSinceRepotting !== undefined
                                 ? daysSinceRepotting -
-                                  plant.Days_until_repotting
+                                plant.Days_until_repotting
                                 : '--'}{' '}
                             Tagen überfällig
                         </Text>
@@ -667,7 +753,12 @@ const styles = StyleSheet.create({
         marginTop: 6,
         textAlign: 'right',
     },
-
+    
+    progressFillHealth: {
+        height: '100%',
+        backgroundColor: colors.error.red,
+        borderRadius: 99,
+    },
     progressFillWater: {
         height: '100%',
         backgroundColor: colors.blue.blue,
