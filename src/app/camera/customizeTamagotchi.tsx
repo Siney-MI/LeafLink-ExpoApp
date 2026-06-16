@@ -30,7 +30,9 @@ import {
     hueRotate,
     saturate,
 } from 'react-native-color-matrix-image-filters';
+import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/CloudinaryRenderer';
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
+import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 
 
 export default function CustomizeTamagotchi() {
@@ -60,44 +62,6 @@ export default function CustomizeTamagotchi() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
-    const vase1Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584637/Vase1_pjszrw.png';
-    const vase2Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565359/Vase2_jzcuur.png';
-    const vase3Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png';
-
-    const bonsaiUri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png';
-    const monsterraUri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png';
-    const grassUri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png';
-    const kaktusUri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png';
-
-    const eyes1Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565789/eyes1_egyf1a.png';
-    const eyes2Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584687/eyes2_wqf55z.png';
-    const eyes3Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png';
-
-    const mouth1Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565762/mouth1_l43lzb.png';
-    const mouth2Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png';
-
-    const hat1Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/hut1_lshtfg.png';
-
-    const glasses1Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille1_zfmaau.png';
-    const glasses2Uri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586357/brille2_k04ztb.png';
-    const kartoffelUri =
-        'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584617/Kartoffel_wkdui9.png';
-
     const [hueAngle, setHueAngle] = useState<number>(0);
     const [saturation, setSaturation] = useState<number>(1);
     const [currentContrast, setContrast] = useState<number>(1);
@@ -108,332 +72,59 @@ export default function CustomizeTamagotchi() {
         contrast(currentContrast),
     );
 
-  const vaseUrls = [{ uri: vase1Uri }, { uri: vase2Uri }, { uri: vase3Uri }];
+ 
 
-  const plantUrls = [
-        { uri: bonsaiUri },
-        { uri: monsterraUri },
-        { uri: grassUri },
-        { uri: kaktusUri },
-        { uri: kartoffelUri } // Kartoffel ??
-    ];
-
-    const eyesUrls = [{ uri: eyes1Uri }, { uri: eyes2Uri }, { uri: eyes3Uri }];
-    const mouthUrls = [{ uri: mouth1Uri }, { uri: mouth2Uri }];
-    const hatUrls = [{ uri: '' }, { uri: hat1Uri }]; //Leerer String, falls kein Hut oder so da sein soll :)
-    const glassesUrls = [{ uri: '' }, { uri: glasses1Uri }, { uri: glasses2Uri }];  //Hier auch bleb
-
-    const Vase1 = () => (
-        <Image
-            source={{
-                uri: vase1Uri,
-            }}
-            style={{ width: '100%', height: '100%' }}
-            contentFit="contain"
-        />
-    );
-
-    const Vase2 = () => (
-        <Image
-            source={{
-                uri: vase2Uri,
-            }}
-            style={{ width: '100%', height: '100%' }}
-            contentFit="contain"
-        />
-    );
-
-    const Vase3 = () => (
-        <Image
-            source={{
-                uri: vase3Uri,
-            }}
-            style={{ width: '100%', height: '100%' }}
-            contentFit="contain"
-        />
-    );
+/*     const emptyElement = () => <View />; */
 
 
-
-    /////////// plants //////////////////
-
-    const bonsai = () => (
-        <Image
-            source={{
-                uri: bonsaiUri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const monsterra = () => (
-        <Image
-            source={{
-                uri: monsterraUri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const grass = () => (
-        <Image
-            source={{
-                uri: grassUri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const kaktus = () => (
-        <Image
-            source={{
-                uri: kaktusUri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const kartoffel = () => (
-        <Image
-            source={{
-                uri: kartoffelUri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    ////////// eyes //////////////////
-
-
-    const eyes1 = () => (
-        <Image
-            source={{
-                uri: eyes1Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const eyes2 = () => (
-        <Image
-            source={{
-                uri: eyes2Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const eyes3 = () => (
-        <Image
-            source={{
-                uri: eyes3Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    ////////////////// mouths //////////////////
-
-
-    const mouth1 = () => (
-        <Image
-            source={{
-                uri: mouth1Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const mouth2 = () => (
-        <Image
-            source={{
-                uri: mouth2Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    /////////// hats //////////////////
-
-    const hat1 = () => (
-        <Image
-            source={{
-                uri: hat1Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    /////// glasses //////////////////
-
-    const glasses1 = () => (
-        <Image
-            source={{
-                uri: glasses1Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const glasses2 = () => (
-        <Image
-            source={{
-                uri: glasses2Uri,
-            }}
-            style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-            }}
-            contentFit="contain"
-        />
-    );
-
-    const emptyElement = () => <View />;
-
-    const vases = [Vase1, Vase2, Vase3];
-    const plants = [bonsai, monsterra, grass, kaktus, kartoffel];
-    const eyes = [eyes1, eyes2, eyes3];
-    const mouths = [mouth1, mouth2];
-    const hats = [emptyElement, hat1];
-    const glasses = [emptyElement, glasses1, glasses2];
-
-
-
-    const [currentVase, setCurrentVase] = useState<React.JSX.Element>(Vase1());
-    const [currentVaseUrl, setCurrentVaseUrl] = useState<string>(vaseUrls[0].uri,);
     const [vaseIndex, setVaseIndex] = useState<number>(0);
     
-    const [currentPlant, setCurrentPlant] = useState<React.JSX.Element>(bonsai());
-    const [currentPlantUrl, setCurrentPlantUrl] = useState<string>(plantUrls[0].uri,);
     const [plantIndex, setPlantIndex] = useState<number>(0);
 
-    const [currentEyes, setCurrentEyes] = useState<React.JSX.Element>(eyes1());
-    const [currentEyesUrl, setCurrentEyesUrl] = useState<string>(eyesUrls[0].uri,);
     const [eyesIndex, setEyesIndex] = useState<number>(0);
 
-    const [currentMouth, setCurrentMouth] = useState<React.JSX.Element>(mouth1());
-    const [currentMouthUrl, setCurrentMouthUrl] = useState<string>(mouthUrls[0].uri,);
     const [mouthIndex, setMouthIndex] = useState<number>(0);
 
-    const [currentHat, setCurrentHat] =useState<React.JSX.Element>(emptyElement());
     const [hatIndex, setHatIndex] = useState<number>(0);
 
-    const [currentGlasses, setCurrentGlasses] = useState<React.JSX.Element>(emptyElement());
     const [glassesIndex, setGlassesIndex] = useState<number>(0);
 
     
     function handleChangeVase(index: number) {
         //console.log('Vase wechseln');
-        //const newIndex = (vaseIndex + 1) % vases.length;
         setVaseIndex(index);
         //console.log('Neuer Vase Index: ' + newIndex);
-        setCurrentVase(vases[index]());
-        setCurrentVaseUrl(vaseUrls[index].uri);
     }
 
     function handleChangePlant(index: number) {
         //console.log('Pflanze wechseln');
-        //const newIndex = (plantIndex + 1) % plants.length;
         setPlantIndex(index);
         //console.log('Neuer Pflanzen Index: ' + newIndex);
-        setCurrentPlant(plants[index]());
-        setCurrentPlantUrl(plantUrls[index].uri);
     }
 
     function handleChangeEyes(index: number) {
         //console.log('Augen wechseln');
-        //const newIndex = (eyesIndex + 1) % eyes.length;
         setEyesIndex(index);
         //console.log('Neuer Augen Index: ' + newIndex);
-        setCurrentEyes(eyes[index]());
-        setCurrentEyesUrl(eyesUrls[index].uri);
     }
 
     function handleChangeMouth(index: number) {
         //console.log('Mund wechseln');
-        //const newIndex = (mouthIndex + 1) % mouths.length;
         setMouthIndex(index);
         //console.log('Neuer Mund Index: ' + newIndex);
-        setCurrentMouth(mouths[index]());
-        setCurrentMouthUrl(mouthUrls[index].uri);
     }
 
 
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
-        //const newIndex = (hatIndex + 1) % hats.length;
         setHatIndex(index);
         //console.log('Neuer Hut Index: ' + newIndex);
-        setCurrentHat(hats[index]());
     }
 
     function handleChangeGlasses(index: number) {
         //console.log('Brille wechseln');
-        //const newIndex = (glassesIndex + 1) % glasses.length;
         setGlassesIndex(index);
         //console.log('Neuer Brillen Index: ' + newIndex);
-        setCurrentGlasses(glasses[index]());
     }
 
 
@@ -486,10 +177,12 @@ export default function CustomizeTamagotchi() {
                 cloudinaryLeafURL: cloudinaryLeafURL,
                 cloudinaryFlowerURL: cloudinaryFlowerURL,
                 tamagotchi: {
-                    vaseUrl: currentVaseUrl,
-                    bodyUrl: currentPlantUrl,
-                    eyesUrl: currentEyesUrl,
-                    mouthUrl: currentMouthUrl,
+                    vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
+                    bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
+                    eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
+                    mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
+                    hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
+                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
                 },
             });
 
@@ -532,15 +225,15 @@ export default function CustomizeTamagotchi() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
                     {/* Vase 0 */}
                     <Pressable onPress={() => handleChangeVase(0)} style={[styles.optionCard, vaseIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: vaseUrls[0].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[0].uri }} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Vase 1 */}
                     <Pressable onPress={() => handleChangeVase(1)} style={[styles.optionCard, vaseIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: vaseUrls[1].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[1].uri}} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Vase 2 */}
                     <Pressable onPress={() => handleChangeVase(2)} style={[styles.optionCard, vaseIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: vaseUrls[2].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[2].uri}} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                 </ScrollView>
             );
@@ -551,23 +244,23 @@ export default function CustomizeTamagotchi() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
                     {/* Bonsai */}
                     <Pressable onPress={() => handleChangePlant(0)} style={[styles.optionCard, plantIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: plantUrls[0].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[0].uri }} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Monsterra */}
                     <Pressable onPress={() => handleChangePlant(1)} style={[styles.optionCard, plantIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: plantUrls[1].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[1].uri }} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Grass */}
                     <Pressable onPress={() => handleChangePlant(2)} style={[styles.optionCard, plantIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: plantUrls[2].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[2].uri }} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Kaktus */}
                     <Pressable onPress={() => handleChangePlant(3)} style={[styles.optionCard, plantIndex === 3 && styles.optionCardActive]}>
-                        <Image source={{ uri: plantUrls[3].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[3].uri}} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                     {/* Kartoffel */}
                     <Pressable onPress={() => handleChangePlant(4)} style={[styles.optionCard, plantIndex === 4 && styles.optionCardActive]}>
-                        <Image source={{ uri: plantUrls[4].uri }} style={styles.previewImage} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[4].uri}} style={styles.previewImage} contentFit="contain" />
                     </Pressable>
                 </ScrollView>
             );
@@ -578,15 +271,15 @@ export default function CustomizeTamagotchi() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
                     {/* Augen 0 */}
                     <Pressable onPress={() => handleChangeEyes(0)} style={[styles.optionCard, eyesIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: eyesUrls[0].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[0].uri}} style={styles.previewImageLarge} contentFit="contain" />
                     </Pressable>
                     {/* Augen 1 */}
                     <Pressable onPress={() => handleChangeEyes(1)} style={[styles.optionCard, eyesIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: eyesUrls[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
                     </Pressable>
                     {/* Augen 2 */}
                     <Pressable onPress={() => handleChangeEyes(2)} style={[styles.optionCard, eyesIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: eyesUrls[2].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[2].uri }} style={styles.previewImageLarge} contentFit="contain" />
                     </Pressable>
                 </ScrollView>
             );
@@ -596,11 +289,11 @@ export default function CustomizeTamagotchi() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
                     {/* Mund 0 */}
                     <Pressable onPress={() => handleChangeMouth(0)} style={[styles.optionCard, mouthIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: mouthUrls[0].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.mouths[0].uri }} style={styles.previewImageLarge} contentFit="contain" />
                     </Pressable>
                     {/* Mund 1 */}
                     <Pressable onPress={() => handleChangeMouth(1)} style={[styles.optionCard, mouthIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: mouthUrls[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                        <Image source={{ uri: TAMAGOTCHI_ASSETS.mouths[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
                     </Pressable>
                 </ScrollView>
             );
@@ -624,7 +317,7 @@ export default function CustomizeTamagotchi() {
                             </Pressable>
                             {/* Hut 1 */}
                             <Pressable onPress={() => handleChangeHat(1)} style={[styles.optionCard, hatIndex === 1 && styles.optionCardActive]}>
-                                <Image source={{ uri: hatUrls[1].uri }} style={styles.previewImage} contentFit="contain" />
+                                <Image source={{ uri: TAMAGOTCHI_ASSETS.hats[1].uri }} style={styles.previewImage} contentFit="contain" />
                             </Pressable>
 
 
@@ -665,11 +358,11 @@ export default function CustomizeTamagotchi() {
                             </Pressable>
                             {/* Brille 1 */}
                             <Pressable onPress={() => handleChangeGlasses(1)} style={[styles.optionCard, glassesIndex === 1 && styles.optionCardActive]}>
-                                <Image source={{ uri: glassesUrls[1].uri }} style={styles.previewImage} contentFit="contain" />
+                                <Image source={{ uri: TAMAGOTCHI_ASSETS.glasses[1].uri }} style={styles.previewImage} contentFit="contain" />
                             </Pressable>
                             {/* Brille 2 */}
                             <Pressable onPress={() => handleChangeGlasses(2)} style={[styles.optionCard, glassesIndex === 2 && styles.optionCardActive]}>
-                                <Image source={{ uri: glassesUrls[2].uri }} style={styles.previewImage} contentFit="contain" />
+                                <Image source={{ uri: TAMAGOTCHI_ASSETS.glasses[2].uri }} style={styles.previewImage} contentFit="contain" />
                             </Pressable>
 
                             <View style={styles.itemWrapper}>
@@ -721,12 +414,15 @@ export default function CustomizeTamagotchi() {
             <View style={styles.previewContainer}>
                 <View style={{ width: 300, height: 200, position: 'relative' }}>
                     <ColorMatrix matrix={universalMatrice}>
-                        {currentVase}
-                        {currentPlant}
-                        {currentEyes}
-                        {currentMouth}
-                        {currentHat}
-                        {currentGlasses}
+                        <CloudinaryRenderer 
+                            uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri} 
+                            style={{ position: 'relative' }}
+                        />
+                        <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.plants[plantIndex].uri} />
+                        <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri} />
+                        <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri} />
+                        <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri} />
+                        <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri} />
                     </ColorMatrix>
                 </View>
 
@@ -822,11 +518,7 @@ const styles = StyleSheet.create({
         paddingBottom: 10,
         width: '100%',
     },
-    absoluteImage: {
-        position: 'absolute',
-        width: '100%',
-        height: '100%',
-    },
+
     slider: { 
         width: 300, 
         height: 30, 
@@ -895,10 +587,12 @@ const styles = StyleSheet.create({
         width: 50, 
         height: 50 
     },
-    previewImageLarge: { 
-        width: 65, 
-        height: 65 
+    previewImageLarge:{
+        width: 100, 
+        height: 100 
+
     },
+
     bottomButtons: { 
         gap: 10,
         marginTop: 10, 
