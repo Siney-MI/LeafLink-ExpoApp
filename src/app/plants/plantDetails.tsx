@@ -12,6 +12,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
+import { KnownPlant } from '@/database/types/KnownPlants';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -27,11 +28,13 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
+import { getKnownPlantBySpecies } from '../../utils/known-plants';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
 
     const [plant, setPlant] = useState<Plant>();
+    const [knownPlant, setKnownPlant] = useState<KnownPlant>();
     const [loading, setLoading] = useState(true);
 
     // Attribute der Pflanze
@@ -50,7 +53,7 @@ export default function PlantScreen() {
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
 
     // Detail-Tabs
-    const [detailTab, setDetailTab] = useState<'care' | 'disease'>('care')
+    const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>('care')
 
     const db = getFirestore();
 
@@ -106,6 +109,7 @@ export default function PlantScreen() {
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
+            loadKnownPlant()
             //loadImageUrls();
         }
     }, [plant]);
@@ -165,6 +169,17 @@ export default function PlantScreen() {
             const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             setDaysSinceRepotting(diffDays);
         }
+    }
+
+    async function loadKnownPlant() {
+        if (!plant) {
+            return;
+        }
+        const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
+        if (!knownPlantDoc) {
+            return;
+        }
+        setKnownPlant(knownPlantDoc)
     }
 
     // update field "Watered_last" in firestore
@@ -477,6 +492,7 @@ export default function PlantScreen() {
 
             {/* Tab-Buttons */}
             <View style={styles.tabsContainer}>
+                {/* Care-Tab-Button */}
                 <Pressable
                     style={[
                         styles.tab,
@@ -486,6 +502,19 @@ export default function PlantScreen() {
                 >
                     <Text>Pflege</Text>
                 </Pressable>
+
+                {/* Infos-Tab-Button */}
+                <Pressable
+                    style={[
+                        styles.tab,
+                        detailTab === 'infos' && styles.activeTab,
+                    ]}
+                    onPress={() => setDetailTab('infos')}
+                >
+                    <Text>Infos</Text>
+                </Pressable>
+
+                {/* Diseas-Tab-Button */}
                 <Pressable
                     style={[
                         styles.tab,
@@ -683,6 +712,34 @@ export default function PlantScreen() {
                 </View>
             )}
 
+            {/* Infos-Tab */}
+            {detailTab === 'infos' && knownPlant && (
+                <View style={styles.speciesInfoContainer}>
+                    <Heading style={styles.speciesHeading}>
+                        {knownPlant.species} ({knownPlant.colloquial_german_name})
+                    </Heading>
+                    <Text style={styles.speciesDescription}>
+                        {knownPlant.common_species_information}
+                    </Text>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Pflege-Level</Text>
+                        <Text style={styles.infoValue}>{knownPlant.care_level}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Raumposition</Text>
+                        <Text style={styles.infoValue}>{knownPlant.room_position}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Pflanzenerde</Text>
+                        <Text style={styles.infoValue}>{knownPlant.soil_type}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Luftfeuchtigkeit</Text>
+                        <Text style={styles.infoValue}>{knownPlant.humidity_level}</Text>
+                    </View>
+                </View>
+            )}
+
             {/* Krankheiten-Tab */}
             {detailTab === 'disease' && (
                 <View>
@@ -827,6 +884,50 @@ const styles = StyleSheet.create({
         shadowRadius: 6,
 
         elevation: 2,
+    },
+
+    // Sektion Species-Infos
+    speciesInfoContainer: {
+        backgroundColor: colors.background.white,
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 14,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    speciesHeading: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+        marginBottom: 8,
+    },
+    speciesDescription: {
+        fontSize: 14,
+        color: colors.text.secondary,
+        lineHeight: 20,
+        marginBottom: 14,
+    },
+    infoRow: {
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        paddingVertical: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#F2F4F5',
+    },
+    infoLabel: {
+        fontSize: 12, 
+        color: colors.text.secondary,
+        fontWeight: '500',
+        marginBottom: 2,
+    },
+    infoValue: {
+        fontSize: 13,
+        color: colors.text.main,
+        fontWeight: '600',
+        lineHeight: 19,
     },
 
     // Sektion Karten Gießen, Düngen, Umtopfen

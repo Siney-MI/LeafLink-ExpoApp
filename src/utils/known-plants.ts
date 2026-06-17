@@ -9,11 +9,31 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { rerunGeminiPlantCareInfo } from './gemini-api';
+import { PlantCareInfo, rerunGeminiPlantCareInfo } from './gemini-api';
 import { KnownPlant } from '../database/types/KnownPlants';
 
 
 const db = getFirestore();
+
+export async function getKnownPlantBySpecies(species: string): Promise<KnownPlant | null> {
+    if (!species) throw new Error('species ist undefined');
+
+    const q = query(
+        collection(db, 'knownPlants'),
+        where('species', '==', species), // __name__ = documentnt id
+    );
+
+    const querySnapshot = await getDocs(q);
+    if (querySnapshot.empty) {
+        return null;
+    }
+
+    const knownPlantDoc = querySnapshot.docs[0];
+    return {
+        id: knownPlantDoc.id,
+        ...knownPlantDoc.data(),
+    } as KnownPlant;
+}
 
 export async function addPlantToKnownPlants(
     colloquial_german_name: string,
@@ -49,7 +69,7 @@ export async function addPlantToKnownPlants(
 
 export async function checkIfPlantAlreadyExists(
     plantName: string,
-): Promise<KnownPlant | null> {
+): Promise<PlantCareInfo | null> {
     // console.log(checkIfPlantAlreadyExists);
     const q = query(
         collection(db, 'knownPlants'),
