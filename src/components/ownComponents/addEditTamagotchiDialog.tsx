@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -34,6 +34,7 @@ import {
 import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/CloudinaryRenderer';
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
+import { StackActions } from '@react-navigation/native';
 
 interface CustomizeTamagotchiProps {
     plantId?: string,
@@ -70,6 +71,8 @@ export default function CustomizeTamagotchi(
 ) {
 
     const insets = useSafeAreaInsets();
+
+    const navigation = useNavigation()
 
     const db = getFirestore();
 
@@ -277,7 +280,7 @@ export default function CustomizeTamagotchi(
                 ],
             );
             console.log('Pflanze bearbeitet: ' + (nickName || name));
-            router.dismissAll();
+            navigation.dispatch(StackActions.pop(2)) // im Stack zwei zurückgehen
         } catch (error) {
             setShowLoadingIndicator(false);
             Alert.alert(
