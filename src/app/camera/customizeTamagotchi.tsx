@@ -40,6 +40,7 @@ export default function CustomizeTamagotchi() {
         uriLeaf: string;
         uriFlower?: string;
         name: string;
+        nickName: string,
         description: string;
         species: string;
         roomPosition: string;
@@ -55,7 +56,6 @@ export default function CustomizeTamagotchi() {
     const db = getFirestore();
 
     const [activeTab, setActiveTab] = useState('Vase');
-    //const [potShape, setPotShape] = useState('Klassisch');
 
     const [showLoadingIndicator, setShowLoadingIndicator] =
         useState<boolean>(false);
@@ -71,10 +71,6 @@ export default function CustomizeTamagotchi() {
         saturate(saturation),
         contrast(currentContrast),
     );
-
- 
-
-/*     const emptyElement = () => <View />; */
 
 
     const [vaseIndex, setVaseIndex] = useState<number>(0);
@@ -158,6 +154,7 @@ export default function CustomizeTamagotchi() {
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
             await addDoc(collection(db, 'Plants'), {
+                Nickname: params.nickName || '',
                 Name: params.name || '',
                 Description: params.description || '',
                 Alive: true, //hmm? TODO
@@ -199,7 +196,7 @@ export default function CustomizeTamagotchi() {
                     },
                 ],
             );
-            console.log('Pflanze hinzugefügt: ' + params.name);
+            console.log('Pflanze hinzugefügt: ' + (params.nickName || params.name));
             router.dismissAll();
         } catch (error) {
             setShowLoadingIndicator(false);
@@ -214,7 +211,7 @@ export default function CustomizeTamagotchi() {
                 ],
             );
             console.log(
-                `Fehler beim Hinzufügen der Pflanze ${params.name}. \n Error: ${error}`,
+                `Fehler beim Hinzufügen der Pflanze ${params.nickName || params.name}. \n Error: ${error}`,
             );
         }
     }
@@ -405,7 +402,7 @@ export default function CustomizeTamagotchi() {
                 <View style={styles.header}>
                     <View>
                         <Text style={styles.headerSub}>
-                            {params.name || 'Deine Pflanze'}
+                            {params.nickName || params.name || 'Deine Pflanze'}
                         </Text>
                     </View>
                 </View>
@@ -434,22 +431,6 @@ export default function CustomizeTamagotchi() {
                     value={hueAngle}
                     onValueChange={setHueAngle}
                 />
-                <Slider
-                    style={styles.slider}
-                    minimumValue={0}
-                    maximumValue={6}
-                    step={0.1}
-                    value={saturation}
-                    onValueChange={setSaturation}
-                />
-                <Slider
-                    style={styles.slider}
-                    minimumValue={0}
-                    maximumValue={6}
-                    step={0.1}
-                    value={currentContrast}
-                    onValueChange={setContrast}
-                />
 
             </View>
             </View>
@@ -476,10 +457,7 @@ export default function CustomizeTamagotchi() {
                                 color={colors.background.white}
                                 />
 
-                            <Text style={styles.saveBtnText}>{params.name || 'Pflanze'} speichern</Text>
-                        </Pressable>
-                        <Pressable style={styles.skipBtn} onPress={() => savePlant(true)}>
-                            <Text style={styles.skipBtnText}>Überspringen</Text>
+                            <Text style={styles.saveBtnText}>{params.nickName ||params.name || 'Pflanze'} speichern</Text>
                         </Pressable>
                     </View>
                 </ScrollView>

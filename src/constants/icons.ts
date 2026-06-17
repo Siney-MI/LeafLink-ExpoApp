@@ -61,6 +61,7 @@ export const Icons = {
     block: { Lib: Entypo, name: 'block' },
     lock: { Lib: FontAwesome, name: 'lock' },
     save: { Lib: Feather, name: 'save' },
+    check: { Lib: Ionicons, name: 'checkmark-circle-outline' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
