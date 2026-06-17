@@ -285,13 +285,17 @@ export default function PlantScreen() {
             <View style={styles.headerContainer}>
 
                 {/* Buttons (Edit und Delete) */}
-                <View style={{width: '100%', flexDirection: 'row', alignContent: 'space-between', justifyContent: 'space-between' }}>
+                <View style={{ width: '100%', flexDirection: 'row', alignContent: 'space-between', justifyContent: 'space-between' }}>
                     {/* Edit-Button */}
                     <View>
                         <Link
                             href={{
                                 pathname: '/plants/editPlant',
-                                params: { plantId: params.plantId },
+                                params: {
+                                    plantId: params.plantId,
+                                    // uriLeaf: plant.cloudinaryLeafURL,
+                                    // uriFlower: plant.cloudinaryFlowerURL
+                                },
                             }}
                             push
                             asChild

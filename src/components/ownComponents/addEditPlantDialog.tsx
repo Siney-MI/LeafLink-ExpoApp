@@ -563,11 +563,11 @@ export default function AddEditPlantDialog({
                     {plantId ? (
                         <Link
                             href={{
-                                pathname: '../../plants/editTamagotchi',
+                                pathname: '/plants/editTamagotchi',
                                 params: {
-                                    uriLeaf: uriLeaf,
-                                    uriFlower: uriFlower,
-                                    nickName: inputNickName,
+                                    // uriLeaf: uriLeaf,
+                                    // uriFlower: uriFlower,
+                                    nickName: inputNickName ? inputNickName : '',
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
