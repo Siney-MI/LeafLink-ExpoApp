@@ -48,6 +48,18 @@ export async function getPlantCareInfo(
 }
 
 async function generatePlantCareInfo(plantName: string): Promise<any> {
+    const keys: string[] = [
+        "'colloquial_german_name' (string)",
+        "'common_species_information' (string)",
+        "'care_level' 1-5 (number)",
+        "'water_d' (number)",
+        "'fert_d' (number)",
+        "'repot_d' (number)",
+        "'light_percentage' (number)",
+        "'room_position' (string)",
+        "'soil_type' (string)",
+        "'humidity_level' (string)",
+    ];
     const config = {
         responseMimeType: 'application/json',
     };
@@ -57,7 +69,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
             role: 'user',
             parts: [
                 {
-                    text: `Nur JSON-Format. Erstelle Pflegehinweise für ${plantName}. Keys: "water_d" (number), "fert_d" (number), "repot_d" (number), "light_percentage" (number), "room_position" (string), "soil_type" (string). Ändere die keys nicht. String Antworten müssen auf Deutsch sein!`,
+                    text: `Nur JSON-Format. Erstelle Pflegehinweise für ${plantName}. Keys: ${keys}. Ändere die keys nicht. String Antworten müssen auf Deutsch sein!`,
                 },
             ],
         },
@@ -105,6 +117,32 @@ function validatePlantCareInfo(responseText: string): boolean {
     let rerunProps: string[] = [];
 
     // Check ob einer der Props nicht den richtigen Datentyp hat
+
+    if (
+        responseJson.colloquial_german_name &&
+        !Number.isNaN(Number(responseJson.colloquial_german_name))
+    ) {
+        rerunProps.push('colloquial_german_name');
+    }
+
+    if (
+        responseJson.common_species_information &&
+        !Number.isNaN(Number(responseJson.common_species_information))
+    ) {
+        rerunProps.push('common_species_information');
+    }
+
+    if (
+        responseJson.care_level &&
+        Number.isNaN(
+            Number(responseJson.care_level) &&
+                responseJson.care_level >= 1 &&
+                responseJson.care_level <= 5,
+        ) // Zahl soll zwischen 1-5 sein
+    ) {
+        rerunProps.push('care_level');
+    }
+
     if (responseJson.water_d && Number.isNaN(Number(responseJson.water_d))) {
         rerunProps.push('water_d');
     }
@@ -138,40 +176,47 @@ function validatePlantCareInfo(responseText: string): boolean {
         rerunProps.push('soil_type');
     }
 
+    if (
+        responseJson.humidity_level &&
+        !Number.isNaN(Number(responseJson.humidity_level))
+    ) {
+        rerunProps.push('humidity_level');
+    }
+
     // Wenn mindestens ein Prop nicht den richtigen Datentyp hat, muss die Anfrage wiederholt werden
     // console.log(`Validate: ${rerunProps.length <= 1}`);
     // console.log(`${responseJson.species} RerunProps: ${rerunProps}`)
-    if(rerunProps.length >= 1) {
+    if (rerunProps.length >= 1) {
         rerunGeminiPlantCareInfo(rerunProps, responseJson.species);
     }
     return rerunProps.length <= 1;
 }
 
-
 export async function rerunGeminiPlantCareInfo(
     missingAttributes: string[],
     species: string,
 ): Promise<string> {
-
     // console.log("rerunGeminiPlantCareInfo")
     // console.log(`MissingAttributes ${missingAttributes}`)
 
-
     const propertiesSchema: Record<string, any> = {};
-    missingAttributes.forEach(attr => {
+    missingAttributes.forEach((attr) => {
         propertiesSchema[attr] = {
-            type: attr === "room_position" || attr === "soil_type" ? 'STRING' : 'NUMBER',
-            description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`
+            type:
+                attr === 'room_position' || attr === 'soil_type' || attr === 'colloquial_german_name' || attr === 'common_species_information' || attr === 'humidity_level'
+                    ? 'STRING'
+                    : 'NUMBER',
+            description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`,
         };
     });
 
     const config = {
         responseMimeType: 'application/json',
         responseSchema: {
-        type: "OBJECT",
-        properties: propertiesSchema,
-        required: missingAttributes,
-    },
+            type: 'OBJECT',
+            properties: propertiesSchema,
+            required: missingAttributes,
+        },
     };
     const model = 'gemini-3.1-flash-lite';
     const contents = [

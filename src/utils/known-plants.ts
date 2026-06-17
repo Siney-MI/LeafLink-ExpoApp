@@ -84,9 +84,7 @@ export async function checkIfPlantAlreadyExists(
     }
 }
 
-
 export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
-    
     // console.log("checkIfKnownPlantsHasAllAttributes")
     const db = getFirestore();
     const knownPlantDocRef = doc(db, 'knownPlants', knownPlantId);
@@ -97,6 +95,18 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
 
     if (!userDocData) {
         return;
+    }
+
+    if (!userDocData.colloquial_german_name) {
+        missingAttributes.push('colloquial_german_name');
+    }
+
+    if (!userDocData.common_species_information) {
+        missingAttributes.push('common_species_information');
+    }
+
+    if (!userDocData.care_level) {
+        missingAttributes.push('care_level');
     }
 
     if (!userDocData.days_until_watering) {
@@ -121,6 +131,10 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
 
     if (!userDocData.soil_type) {
         missingAttributes.push('soil_type');
+    }
+
+    if (!userDocData.humidity_level) {
+        missingAttributes.push('humidity_level');
     }
 
     if (missingAttributes.length < 1) {
