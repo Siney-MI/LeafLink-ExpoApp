@@ -57,7 +57,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
             role: 'user',
             parts: [
                 {
-                    text: `JSON only. Provide care for ${plantName}. Keys: "water_d" (number), "fert_d" (number), "repot_d" (number), "light_percentage" (number), "room_position" (string), "soil_type" (string)`,
+                    text: `Nur JSON-Format. Erstelle Pflegehinweise für ${plantName}. Keys: "water_d" (number), "fert_d" (number), "repot_d" (number), "light_percentage" (number), "room_position" (string), "soil_type" (string). Ändere die keys nicht. String Antworten müssen auf Deutsch sein!`,
                 },
             ],
         },
@@ -161,7 +161,7 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes.forEach(attr => {
         propertiesSchema[attr] = {
             type: attr === "room_position" || attr === "soil_type" ? 'STRING' : 'NUMBER',
-            description: `Short care instruction for ${attr}`
+            description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`
         };
     });
 
@@ -179,7 +179,7 @@ export async function rerunGeminiPlantCareInfo(
             role: 'user',
             parts: [
                 {
-                    text: `JSON only. Provide short care for ${species}.`,
+                    text: `Nur JSON-Format. Erstelle Pflegehinweise für ${species}. Ändere die keys nicht. String Antworten müssen auf Deutsch sein.`,
                 },
             ],
         },
