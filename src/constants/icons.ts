@@ -59,6 +59,11 @@ export const Icons = {
     triangle: { Lib: Entypo, name: 'triangle-down' },
     plusCircle: { Lib: AntDesign, name: 'plus-circle' },
     warning: { Lib: AntDesign, name: 'warning' },
+    necklace: { Lib: MaterialCommunityIcons, name: 'necklace' },
+    block: { Lib: Entypo, name: 'block' },
+    lock: { Lib: FontAwesome, name: 'lock' },
+    save: { Lib: Feather, name: 'save' },
+    check: { Lib: Ionicons, name: 'checkmark-circle-outline' },
     heart: { Lib: FontAwesome5, name: 'heart'},
 } as const;
 

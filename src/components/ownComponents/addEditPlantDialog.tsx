@@ -64,11 +64,14 @@ export default function AddEditPlantDialog({
     const insets = useSafeAreaInsets();
 
     // String states
+    const [inputNickName, setInputNickName] = useState<string>('');
     const [inputName, setInputName] = useState<string>('');
     const [inputDescription, setInputDescription] = useState<string>('');
     const [inputRoomPosition, setInputRoomPosition] = useState<string>('');
     const [inputSpecies, setInputSpecies] = useState<string>('');
     const [inputHouseholdId, setInputHouseholdId] = useState<string>('');
+
+
 
     // Numeric states (int64 and double)
     const [inputDaysUntilFertilising, setInputDaysUntilFertilising] =
@@ -84,6 +87,7 @@ export default function AddEditPlantDialog({
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+   const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
@@ -119,6 +123,7 @@ export default function AddEditPlantDialog({
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
+            setInputNickName(docSnap.data().NickName);
             setInputName(docSnap.data().Name);
             setInputDescription(docSnap.data().Description);
             setInputSpecies(docSnap.data().Species);
@@ -187,6 +192,15 @@ export default function AddEditPlantDialog({
         setInputHouseholdId(value);
     }
 
+
+    function triggerSuccessToast() {
+    setShowSuccessToast(true);
+    
+    setTimeout(() => {
+        setShowSuccessToast(false);
+    }, 2000);
+}
+
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
         setShowLoadingIndicator(true);
@@ -237,8 +251,7 @@ export default function AddEditPlantDialog({
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
         // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
-        const knownPlantsResult =
-            await checkIfPlantAlreadyExists(identifiedPlantname);
+        const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
         if (knownPlantsResult) {
             // wenn ein Ergbnis gefunden wurde, soll das genommen werden
             setInputDaysUntilWatering(knownPlantsResult.water_d);
@@ -248,6 +261,7 @@ export default function AddEditPlantDialog({
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
+            triggerSuccessToast();
         } else {
             // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden
 
@@ -284,8 +298,10 @@ export default function AddEditPlantDialog({
                             plantCareInfo.soil_type,
                         );
 
+                    
                         // Loading-Indicator hiden
                         setShowLoadingIndicator(false);
+                        triggerSuccessToast();
                     } catch (error) {
                         throw new Error(
                             `Probably errror while assigning AI-Answer to the states: ${error}`,
@@ -342,7 +358,7 @@ export default function AddEditPlantDialog({
                 </View>
 
                 {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
-                {(uriLeaf || uriFlower) && (
+                {((uriLeaf || uriFlower) && !showSuccessToast) && (
                     // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
                     <Pressable
                         style={styles.identifyBtn}
@@ -358,8 +374,20 @@ export default function AddEditPlantDialog({
                         </Text>
                     </Pressable>
                 )}
+
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
+
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Spitzname</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Pflanzi"
+                            value={inputNickName}
+                            onChangeText={setInputNickName}
+                        />
+                    </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Name</Text>
@@ -368,6 +396,16 @@ export default function AddEditPlantDialog({
                             placeholder="z.B. Fensterblatt"
                             value={inputName}
                             onChangeText={setInputName}
+                        />
+                    </View>
+
+                     <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Spezies</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Monstera Deliciosa"
+                            value={inputSpecies}
+                            onChangeText={setInputSpecies}
                         />
                     </View>
 
@@ -381,15 +419,7 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Spezies</Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="z.B. Monstera Deliciosa"
-                            value={inputSpecies}
-                            onChangeText={setInputSpecies}
-                        />
-                    </View>
+                   
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
@@ -537,6 +567,7 @@ export default function AddEditPlantDialog({
                                 params: {
                                     uriLeaf: uriLeaf,
                                     uriFlower: uriFlower,
+                                    nickName: inputNickName,
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -565,6 +596,7 @@ export default function AddEditPlantDialog({
                                 params: {
                                     uriLeaf: uriLeaf,
                                     uriFlower: uriFlower,
+                                    nickName: inputNickName,
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -589,6 +621,15 @@ export default function AddEditPlantDialog({
                     )}
                 </View>
             </ScrollView>
+
+            {showSuccessToast && (
+                    <View style={styles.toastContainer} pointerEvents="none">
+                      <View style={styles.toastContent}>
+                         <Icons.check.Lib name="checkmark-circle-outline" size={20} color={colors.background.white} />
+                              <Text style={styles.toastText}>Erfolgreich ausgefüllt!</Text>
+                        </View>
+                    </View>
+                )}
         </View>
     );
 }
@@ -703,4 +744,34 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
     },
+
+    toastContainer: {
+        position: 'absolute',
+        bottom: 100,
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        zIndex: 100,
+        elevation: 10,
+    },
+    toastContent: {
+        flexDirection: 'row',
+        backgroundColor: colors.green.success700,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        borderRadius: 25,
+        alignItems: 'center',
+        gap: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+    },
+    toastText: {
+        color: colors.background.white,
+        fontWeight: 'bold',
+        fontSize: 15,
+    },
+
+
 });

@@ -19,7 +19,7 @@ export default function CameraLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Pflanze erkennen',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },
