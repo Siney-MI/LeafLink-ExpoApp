@@ -1,12 +1,16 @@
 import { GoogleGenAI } from '@google/genai';
 
 export interface PlantCareInfo {
+    colloquial_german_name: string;
+    common_species_information: string;
+    care_level: number;
     water_d: number;
     fert_d: number;
     repot_d: number;
     light_percentage: number;
     room_position: string;
     soil_type: string;
+    humidity_level: string;
 }
 
 // The client gets the API key from the environment variable `GEMINI_API_KEY`.
@@ -35,12 +39,16 @@ export async function getPlantCareInfo(
         const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
 
         const result: PlantCareInfo = {
+            colloquial_german_name: generatedPlantCareInfoJson.colloquial_german_name,
+            common_species_information: generatedPlantCareInfoJson.common_species_information,
+            care_level: generatedPlantCareInfoJson.care_level,
             water_d: generatedPlantCareInfoJson.water_d,
             fert_d: generatedPlantCareInfoJson.fert_d,
             repot_d: generatedPlantCareInfoJson.repot_d,
             light_percentage: generatedPlantCareInfoJson.light_percentage,
             room_position: generatedPlantCareInfoJson.room_position,
             soil_type: generatedPlantCareInfoJson.soil_type,
+            humidity_level: generatedPlantCareInfoJson.humidity_level
         };
 
         return result;

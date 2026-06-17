@@ -10,19 +10,15 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 import { rerunGeminiPlantCareInfo } from './gemini-api';
+import { KnownPlant } from '../database/types/KnownPlants';
 
-export interface PlantCareInfo {
-    water_d: number;
-    fert_d: number;
-    repot_d: number;
-    light_percentage: number;
-    room_position: string;
-    soil_type: string;
-}
 
 const db = getFirestore();
 
 export async function addPlantToKnownPlants(
+    colloquial_german_name: string,
+    common_species_information: string,
+    care_level: number,
     species: string,
     water_d: number,
     fert_d: number,
@@ -30,8 +26,12 @@ export async function addPlantToKnownPlants(
     light_percentage: number,
     room_position: string,
     soil_type: string,
+    humidity_level: string,
 ) {
     const docRef = await addDoc(collection(db, 'knownPlants'), {
+        colloquial_german_name: colloquial_german_name,
+        common_species_information: common_species_information,
+        care_level: care_level,
         species: species,
         days_until_watering: water_d,
         days_until_fertilising: fert_d,
@@ -39,6 +39,7 @@ export async function addPlantToKnownPlants(
         light_required: light_percentage,
         room_position: room_position,
         soil_type: soil_type,
+        humidity_level: humidity_level
     });
 
     console.log(
@@ -48,7 +49,7 @@ export async function addPlantToKnownPlants(
 
 export async function checkIfPlantAlreadyExists(
     plantName: string,
-): Promise<PlantCareInfo | null> {
+): Promise<KnownPlant | null> {
     // console.log(checkIfPlantAlreadyExists);
     const q = query(
         collection(db, 'knownPlants'),
@@ -64,7 +65,7 @@ export async function checkIfPlantAlreadyExists(
         return null;
     } else {
         console.log(`${plantName} was found in knownPlants :)`);
-        const result = querySnapshot.docs[0].data();
+        const result  = querySnapshot.docs[0].data();
 
         checkIfKnownPlantsHasAllAttributes(querySnapshot.docs[0].id);
 
@@ -74,12 +75,16 @@ export async function checkIfPlantAlreadyExists(
         // const light_percentage = result.light_required;
 
         return {
+            colloquial_german_name: result.colloquial_german_name,
+            common_species_information: result.common_species_information,
+            care_level: result.care_level,
             water_d: result.days_until_watering,
             fert_d: result.days_until_fertilising,
             repot_d: result.days_until_repotting,
             light_percentage: result.light_required,
             room_position: result.room_position,
             soil_type: result.soil_type,
+            humidity_level: result.humidity_level,
         };
     }
 }

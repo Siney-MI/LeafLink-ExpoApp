@@ -331,7 +331,7 @@ export default function PlantScreen() {
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
-                    {plant.Name}
+                    {plant.nickName}
                 </Heading>
                 <Text style={styles.speciesText}>
                     <Icons.flower.Lib
@@ -339,12 +339,11 @@ export default function PlantScreen() {
                         size={14}
                         color={colors.green.success700}
                     />{' '}
-                    {plant.Species}
+                    {plant.Name}
                 </Text>
                 <View style={styles.levelBadge}>
                     <Text style={styles.levelText}>
-                        LVL
-                        {plant.Level}
+                        LVL {plant.Level}
                     </Text>
                 </View>
             </View>

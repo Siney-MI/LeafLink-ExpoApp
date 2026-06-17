@@ -254,10 +254,12 @@ export default function AddEditPlantDialog({
         const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
         if (knownPlantsResult) {
             // wenn ein Ergbnis gefunden wurde, soll das genommen werden
+            setInputName(knownPlantsResult.colloquial_german_name);
             setInputDaysUntilWatering(knownPlantsResult.water_d);
             setInputDaysUntilFertilising(knownPlantsResult.fert_d);
             setInputDaysUntilRepotting(knownPlantsResult.repot_d);
             setInputLightRequired(knownPlantsResult.light_percentage);
+
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
@@ -289,6 +291,9 @@ export default function AddEditPlantDialog({
 
                         // füge die Pflanze mit der CareInfo zu knownPlants hinzu
                         await addPlantToKnownPlants(
+                            plantCareInfo.colloquial_german_name,
+                            plantCareInfo.common_species_information,
+                            plantCareInfo.care_level,
                             identifiedPlantname,
                             plantCareInfo.water_d,
                             plantCareInfo.fert_d,
@@ -296,6 +301,7 @@ export default function AddEditPlantDialog({
                             plantCareInfo.light_percentage,
                             plantCareInfo.room_position,
                             plantCareInfo.soil_type,
+                            plantCareInfo.humidity_level
                         );
 
                     
