@@ -358,7 +358,7 @@ export default function AddEditPlantDialog({
                 </View>
 
                 {/* nur wenn auch ein Bild aufgenommen wurde, kann man die Felder automatisch ausfüllen lassen */}
-                {((uriLeaf || uriFlower) && !showSuccessToast) && (
+                {(uriLeaf || uriFlower) && (
                     // Button, der die APIs aufruft und die Pflanzen erkennt + Felder automatisch ausfüllt
                     <Pressable
                         style={styles.identifyBtn}
@@ -419,7 +419,52 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
-                   
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Gießen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="7"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilWatering)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilWatering(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Düngen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="14"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilFertilising)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilFertilising(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Umtopfen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="728"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilRepotting)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilRepotting(Number(text) || 0)
+                            }
+                        />
+                    </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
@@ -512,50 +557,6 @@ export default function AddEditPlantDialog({
                             )}
                     </View>
 
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Gießen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="7"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilWatering)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilWatering(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Düngen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="14"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilFertilising)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilFertilising(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Umtopfen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="728"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilRepotting)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilRepotting(Number(text) || 0)
-                            }
-                        />
-                    </View>
                 </View>
 
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
@@ -747,7 +748,7 @@ const styles = StyleSheet.create({
 
     toastContainer: {
         position: 'absolute',
-        bottom: 100,
+        top: '50%', 
         left: 0,
         right: 0,
         alignItems: 'center',
@@ -756,21 +757,21 @@ const styles = StyleSheet.create({
     },
     toastContent: {
         flexDirection: 'row',
-        backgroundColor: colors.green.success700,
-        paddingVertical: 12,
-        paddingHorizontal: 20,
-        borderRadius: 25,
+        backgroundColor: colors.green.success300,
+        paddingVertical: 18,
+        paddingHorizontal: 35,
+        borderRadius: 20,
         alignItems: 'center',
-        gap: 8,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
+        gap: 12,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
     },
     toastText: {
         color: colors.background.white,
         fontWeight: 'bold',
-        fontSize: 15,
+        fontSize: 18,
     },
 
 
