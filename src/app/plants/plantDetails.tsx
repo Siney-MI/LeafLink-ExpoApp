@@ -13,6 +13,8 @@ import {
 } from '@react-native-firebase/firestore';
 
 import { KnownPlant } from '@/database/types/KnownPlants';
+import { HorizontalUncontainedCarousel, Host } from '@expo/ui/jetpack-compose';
+import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -341,8 +343,34 @@ export default function PlantScreen() {
                     </View>
                 </View>
 
-                {/* Tamagotchi */}
-                {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
+                    <HorizontalUncontainedCarousel
+                        itemWidth={250}
+                        itemSpacing={10}
+                        flingBehavior="singleAdvance">
+
+                        {/* Tamagotchi */}
+                        <View style={{width: '100%'}}>
+                        {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                        </View>
+
+                        <Image
+                            style={styles.image}
+                            source={plant.cloudinaryLeafURL}
+                            placeholder="{{ blurhash }}"
+                            contentFit="cover"
+                        />
+
+                        {/* <Image
+                            style={styles.image}
+                            source={plant.cloudinaryLeafURL}
+                            placeholder="{{ blurhash }}"
+                            contentFit="cover"
+                        /> */}
+
+                    </HorizontalUncontainedCarousel>
+                </Host>
+
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
@@ -839,6 +867,12 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: 'bold',
     },
+    image: {
+        width: 200,          // match preferredItemWidth exactly
+        height: 200,         // explicit height — this is what was missing
+        borderRadius: 12,    // optional, matches the card feel
+        backgroundColor: '#0553',
+    },
 
     // Interaktion Sektion
     interactContainer: {
@@ -918,7 +952,7 @@ const styles = StyleSheet.create({
         borderTopColor: '#F2F4F5',
     },
     infoLabel: {
-        fontSize: 12, 
+        fontSize: 12,
         color: colors.text.secondary,
         fontWeight: '500',
         marginBottom: 2,
