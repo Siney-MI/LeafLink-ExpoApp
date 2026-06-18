@@ -12,6 +12,7 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
+import { KnownPlant } from '@/database/types/KnownPlants';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -26,11 +27,14 @@ import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
+import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
+import { getKnownPlantBySpecies } from '../../utils/known-plants';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
 
     const [plant, setPlant] = useState<Plant>();
+    const [knownPlant, setKnownPlant] = useState<KnownPlant>();
     const [loading, setLoading] = useState(true);
 
     // Attribute der Pflanze
@@ -47,6 +51,9 @@ export default function PlantScreen() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
+
+    // Detail-Tabs
+    const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>('care')
 
     const db = getFirestore();
 
@@ -102,6 +109,7 @@ export default function PlantScreen() {
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
+            loadKnownPlant()
             //loadImageUrls();
         }
     }, [plant]);
@@ -161,6 +169,17 @@ export default function PlantScreen() {
             const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
             setDaysSinceRepotting(diffDays);
         }
+    }
+
+    async function loadKnownPlant() {
+        if (!plant) {
+            return;
+        }
+        const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
+        if (!knownPlantDoc) {
+            return;
+        }
+        setKnownPlant(knownPlantDoc)
     }
 
     // update field "Watered_last" in firestore
@@ -279,18 +298,47 @@ export default function PlantScreen() {
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
-                {/* Delete-Buttons */}
-                <View style={{ width: '100%', alignItems: 'flex-end' }}>
-                    <Pressable
-                        style={styles.deleteBtn}
-                        onPress={() => setShowDeleteDialog(true)}
-                    >
-                        <Icons.delete.Lib
-                            name={Icons.delete.name}
-                            size={20}
-                            color={colors.background.white}
-                        />
-                    </Pressable>
+
+                {/* Buttons (Edit und Delete) */}
+                <View style={{ width: '100%', flexDirection: 'row', alignContent: 'space-between', justifyContent: 'space-between' }}>
+                    {/* Edit-Button */}
+                    <View>
+                        <Link
+                            href={{
+                                pathname: '/plants/editPlant',
+                                params: {
+                                    plantId: params.plantId,
+                                    // uriLeaf: plant.cloudinaryLeafURL,
+                                    // uriFlower: plant.cloudinaryFlowerURL
+                                },
+                            }}
+                            push
+                            asChild
+                        >
+                            <Pressable style={styles.editBtn}>
+                                <Icons.pen.Lib
+                                    name={Icons.pen.name}
+                                    size={17}
+                                    color={colors.green.success700}
+                                />
+                                {/* <Text>Bearbeiten</Text> */}
+                            </Pressable>
+                        </Link>
+                    </View>
+
+                    {/* Delete-Button */}
+                    <View >
+                        <Pressable
+                            style={styles.deleteBtn}
+                            onPress={() => setShowDeleteDialog(true)}
+                        >
+                            <Icons.delete.Lib
+                                name={Icons.delete.name}
+                                size={20}
+                                color={colors.background.white}
+                            />
+                        </Pressable>
+                    </View>
                 </View>
 
                 {/* Tamagotchi */}
@@ -298,7 +346,7 @@ export default function PlantScreen() {
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
-                    {plant.Name}
+                    {plant.nickName}
                 </Heading>
                 <Text style={styles.speciesText}>
                     <Icons.flower.Lib
@@ -306,242 +354,442 @@ export default function PlantScreen() {
                         size={14}
                         color={colors.green.success700}
                     />{' '}
-                    {plant.Species}
+                    {plant.Name}
                 </Text>
                 <View style={styles.levelBadge}>
                     <Text style={styles.levelText}>
-                        LVL
-                        {plant.Level}
+                        LVL {plant.Level}
                     </Text>
                 </View>
             </View>
 
-            <View>
-                <Link
-                    href={{
-                        pathname: '/plants/editPlant',
-                        params: { plantId: params.plantId },
-                    }}
-                    push
-                    asChild
-                >
-                    <Pressable style={styles.actionBtn}>
-                        <Icons.flower.Lib
-                            name={Icons.flower.name}
+            {/* Status-Leiste */}
+            <View style={styles.actionCard}>
+
+                {/* Health-Bar */}
+                <View >
+                    <View>
+                        <Text>Leben</Text>
+                        <Progress
+                            value={
+                                plant
+                                    ? (plant.Health /
+                                        10) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-red-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack style={styles.progressFillHealth} />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+
+                {/* Durst-Bar / Wasser-bar */}
+                <View>
+                    <View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Icons.droplet.Lib
+                                name={Icons.droplet.name}
+                                size={18}
+                                color={colors.blue.blue}
+                            />
+                            <Text>Wasser</Text>
+                        </View>
+                        <Progress
+                            value={
+                                daysSinceWatering !== undefined
+                                    ? ((plant.Days_until_watering -
+                                        daysSinceWatering) /
+                                        plant.Days_until_watering) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-blue-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack style={styles.progressFillWater} />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+
+                {/* Hunger-Bar / Dünger-bar */}
+                <View>
+                    <View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Icons.apple.Lib
+                                name={Icons.apple.name}
+                                size={18}
+                                color={colors.green.success700}
+                            />
+                            <Text>Dünger</Text>
+                        </View>
+                        <Progress
+                            value={
+                                daysSinceFertilising !== undefined
+                                    ? ((plant.Days_until_fertilising -
+                                        daysSinceFertilising) /
+                                        plant.Days_until_fertilising) *
+                                    100
+                                    : 0
+                            }
+                            className="h-2 w-full rounded-full bg-green-100"
+                            orientation="horizontal"
+                        >
+                            <ProgressFilledTrack
+                                style={styles.progressFillFertilize}
+                            />
+                        </Progress>
+                        <Text></Text>
+                    </View>
+                </View>
+            </View>
+
+            {/* Interaktionen */}
+            <View style={styles.interactContainer}>
+
+                {/* Streicheln */}
+                <View>
+                    <Pressable style={styles.interactButton}>
+                        <Icons.heart.Lib
+                            name={Icons.heart.name}
                             size={20}
                             color={colors.green.success700}
                         />
-                        <Text>Bearbeiten</Text>
-                    </Pressable>
-                </Link>
-            </View>
-
-            {/* Gießen */}
-            <View style={styles.actionCard}>
-                <View style={styles.cardTopRow}>
-                    <View>
-                        <Text style={styles.actionTitle}>Gießen</Text>
-                        <Text style={styles.subText}>
-                            Alle {plant.Days_until_watering} Tage
-                        </Text>
-                    </View>
-                    <Pressable
-                        style={[styles.actionBtn, styles.waterBtn]}
-                        onPress={waterPlant}
-                    >
-                        <Icons.droplet.Lib
-                            name={Icons.droplet.name}
-                            size={18}
-                            color={colors.blue.blue}
-                        />
-                        <Text style={styles.btnText}>Gießen</Text>
+                        <Text>Streicheln</Text>
                     </Pressable>
                 </View>
 
-                <View>
-                    <Progress
-                        value={
-                            daysSinceWatering !== undefined
-                                ? ((plant.Days_until_watering -
-                                      daysSinceWatering) /
-                                      plant.Days_until_watering) *
-                                  100
-                                : 0
-                        }
-                        className="h-2 w-full rounded-full bg-gray-100"
-                        orientation="horizontal"
+                {/* Zum Games Screen */}
+                <View >
+                    <Link
+                        href={{
+                            pathname: '/games',
+                            params: {},
+                        }}
+                        push
+                        asChild
                     >
-                        <ProgressFilledTrack style={styles.progressFillWater} />
-                    </Progress>
-                    {daysSinceWatering !== undefined &&
-                    plant.Days_until_watering - daysSinceWatering > 0 ? (
-                        <Text style={styles.countdownText}>
-                            In{' '}
-                            {daysSinceWatering !== undefined
-                                ? plant.Days_until_watering - daysSinceWatering
-                                : '--'}{' '}
-                            Tagen fällig
-                        </Text>
-                    ) : (
-                        <Text style={styles.countdownText}>
-                            Seit{' '}
-                            {daysSinceWatering !== undefined
-                                ? daysSinceWatering - plant.Days_until_watering
-                                : '--'}{' '}
-                            Tagen überfällig
-                        </Text>
-                    )}
+
+                        <Pressable style={styles.interactButton}>
+                            <Icons.game.Lib
+                                name={Icons.game.name}
+                                size={20}
+                                color={colors.green.success700}
+                            />
+                            <Text>
+                                Spielen
+                            </Text>
+                        </Pressable>
+                    </Link>
                 </View>
             </View>
 
-            {/* Düngen */}
-            <View style={styles.actionCard}>
-                <View style={styles.cardTopRow}>
-                    <View>
-                        <Text style={styles.actionTitle}>Düngen</Text>
-                        <Text style={styles.subText}>
-                            Alle {plant.Days_until_fertilising} Tage
-                        </Text>
-                    </View>
-                    <Pressable
-                        style={[styles.actionBtn, styles.fertiliseBtn]}
-                        onPress={fertilisePlant}
-                    >
-                        <Icons.apple.Lib
-                            name={Icons.apple.name}
-                            size={18}
-                            color={colors.green.success700}
-                        />
-                        <Text style={styles.btnText}>Düngen</Text>
-                    </Pressable>
-                </View>
+            {/* Tabs */}
 
-                <View>
-                    <Progress
-                        value={
-                            daysSinceFertilising !== undefined
-                                ? ((plant.Days_until_fertilising -
-                                      daysSinceFertilising) /
-                                      plant.Days_until_fertilising) *
-                                  100
-                                : 0
-                        }
-                        className="h-2 w-full rounded-full bg-gray-100"
-                        orientation="horizontal"
-                    >
-                        <ProgressFilledTrack
-                            style={styles.progressFillFertilize}
-                        />
-                    </Progress>
-                    {daysSinceFertilising !== undefined &&
-                    plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
-                        <Text style={styles.countdownText}>
-                            In{' '}
-                            {daysSinceFertilising !== undefined
-                                ? plant.Days_until_fertilising -
-                                  daysSinceFertilising
-                                : '--'}{' '}
-                            Tagen fällig
-                        </Text>
-                    ) : (
-                        <Text style={styles.countdownText}>
-                            Seit{' '}
-                            {daysSinceFertilising !== undefined
-                                ? daysSinceFertilising -
-                                  plant.Days_until_fertilising
-                                : '--'}{' '}
-                            Tagen überfällig
-                        </Text>
-                    )}
-                </View>
-            </View>
-
-            {/* Umtopfen */}
-            <View style={styles.actionCard}>
-                <View style={styles.cardTopRow}>
-                    <View>
-                        <Text style={styles.actionTitle}>Umtopfen</Text>
-                        <Text style={styles.subText}>
-                            Alle {plant.Days_until_repotting} Tage
-                        </Text>
-                    </View>
-                    <Pressable
-                        style={[styles.actionBtn, styles.repottBtn]}
-                        onPress={repottPlant}
-                    >
-                        <Icons.pot.Lib
-                            name={Icons.pot.name}
-                            size={18}
-                            color={colors.error.brown}
-                        />
-                        <Text style={styles.btnText}>Umtopfen</Text>
-                    </Pressable>
-                </View>
-
-                <View>
-                    <Progress
-                        value={
-                            daysSinceRepotting !== undefined
-                                ? ((plant.Days_until_repotting -
-                                      daysSinceRepotting) /
-                                      plant.Days_until_repotting) *
-                                  100
-                                : 0
-                        }
-                        className="h-2 w-full rounded-full bg-gray-100"
-                        orientation="horizontal"
-                    >
-                        <ProgressFilledTrack style={styles.progressFillRepot} />
-                    </Progress>
-                    {daysSinceRepotting !== undefined &&
-                    plant.Days_until_repotting - daysSinceRepotting > 0 ? (
-                        <Text style={styles.countdownText}>
-                            In{' '}
-                            {daysSinceRepotting !== undefined
-                                ? plant.Days_until_repotting -
-                                  daysSinceRepotting
-                                : '--'}{' '}
-                            Tagen fällig
-                        </Text>
-                    ) : (
-                        <Text style={styles.countdownText}>
-                            Seit{' '}
-                            {daysSinceRepotting !== undefined
-                                ? daysSinceRepotting -
-                                  plant.Days_until_repotting
-                                : '--'}{' '}
-                            Tagen überfällig
-                        </Text>
-                    )}
-                </View>
-            </View>
-
-            {/* Zum Games Screen */}
-            {/* Button geht noch nicht */}
-            {/* <View>
-                <Link
-                    href={{
-                        pathname: '../../games',
-                        params: {},
-                    }}
-                    push
-                    asChild
+            {/* Tab-Buttons */}
+            <View style={styles.tabsContainer}>
+                {/* Care-Tab-Button */}
+                <Pressable
+                    style={[
+                        styles.tab,
+                        detailTab === 'care' && styles.activeTab,
+                    ]}
+                    onPress={() => setDetailTab('care')}
                 >
+                    <Text>Pflege</Text>
+                </Pressable>
 
-                    <Pressable
-                        style={styles.repottBtn}
-                    >
-                        <Icons.game.Lib
-                            name={Icons.game.name}
-                            size={20}
-                            color={colors.green.success700}
-                        />
-                        <Text>
-                            Games
-                        </Text>
-                    </Pressable>
-                </Link>
-            </View> */}
+                {/* Infos-Tab-Button */}
+                <Pressable
+                    style={[
+                        styles.tab,
+                        detailTab === 'infos' && styles.activeTab,
+                    ]}
+                    onPress={() => setDetailTab('infos')}
+                >
+                    <Text>Infos</Text>
+                </Pressable>
+
+                {/* Diseas-Tab-Button */}
+                <Pressable
+                    style={[
+                        styles.tab,
+                        detailTab === 'disease' && styles.activeTab,
+                    ]}
+                    onPress={() => setDetailTab('disease')}
+                >
+                    <Text>Krankheiten</Text>
+                </Pressable>
+            </View>
+
+            {/* Pflege-Tab */}
+            {detailTab === 'care' && (
+
+                <View>
+                    {/* Gießen */}
+                    <View style={styles.actionCard}>
+                        <View style={styles.cardTopRow}>
+                            <View>
+                                <Text style={styles.actionTitle}>Gießen</Text>
+                                <Text style={styles.subText}>
+                                    Alle {plant.Days_until_watering} Tage
+                                </Text>
+                            </View>
+                            <Pressable
+                                style={[styles.actionBtn, styles.waterBtn]}
+                                onPress={waterPlant}
+                            >
+                                <Icons.droplet.Lib
+                                    name={Icons.droplet.name}
+                                    size={18}
+                                    color={colors.blue.blue}
+                                />
+                                <Text style={styles.btnText}>Gießen</Text>
+                            </Pressable>
+                        </View>
+
+                        <View>
+                            <Progress
+                                value={
+                                    daysSinceWatering !== undefined
+                                        ? ((plant.Days_until_watering -
+                                            daysSinceWatering) /
+                                            plant.Days_until_watering) *
+                                        100
+                                        : 0
+                                }
+                                className="h-2 w-full rounded-full bg-gray-100"
+                                orientation="horizontal"
+                            >
+                                <ProgressFilledTrack style={styles.progressFillWater} />
+                            </Progress>
+                            {daysSinceWatering !== undefined &&
+                                plant.Days_until_watering - daysSinceWatering > 0 ? (
+                                <Text style={styles.countdownText}>
+                                    In{' '}
+                                    {daysSinceWatering !== undefined
+                                        ? plant.Days_until_watering - daysSinceWatering
+                                        : '--'}{' '}
+                                    Tagen fällig
+                                </Text>
+                            ) : (
+                                <Text style={styles.countdownText}>
+                                    Seit{' '}
+                                    {daysSinceWatering !== undefined
+                                        ? daysSinceWatering - plant.Days_until_watering
+                                        : '--'}{' '}
+                                    Tagen überfällig
+                                </Text>
+                            )}
+                        </View>
+                    </View>
+
+                    {/* Düngen */}
+                    <View style={styles.actionCard}>
+                        <View style={styles.cardTopRow}>
+                            <View>
+                                <Text style={styles.actionTitle}>Düngen</Text>
+                                <Text style={styles.subText}>
+                                    Alle {plant.Days_until_fertilising} Tage
+                                </Text>
+                            </View>
+                            <Pressable
+                                style={[styles.actionBtn, styles.fertiliseBtn]}
+                                onPress={fertilisePlant}
+                            >
+                                <Icons.apple.Lib
+                                    name={Icons.apple.name}
+                                    size={18}
+                                    color={colors.green.success700}
+                                />
+                                <Text style={styles.btnText}>Düngen</Text>
+                            </Pressable>
+                        </View>
+
+                        <View>
+                            <Progress
+                                value={
+                                    daysSinceFertilising !== undefined
+                                        ? ((plant.Days_until_fertilising -
+                                            daysSinceFertilising) /
+                                            plant.Days_until_fertilising) *
+                                        100
+                                        : 0
+                                }
+                                className="h-2 w-full rounded-full bg-gray-100"
+                                orientation="horizontal"
+                            >
+                                <ProgressFilledTrack
+                                    style={styles.progressFillFertilize}
+                                />
+                            </Progress>
+                            {daysSinceFertilising !== undefined &&
+                                plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
+                                <Text style={styles.countdownText}>
+                                    In{' '}
+                                    {daysSinceFertilising !== undefined
+                                        ? plant.Days_until_fertilising -
+                                        daysSinceFertilising
+                                        : '--'}{' '}
+                                    Tagen fällig
+                                </Text>
+                            ) : (
+                                <Text style={styles.countdownText}>
+                                    Seit{' '}
+                                    {daysSinceFertilising !== undefined
+                                        ? daysSinceFertilising -
+                                        plant.Days_until_fertilising
+                                        : '--'}{' '}
+                                    Tagen überfällig
+                                </Text>
+                            )}
+                        </View>
+                    </View>
+
+                    {/* Umtopfen */}
+                    <View style={styles.actionCard}>
+                        <View style={styles.cardTopRow}>
+                            <View>
+                                <Text style={styles.actionTitle}>Umtopfen</Text>
+                                <Text style={styles.subText}>
+                                    Alle {plant.Days_until_repotting} Tage
+                                </Text>
+                            </View>
+                            <Pressable
+                                style={[styles.actionBtn, styles.repottBtn]}
+                                onPress={repottPlant}
+                            >
+                                <Icons.pot.Lib
+                                    name={Icons.pot.name}
+                                    size={18}
+                                    color={colors.error.brown}
+                                />
+                                <Text style={styles.btnText}>Umtopfen</Text>
+                            </Pressable>
+                        </View>
+
+                        <View>
+                            <Progress
+                                value={
+                                    daysSinceRepotting !== undefined
+                                        ? ((plant.Days_until_repotting -
+                                            daysSinceRepotting) /
+                                            plant.Days_until_repotting) *
+                                        100
+                                        : 0
+                                }
+                                className="h-2 w-full rounded-full bg-gray-100"
+                                orientation="horizontal"
+                            >
+                                <ProgressFilledTrack style={styles.progressFillRepot} />
+                            </Progress>
+                            {daysSinceRepotting !== undefined &&
+                                plant.Days_until_repotting - daysSinceRepotting > 0 ? (
+                                <Text style={styles.countdownText}>
+                                    In{' '}
+                                    {daysSinceRepotting !== undefined
+                                        ? plant.Days_until_repotting -
+                                        daysSinceRepotting
+                                        : '--'}{' '}
+                                    Tagen fällig
+                                </Text>
+                            ) : (
+                                <Text style={styles.countdownText}>
+                                    Seit{' '}
+                                    {daysSinceRepotting !== undefined
+                                        ? daysSinceRepotting -
+                                        plant.Days_until_repotting
+                                        : '--'}{' '}
+                                    Tagen überfällig
+                                </Text>
+                            )}
+                        </View>
+                    </View>
+                </View>
+            )}
+
+            {/* Infos-Tab */}
+            {detailTab === 'infos' && knownPlant && (
+                <View style={styles.speciesInfoContainer}>
+                    <Heading style={styles.speciesHeading}>
+                        {knownPlant.species} ({knownPlant.colloquial_german_name})
+                    </Heading>
+                    <Text style={styles.speciesDescription}>
+                        {knownPlant.common_species_information}
+                    </Text>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Pflege-Level</Text>
+                        <Text style={styles.infoValue}>{knownPlant.care_level}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Raumposition</Text>
+                        <Text style={styles.infoValue}>{knownPlant.room_position}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Pflanzenerde</Text>
+                        <Text style={styles.infoValue}>{knownPlant.soil_type}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Luftfeuchtigkeit</Text>
+                        <Text style={styles.infoValue}>{knownPlant.humidity_level}</Text>
+                    </View>
+                </View>
+            )}
+
+            {/* Krankheiten-Tab */}
+            {detailTab === 'disease' && (
+                <View>
+                    <View style={styles.actionCard}>
+                        <Text>Alles Gesund</Text>
+                    </View>
+
+                </View>
+            )}
+
+            {/* Allgemeine Infos */}
+            <View style={styles.infoContainer}>
+                <View style={styles.infoCard}>
+                    <Icons.calendarMonthOutline.Lib
+                        name={Icons.calendarMonthOutline.name}
+                        size={20}
+                        color={colors.text.main}
+                    />
+                    <Text>Alter</Text>
+                    <Text style={{ fontSize: 15 }}>{calculatePlantAge(plant)} Tage</Text>
+                </View>
+                <View style={styles.infoCard}>
+                    <Icons.droplet.Lib
+                        name={Icons.droplet.name}
+                        size={20}
+                        color={colors.text.main}
+                    />
+                    <Text>Gegossen</Text>
+                    <Text style={{ fontSize: 15 }}>vor {calculateLastWatered(plant)} Tage</Text>
+                </View>
+                <View style={styles.infoCard}>
+                    <Icons.apple.Lib
+                        name={Icons.apple.name}
+                        size={20}
+                        color={colors.text.main}
+                    />
+                    <Text>Gedüngt</Text>
+                    <Text style={{ fontSize: 15 }}>vor {calculateLastFertilised(plant)} Tage</Text>
+                </View>
+                <View style={styles.infoCard}>
+                    <Icons.pot.Lib
+                        name={Icons.pot.name}
+                        size={20}
+                        color={colors.text.main}
+                    />
+                    <Text>Umgetopft</Text>
+                    <Text style={{ fontSize: 15 }}>vor {calculateLastRepotted(plant)} Tage</Text>
+                </View>
+            </View>
+
         </ScrollView>
     );
 }
@@ -592,6 +840,96 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
 
+    // Interaktion Sektion
+    interactContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-evenly'
+    },
+    interactButton: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.background.white,
+        borderWidth: 1,
+        borderRadius: 10,
+        width: 100,
+        height: 75,
+    },
+
+    // Tabs
+    tabsContainer: {
+        flexDirection: 'row',
+        backgroundColor: '#F2F4F5',
+        borderRadius: 14,
+        padding: 4,
+        marginVertical: 16,
+    },
+
+    tab: {
+        flex: 1,
+        paddingVertical: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 10,
+    },
+
+    activeTab: {
+        backgroundColor: '#FFFFFF',
+
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.08,
+        shadowRadius: 6,
+
+        elevation: 2,
+    },
+
+    // Sektion Species-Infos
+    speciesInfoContainer: {
+        backgroundColor: colors.background.white,
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 14,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    speciesHeading: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+        marginBottom: 8,
+    },
+    speciesDescription: {
+        fontSize: 14,
+        color: colors.text.secondary,
+        lineHeight: 20,
+        marginBottom: 14,
+    },
+    infoRow: {
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        paddingVertical: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#F2F4F5',
+    },
+    infoLabel: {
+        fontSize: 12, 
+        color: colors.text.secondary,
+        fontWeight: '500',
+        marginBottom: 2,
+    },
+    infoValue: {
+        fontSize: 13,
+        color: colors.text.main,
+        fontWeight: '600',
+        lineHeight: 19,
+    },
+
     // Sektion Karten Gießen, Düngen, Umtopfen
     actionCard: {
         backgroundColor: colors.green.lightGreen,
@@ -621,6 +959,24 @@ const styles = StyleSheet.create({
         marginTop: 2,
     },
 
+    // Sektion allgemeine Infos
+    infoContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignContent: 'flex-start',
+        justifyContent: 'space-between',
+        rowGap: 10,
+
+    },
+    infoCard: {
+        padding: 10,
+        flexDirection: 'column',
+        backgroundColor: colors.background.white,
+        minWidth: 120,
+        borderWidth: 1,
+        borderRadius: 20
+    },
+
     // Buttons (
     actionBtn: {
         flexDirection: 'row',
@@ -646,6 +1002,14 @@ const styles = StyleSheet.create({
         borderRadius: 100,
         backgroundColor: colors.error.red,
     },
+    editBtn: {
+        width: 35,
+        height: 35,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 100,
+        backgroundColor: colors.background.white,
+    },
 
     waterBtn: {
         backgroundColor: colors.blue.lightBlue,
@@ -659,6 +1023,8 @@ const styles = StyleSheet.create({
         backgroundColor: colors.orange.orange,
     },
 
+
+
     // Progressbars & Countdown
     countdownText: {
         fontSize: 12,
@@ -668,6 +1034,11 @@ const styles = StyleSheet.create({
         textAlign: 'right',
     },
 
+    progressFillHealth: {
+        height: '100%',
+        backgroundColor: colors.error.red,
+        borderRadius: 99,
+    },
     progressFillWater: {
         height: '100%',
         backgroundColor: colors.blue.blue,
