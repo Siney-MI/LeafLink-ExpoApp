@@ -13,7 +13,6 @@ import {
 } from '@react-native-firebase/firestore';
 
 import { KnownPlant } from '@/database/types/KnownPlants';
-import { HorizontalUncontainedCarousel, Host } from '@expo/ui/jetpack-compose';
 import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -25,6 +24,7 @@ import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
 import { Spinner } from '../../components/ui/spinner';
+import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -56,6 +56,9 @@ export default function PlantScreen() {
 
     // Detail-Tabs
     const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>('care')
+    const [showImage, setShowImage] = useState(false);
+    const toggleSwitch = () => setShowImage(previousState => !previousState);
+    const [showFlowerImage, setShowFlowerImage] = useState(false);
 
     const db = getFirestore();
 
@@ -328,6 +331,33 @@ export default function PlantScreen() {
                         </Link>
                     </View>
 
+                    {/* Tamagotchi - Image Switch */}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                        <Pressable
+                            onPress={toggleSwitch}>
+
+                            <Icons.flower.Lib
+                                name={Icons.flower.name}
+                                size={20}
+                                color={colors.background.white} />
+                        </Pressable>
+                        <Switch
+                            trackColor={{ false: colors.error.error50, true: colors.green.lightGreen }}
+                            thumbColor={showImage ? colors.green.success700 : colors.error.error100}
+                            ios_backgroundColor="#3e3e3e"
+                            onValueChange={toggleSwitch}
+                            value={showImage}
+                        />
+                        <Pressable
+                            onPress={toggleSwitch}>
+
+                            <Icons.image.Lib
+                                name={Icons.image.name}
+                                size={20}
+                                color={colors.background.white} />
+                        </Pressable>
+                    </View>
+
                     {/* Delete-Button */}
                     <View >
                         <Pressable
@@ -343,34 +373,65 @@ export default function PlantScreen() {
                     </View>
                 </View>
 
-                <Host matchContents={{ vertical: true }} style={{ width: '100%' }}>
-                    <HorizontalUncontainedCarousel
-                        itemWidth={250}
-                        itemSpacing={10}
-                        flingBehavior="singleAdvance">
+                {/* Image or Tamagotchi */}
+                {showImage ? (
+                    plant.cloudinaryFlowerURL ? (
+                        <View>
+                            {showFlowerImage ? (
+                                <Pressable
+                                    onPress={() => setShowFlowerImage(false)}
+                                >
+                                    <Image
+                                        style={styles.image}
+                                        source={plant.cloudinaryFlowerURL}
+                                        placeholder="Plant Image"
+                                        contentFit="cover"
+                                    />
+                                </Pressable>
+                            ) : (
+                                <Pressable
+                                    onPress={() => setShowFlowerImage(true)}
+                                >
 
-                        {/* Tamagotchi */}
-                        <View style={{width: '100%'}}>
-                        {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                                    <Image
+                                        style={styles.image}
+                                        source={plant.cloudinaryLeafURL}
+                                        placeholder="Plant Image"
+                                        contentFit="cover"
+                                    />
+                                </Pressable>
+                            )}
+
+                            {/* Punkte */}
+                            <View style={styles.dotContainer}>
+                                <View
+                                    style={[
+                                        styles.dot,
+                                        !showFlowerImage && styles.dotActive,
+                                    ]}
+                                />
+                                <View
+                                    style={[
+                                        styles.dot,
+                                        showFlowerImage && styles.dotActive,
+                                    ]}
+                                />
+                            </View>
                         </View>
-
+                    ) : (
                         <Image
                             style={styles.image}
                             source={plant.cloudinaryLeafURL}
-                            placeholder="{{ blurhash }}"
+                            placeholder="Plant Image"
                             contentFit="cover"
                         />
-
-                        {/* <Image
-                            style={styles.image}
-                            source={plant.cloudinaryLeafURL}
-                            placeholder="{{ blurhash }}"
-                            contentFit="cover"
-                        /> */}
-
-                    </HorizontalUncontainedCarousel>
-                </Host>
-
+                    )
+                ) : (
+                    <>
+                        {/* Tamagotchi */}
+                        {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                    </>
+                )}
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
@@ -397,7 +458,15 @@ export default function PlantScreen() {
                 {/* Health-Bar */}
                 <View >
                     <View>
-                        <Text>Leben</Text>
+                        <View style={{ flexDirection: 'row' }}>
+
+                            <Icons.heart.Lib
+                                name={Icons.heart.name}
+                                size={17}
+                                color={colors.error.red}
+                            />
+                            <Text> Leben</Text>
+                        </View>
                         <Progress
                             value={
                                 plant
@@ -873,6 +942,25 @@ const styles = StyleSheet.create({
         borderRadius: 12,    // optional, matches the card feel
         backgroundColor: '#0553',
     },
+    dotContainer: {
+        flexDirection: 'row',
+        gap: 4,
+        marginTop: 6,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    dot: {
+        width: 5,
+        height: 5,
+        borderRadius: 2.5,
+        backgroundColor: colors.text.blueGray, // Inaktiver Punkt
+    },
+    dotActive: {
+        backgroundColor: colors.green.success700, // Aktiver Punkt
+        width: 6,
+        height: 6,
+    },
+
 
     // Interaktion Sektion
     interactContainer: {
