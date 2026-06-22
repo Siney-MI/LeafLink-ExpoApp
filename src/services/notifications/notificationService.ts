@@ -48,7 +48,14 @@ export const NotificationService = {
             await Notifications.cancelAllScheduledNotificationsAsync();
 
             const now = new Date();
-            // Wir planen für die nächsten 7 Tage im Voraus (um das iOS-Limit von 64 Benachrichtigungen nicht zu überschreiten)
+
+            // --- TEST MODUS ---
+            // True -> Test-Benachrichtigungen 5 Sekunden nach dem Start
+            const triggerTestNotificationsNow = false;
+            let testDelaySeconds = 5;
+            // ------------------
+
+            // 7 Tage im Voraus (iOS-Limit 64 Benachrichtigungen)
             const maxDaysAhead = 7;
             
             const tasksByDate: Record<string, { water: number, fertilise: number, repot: number }> = {};
@@ -56,7 +63,7 @@ export const NotificationService = {
             // Initialisiere die nächsten 7 Tage
             for (let i = 0; i < maxDaysAhead; i++) {
                 const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-                // Behebe mögliche Zeitzonen-Probleme bei toISOString durch manuelles Formatieren
+                // Behebe mögliche Zeitzonen-Probleme bei toISOString durch manuelles Formatieren (hs)
                 const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
                 tasksByDate[dateStr] = { water: 0, fertilise: 0, repot: 0 };
             }
@@ -82,7 +89,7 @@ export const NotificationService = {
                 const nextFertiliseDate = getNextDate(plant.Last_fertilised, plant.Days_until_fertilising);
                 const nextRepotDate = getNextDate(plant.Last_repotted, plant.Days_until_repotting);
 
-                // Für jeden der nächsten 7 Tage prüfen, ob die Pflanze an diesem Tag fällig/überfällig ist
+                // Für jeden der nächsten 7 Tage prüfen, ob die Pflanze an diesem Tag fällig ist/wird
                 for (let i = 0; i < maxDaysAhead; i++) {
                     const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
                     const dateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(currentDate.getDate()).padStart(2, '0')}`;
@@ -105,16 +112,22 @@ export const NotificationService = {
                 const scheduleForTime = async (hour: number, type: string, count: number, title: string, body: string) => {
                     if (count === 0) return;
                     
-                    const triggerDate = new Date(year, month - 1, day);
+                    let triggerDate = new Date(year, month - 1, day);
                     triggerDate.setHours(hour, 0, 0, 0);
                     
-                    if (triggerDate <= now) {
-                        return; // Zeit bereits vergangen, keine Benachrichtigung in der Vergangenheit planen
+
+                    if (triggerTestNotificationsNow && triggerDate.toDateString() === now.toDateString()) {
+                        if (hour === 20) return;
+                        
+                        triggerDate = new Date(now.getTime() + testDelaySeconds * 1000);
+                        testDelaySeconds += 5; // Die nächste kommt 5 Sekunden später
+                    } else if (triggerDate <= now) {
+                        return;
                     }
 
                     await Notifications.scheduleNotificationAsync({
                         content: {
-                            title,
+                            title: triggerTestNotificationsNow && triggerDate.toDateString() === now.toDateString() ? `[TEST] ${title}` : title,
                             body,
                             sound: true,
                         },
