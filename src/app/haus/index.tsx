@@ -208,16 +208,6 @@ export default function HausScreen() {
                     </View>
                 </View>
 
-                <View>
-                    <Text style={styles.title}>Sorry!</Text>
-                    <Text style={styles.subtitle}>Hier bauen wir noch!</Text>
-                    <View style={styles.gifWrapper}>
-                        <Image
-                            source={require('../../../assets/images/ani/test.gif')}
-                            style={styles.gifStyle}
-                        />
-                    </View>
-                </View>
 
                 <View>
                     <Link
