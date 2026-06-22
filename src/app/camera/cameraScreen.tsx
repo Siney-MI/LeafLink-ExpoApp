@@ -139,7 +139,7 @@ export default function Camera() {
             </View>
 
                 <Text style={styles.previewContextText}>
-                    {uriFlower ? 'Beide Bilder aufgenommen 🌷' : 'Nur Blattbild aufgenommen 🌱'}
+                    {uriFlower ? 'Beide Bilder aufgenommen 🌷' : 'Nur Pflanzenbild aufgenommen 🌱'}
                 </Text>
             </View>
 

@@ -16,6 +16,7 @@ export type Plant = {
     Level: number;
     Light_required: number;
     Name: string;
+    nickName: string;
     Room_position: string;
     Species: string;
     householdId: string;

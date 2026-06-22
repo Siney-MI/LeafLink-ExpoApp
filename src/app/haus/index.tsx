@@ -20,11 +20,21 @@ import { ThemedText } from '../../components/themed-text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
+import { PlantService } from '../../services/plants/plantService';
 
 export default function HausScreen() {
     const { user } = useAuth();
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const insets = useSafeAreaInsets();
+
+
+    // Beispieldaten ersmtal
+    const stats = {
+        total: 0,
+        needsAttention: 2,
+        sick: 2,
+    };
+
 
     useEffect(() => {
         const checkHouseholdStatus = async () => {
@@ -66,13 +76,6 @@ export default function HausScreen() {
         };
         checkHouseholdStatus();
     }, [user]);
-
-    // Beispieldaten ersmtal
-    const stats = {
-        total: 5,
-        needsAttention: 2,
-        sick: 2,
-    };
 
     return (
         <View style={[styles.container, { paddingTop: insets.top + 10 }]}>

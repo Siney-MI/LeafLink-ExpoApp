@@ -110,6 +110,7 @@ export const PlantService = {
     // CRU(PDATE)D
     async updatePlant(plantId: string, updates: Partial<Plant>): Promise<void> {
         if (!plantId) throw new Error('plantId ist undefined');
+        console.log(updates)
 
         try {
             await setDoc(doc(db, 'Plants', plantId), updates, { merge: true });

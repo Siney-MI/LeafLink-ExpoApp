@@ -222,7 +222,7 @@ export default function PlantsScreen() {
         if (searchText.trim() !== '') {
             const lower = searchText.toLowerCase();
             result = result.filter((plant) =>
-                plant.Name?.toLowerCase().includes(lower),
+                plant.nickName?.toLowerCase().includes(lower),
             );
         }
 
