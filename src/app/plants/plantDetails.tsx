@@ -8,6 +8,7 @@ import {
     onSnapshot,
     query,
     serverTimestamp,
+    Timestamp,
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
@@ -19,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { DeletePlantDialog } from '../../components/ownComponents/plants/deletePlantDialog';
+import { RevivePlantDialog } from '../../components/ownComponents/plants/revivePlantDialog';
 import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -31,7 +33,7 @@ import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
-import { updateHealth } from '../../utils/health';
+import { PlantService } from '../../services/plants/plantService';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -54,6 +56,8 @@ export default function PlantScreen() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
+    const [showReviveDialog, setShowReviveDialog] = useState<boolean>(false);
+
 
     // Detail-Tabs
     const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>('care')
@@ -112,7 +116,6 @@ export default function PlantScreen() {
         if (plant) {
             // console.log('plant:', plant);
             // console.log('plant?.Tamagotchi:', plant?.tamagotchi);
-            //updatePlant()
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
@@ -121,14 +124,6 @@ export default function PlantScreen() {
         }
     }, [plant]);
 
-    // update Plant-Health
-    async function updatePlant() {
-        if(!plant) {
-            return;
-        }
-
-        await updateHealth(plant);
-    }
 
     // watering
     function updateDaysSinceWatering() {
@@ -288,6 +283,22 @@ export default function PlantScreen() {
         }
     }
 
+    async function revivePlant(reviveItem: boolean) {
+        if (reviveItem) {
+            try {
+                if(plant) {
+                    await PlantService.updatePlant(plant.id, { Health: 5, Alive: true, Last_watered: Timestamp.now() });
+                    setShowReviveDialog(false);
+
+                }
+            } catch (error) {
+                console.error('Failed to revive plant:', error);
+            }
+        } else {
+            setShowReviveDialog(false);
+        }
+    }
+
     // loading
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -311,6 +322,9 @@ export default function PlantScreen() {
 
             {/* Delete-Dialog */}
             {showDeleteDialog && <DeletePlantDialog onClose={deletePlant} />}
+
+            {/* Revive-Dialog */}
+            {showReviveDialog && <RevivePlantDialog onClose={revivePlant} />}
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
@@ -570,6 +584,20 @@ export default function PlantScreen() {
                         <Text>Streicheln</Text>
                     </Pressable>
                 </View>
+
+                {/* Wiederbeleben */}
+                {!plant.Alive && (
+                    <View>
+                        <Pressable style={styles.interactButton} onPress={() => setShowReviveDialog(true)}>
+                            <Icons.heartbeat.Lib
+                                name={Icons.heartbeat.name}
+                                size={20}
+                                color={colors.green.success700}
+                            />
+                            <Text>Wiederbeleben</Text>
+                        </Pressable>
+                    </View>
+                )}
 
                 {/* Zum Games Screen */}
                 <View >
