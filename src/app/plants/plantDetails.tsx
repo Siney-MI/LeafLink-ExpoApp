@@ -31,6 +31,7 @@ import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
+import { updateHealth } from '../../utils/health';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -111,6 +112,7 @@ export default function PlantScreen() {
         if (plant) {
             // console.log('plant:', plant);
             // console.log('plant?.Tamagotchi:', plant?.tamagotchi);
+            //updatePlant()
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
@@ -118,6 +120,15 @@ export default function PlantScreen() {
             //loadImageUrls();
         }
     }, [plant]);
+
+    // update Plant-Health
+    async function updatePlant() {
+        if(!plant) {
+            return;
+        }
+
+        await updateHealth(plant);
+    }
 
     // watering
     function updateDaysSinceWatering() {

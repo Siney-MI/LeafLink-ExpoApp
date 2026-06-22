@@ -37,12 +37,13 @@ import {
     SelectTrigger,
 } from '../../components/ui/select';
 
+import { router } from 'expo-router';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
-import { router } from 'expo-router';
+import { updateHealth } from '../../utils/health';
 
 
 export default function PlantsScreen() {
@@ -62,7 +63,7 @@ export default function PlantsScreen() {
         number | null
     >(null);
 
-     const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
+    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
         number | null
     >(null);
 
@@ -74,6 +75,8 @@ export default function PlantsScreen() {
         { householdId: string; name: string }[]
     >([]);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+
+    const [plantsUpdated, setPlantsUpdated] = useState<boolean>(false);
 
     const db = getFirestore();
     const { user } = useAuth();
@@ -202,7 +205,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                        null,
+                    null,
                 );
             },
             (error) => {
@@ -214,6 +217,13 @@ export default function PlantsScreen() {
 
         return () => unsubscribe();
     }, [user?.uid, db]);
+
+    useEffect(() => {
+        if (!plantsUpdated && allPlants.length > 1) {
+            updatePlants();
+        }
+
+    }, [allPlants])
 
     const filteredPlants = useMemo(() => {
         let result = allPlants;
@@ -251,6 +261,24 @@ export default function PlantsScreen() {
         return result;
     }, [allPlants, searchText, filterAlive, filterDaysUntilWatering, filterDaysUntilFertilizing]);
 
+
+    // update Plants (z.B. Health)
+    async function updatePlants() {
+        if (allPlants) {
+
+
+            for (const plant of allPlants) {
+                try {
+                    await updateHealth(plant);
+                } catch (error) {
+                    console.error(`Error while updating Health for Plant ${plant.nickName} (${plant.id})`)
+                }
+            }
+
+            setPlantsUpdated(true);
+        }
+    }
+
     if (loading) {
         return <Spinner size="large" color="grey" />;
     }
@@ -265,23 +293,23 @@ export default function PlantsScreen() {
             {/* Header*/}
             <View style={styles.headerWrapper}>
                 <View style={styles.searchRow}>
-                <View style={styles.searchbar}>
-                    <SearchBarPlants onSearchTextChange={setSearchText} />
+                    <View style={styles.searchbar}>
+                        <SearchBarPlants onSearchTextChange={setSearchText} />
+                    </View>
+
+                    <Pressable
+                        style={[styles.filterButton]}
+                        onPress={() => setShowFilterDrawer(true)}
+                    >
+                        <Icons.filter.Lib
+                            name={Icons.filter.name}
+                            size={24}
+                            color={colors.green.success700}
+                        />
+                    </Pressable>
                 </View>
 
-                <Pressable
-                style={[styles.filterButton]}
-                onPress={() => setShowFilterDrawer(true)}
-                >
-                <Icons.filter.Lib 
-                    name={Icons.filter.name} 
-                    size={24}
-                    color={colors.green.success700} 
-                    />
-            </Pressable>
-                </View>
-
-            {/* Haushalts-Auswahl*/}
+                {/* Haushalts-Auswahl*/}
                 <View style={styles.actionRow}>
                     {userHouseholds.length > 1 ? (
                         <View style={styles.gluestackSelectWrapper}>
@@ -299,10 +327,10 @@ export default function PlantsScreen() {
                                         value={currentHousehold?.name}
                                         style={styles.selectInputText}
                                     />
-                                        <Icons.triangle.Lib 
-                                        name={Icons.triangle.name} 
+                                    <Icons.triangle.Lib
+                                        name={Icons.triangle.name}
                                         size={24}
-                                        color={colors.green.success700} 
+                                        color={colors.green.success700}
                                     />
                                 </SelectTrigger>
                                 <SelectPortal>
@@ -323,7 +351,7 @@ export default function PlantsScreen() {
                             </Select>
                         </View>
                     ) : (
-                        <View style={ styles.singleHouseholdWrapper }>
+                        <View style={styles.singleHouseholdWrapper}>
                             <ThemedText
                                 style={styles.householdName}
                                 numberOfLines={1}
@@ -334,22 +362,22 @@ export default function PlantsScreen() {
                         </View>
                     )}
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         style={styles.addPlantButton}
                         onPress={() => router.navigate('/camera')}
                     >
                         <Icons.plusCircle.Lib
-                        name={Icons.plusCircle.name}
-                        size={18}
-                        color={colors.green.success300}
+                            name={Icons.plusCircle.name}
+                            size={18}
+                            color={colors.green.success300}
                         />
                         <Text style={styles.addPlantButtonText}>Pflanze hinzufügen</Text>
                     </TouchableOpacity>
                 </View>
-                </View>
+            </View>
 
 
-                <FlatList
+            <FlatList
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={filteredPlants}
@@ -364,7 +392,7 @@ export default function PlantsScreen() {
                 }
             />
 
-                {/* Filter liegen jetzt in plantDrawer damits übersichtlicher ist :)*/}
+            {/* Filter liegen jetzt in plantDrawer damits übersichtlicher ist :)*/}
             <PlantFilterDrawer
                 isOpen={showFilterDrawer} // isOpen steuert ob drawer sichtbar ist
                 onClose={() => setShowFilterDrawer(false)} // wird aufgerugen wenn drawer geschlossen wird durch den Button oder außerhalb klicken
@@ -383,7 +411,7 @@ export default function PlantsScreen() {
                 }}
                 userId={user?.uid || 'unknown_user'}
             />
-        
+
         </ThemedView>
     );
 }
@@ -395,7 +423,7 @@ const styles = StyleSheet.create({
         paddingBottom: 8,
     },
 
-     searchRow: {
+    searchRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -403,7 +431,7 @@ const styles = StyleSheet.create({
         marginTop: 12,
         marginBottom: 8,
     },
-      searchbar: {
+    searchbar: {
         flex: 1,
         paddingRight: 4,
     },
@@ -458,7 +486,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: colors.green.success700,
     },
-    
+
     householdName: {
         fontSize: 14,
         color: colors.text.main,
@@ -485,5 +513,5 @@ const styles = StyleSheet.create({
         marginTop: 40,
         color: colors.text.secondary,
     },
-    
+
 });
