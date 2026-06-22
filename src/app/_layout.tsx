@@ -9,11 +9,16 @@ import '../global.css';
 import { GluestackUIProvider } from '../components/ui/gluestack-ui-provider';
 import { AnimatedSplashOverlay } from '../components/animated-icon';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { NotificationService } from '../services/notifications/notificationService';
 
 function Root() {
     const { user, loading } = useAuth();
     const [isStorageSynced, setIsStorageSynced] = useState(false);
     const colorScheme = useColorScheme();
+
+    useEffect(() => {
+        NotificationService.requestPermissionsAndRegister();
+    }, []);
 
     useEffect(() => {
         const syncStorage = async () => {

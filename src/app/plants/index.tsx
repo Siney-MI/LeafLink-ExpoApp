@@ -43,6 +43,7 @@ import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 import { router } from 'expo-router';
+import { NotificationService } from '../../services/notifications/notificationService';
 
 
 export default function PlantsScreen() {
@@ -134,6 +135,7 @@ export default function PlantsScreen() {
                 })) as Plant[];
 
                 setAllPlants(docs);
+                NotificationService.syncPlantNotifications(docs);
                 setLoading(false);
             },
             (error) => {
