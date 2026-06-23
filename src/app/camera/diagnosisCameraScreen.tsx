@@ -1,7 +1,6 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useRef, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,8 +35,15 @@ export default function DiagnosisCameraScreen() {
         });
 
         if (!result.canceled && !uriLeaf) {
-            setUriLeaf(result.assets[0].uri);
-            setShowPictures(true);
+            //setUriLeaf(result.assets[0].uri);
+            //setShowPictures(true);
+
+            router.push({
+                pathname: '/camera/diagnosisScreen',
+                params: {
+                    uriLeaf: result.assets[0].uri,
+                },
+            });
         }
     };
 
@@ -71,69 +77,13 @@ export default function DiagnosisCameraScreen() {
     const takePicture = async () => {
         const photo = await ref.current?.takePictureAsync();
 
-        // first save the leaf picture
-        if (photo?.uri) setUriLeaf(photo.uri);
-        setShowPictures(true);
-
-    };
-
-    const renderPicture = (uriLeaf: string) => {
-        // console.log(uriLeaf);
-        // console.log(uriFlower);
-        return (
-            <View style={styles.containerPicture}>
-                <View style={styles.topSectionWrapper}>
-                    <View style={styles.previewSection}>
-                        <View style={styles.imageCardShadow}>
-                            <View style={styles.containerTwoImages}>
-                                <Image
-                                    source={uriLeaf}
-                                    contentFit="cover"
-                                    style={styles.imageContainer}
-                                />
-                            </View>
-                        </View>
-
-                    </View>
-
-                    <View style={[styles.buttonGroupContainer, { marginBottom: insets.bottom + 10 }]}>
-                        <Link
-                            href={{
-                                pathname: '/camera/diagnosisScreen',
-                                params: { uriLeaf: uriLeaf},
-                            }}
-                            push
-                            asChild
-                        >
-                            <Pressable
-                                style={StyleSheet.flatten([
-                                    styles.optionRow,
-                                    styles.primaryButton,
-                                ])}
-                            >
-                                <Text style={[styles.buttonTitle, styles.primaryButtonText]}>
-                                    {'Weiter zur Diagnose'}
-                                </Text>
-                                <Icons.arrowRight.Lib
-                                    name="arrow-right"
-                                    size={22}
-                                    color={colors.background.white}
-                                    style={styles.rightIcon}
-                                />
-                            </Pressable>
-                        </Link>
-                    </View>
-                </View>
-
-                <View style={[styles.gifWrapper, { marginBottom: insets.bottom + 5 }]}>
-                    <Image
-                        source={require('../../../assets/images/ani/cherry.gif')}
-                        style={styles.gifStyle}
-                        contentFit="contain"
-                    />
-                </View>
-            </View>
-        );
+        if(photo && photo.uri)
+        router.push({
+            pathname: '/camera/diagnosisScreen',
+            params: {
+                uriLeaf: photo.uri,
+            },
+        });
     };
 
     const renderCamera = () => {
@@ -149,36 +99,18 @@ export default function DiagnosisCameraScreen() {
                     responsiveOrientationWhenOrientationLocked
                 />
                 <View style={styles.instructionOverlay}>
-                    {!uriLeaf ? (
-                        <View
-                            style={[styles.instructionBadge, styles.badgeLeaf]}
-                        >
-                            <Icons.camera.Lib
-                                name={Icons.camera.name}
-                                size={22}
-                                color={colors.background.white}
-                            />
-                            <Text style={styles.instructionText}>
-                                Pflanze fotografieren
-                            </Text>
-                        </View>
-                    ) : (
-                        <View
-                            style={[
-                                styles.instructionBadge,
-                                styles.badgeFlower,
-                            ]}
-                        >
-                            <Icons.flower.Lib
-                                name={Icons.flower.name}
-                                size={20}
-                                color={colors.background.white}
-                            />
-                            <Text style={styles.instructionText}>
-                                Blüte fotografieren
-                            </Text>
-                        </View>
-                    )}
+                    <View
+                        style={[styles.instructionBadge, styles.badgeLeaf]}
+                    >
+                        <Icons.camera.Lib
+                            name={Icons.camera.name}
+                            size={22}
+                            color={colors.background.white}
+                        />
+                        <Text style={styles.instructionText}>
+                            Pflanze fotografieren
+                        </Text>
+                    </View>
                 </View>
 
                 <View
@@ -239,10 +171,7 @@ export default function DiagnosisCameraScreen() {
 
     return (
         <View style={styles.container}>
-            {/* Render Pictures only if showPictures = true and the user already took a picture of the leaf */}
-            {showPicture && uriLeaf
-                ? renderPicture(uriLeaf)
-                : renderCamera()}
+            {renderCamera()}
         </View>
     );
 }
