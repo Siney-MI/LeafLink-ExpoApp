@@ -10,6 +10,7 @@ import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
 import { identifyDisease } from "../../utils/identify-disease";
+import { HouseholdService } from '../../services/households/householdService';
 
 
 
@@ -31,7 +32,7 @@ export default function DiagnosisScreen() {
 
     useEffect(() => {
         const loadData = async () => {
-            const currentHouseholdId = await AsyncStorage.getItem('@currentHousehold');
+            const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
             if (currentHouseholdId) {
                 const result = await PlantService.getPlantsForHousehold(currentHouseholdId);
                 setAllPlants(result);

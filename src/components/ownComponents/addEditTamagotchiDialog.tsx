@@ -191,6 +191,7 @@ export default function CustomizeTamagotchi(
                 Light_required: Number(lightReq) || 0,
                 Room_position: roomPosition || '',
                 Species: species || '',
+                disease: '', // TODO?
                 householdId: householdId || '',
                 cloudinaryLeafURL: cloudinaryLeafURL,
                 cloudinaryFlowerURL: cloudinaryFlowerURL,
