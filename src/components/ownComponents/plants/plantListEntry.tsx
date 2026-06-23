@@ -19,7 +19,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isHungry = plant.Days_until_fertilising <= 0;
 
     const getTamagotchiHealth = (health: number) => {
-        if (health == 0) {
+        if (health === 0) {
             return require('../../../../assets/images/ani/FlockeTot.gif');
         }
         if (health <= 2) {

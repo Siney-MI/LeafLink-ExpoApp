@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     doc,
@@ -38,12 +37,12 @@ import {
 } from '../../components/ui/select';
 
 import { router } from 'expo-router';
-import { HouseholdService } from '../../services/households/householdService';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
+import { HouseholdService } from '../../services/households/householdService';
 
 export default function PlantsScreen() {
     // const params = useLocalSearchParams<{ plantId: string }>();

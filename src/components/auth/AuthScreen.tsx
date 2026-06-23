@@ -27,7 +27,7 @@ export default function AuthScreen() {
     const [isRegistering, setIsRegistering] = useState(false);
     const [showTutorialDialog, setShowTutorialDialog] = useState(true);
     const [showTutorialScreen, setShowTutorialScreen] = useState(false);
-    const [showToast, setShowToast] = useState(false);
+    // const [showToast, setShowToast] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
     const handleDeclineTutorial = () => {
