@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { APILoadingIndicator } from "../../components/ownComponents/camera/apiLoadingIndicator";
 import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
+import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
 import { identifyDisease } from "../../utils/identify-disease";
-import { Icons } from '../../constants/icons';
 
 
 
@@ -49,11 +50,22 @@ export default function DiagnosisScreen() {
         setShowLoadingIndicator(true);
 
         // Krankheit durch API bestimmen lassen
-        const result = await identifyDisease(params.uriLeaf);
+        const diseaseResult = await identifyDisease(params.uriLeaf);
 
         // In KnownDisease schauen, ob es die Krankheit schon gibt
+        const diseaseExist: boolean = await KnownDiseaseService.checkIfKnownDiseaseExists(diseaseResult);
 
-        setDiseaseName(result);
+        // Wenn die Disease noch nicht in KnownDisease ist, müssen die Informationen erstellt werden und in der Collection gespeichert werden.
+        if (!diseaseExist) {
+            try {
+                await KnownDiseaseService.createKnownDisease(diseaseResult);
+
+            } catch (error) {
+                console.error(`${diseaseResult} could not be added to KnwonDisease: ${error}`)
+            }
+        }
+
+        setDiseaseName(diseaseResult);
         setShowLoadingIndicator(false);
     }
 
@@ -62,11 +74,11 @@ export default function DiagnosisScreen() {
         setloadingIndicatorText('Krankheit wird eingetragen.');
         setShowLoadingIndicator(true);
 
-        if(!selectedPlant) {
+        if (!selectedPlant) {
             return;
         }
 
-        await PlantService.updatePlant(selectedPlant?.id, {disease: diseaseName});
+        await PlantService.updatePlant(selectedPlant?.id, { disease: diseaseName });
 
         setShowLoadingIndicator(false);
         router.dismissAll();
@@ -138,7 +150,7 @@ export default function DiagnosisScreen() {
                         color={colors.background.white}
                     />
 
-                    <Text style={styles.saveBtnText}>{selectedPlant ?  selectedPlant.nickName || selectedPlant.Name || 'Pflanze' : 'Pflanze'} speichern</Text>
+                    <Text style={styles.saveBtnText}>{selectedPlant ? selectedPlant.nickName || selectedPlant.Name || 'Pflanze' : 'Pflanze'} speichern</Text>
                 </Pressable>
             </View>
         </View>

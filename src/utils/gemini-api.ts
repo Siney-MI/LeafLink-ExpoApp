@@ -39,8 +39,10 @@ export async function getPlantCareInfo(
         const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
 
         const result: PlantCareInfo = {
-            colloquial_german_name: generatedPlantCareInfoJson.colloquial_german_name,
-            common_species_information: generatedPlantCareInfoJson.common_species_information,
+            colloquial_german_name:
+                generatedPlantCareInfoJson.colloquial_german_name,
+            common_species_information:
+                generatedPlantCareInfoJson.common_species_information,
             care_level: generatedPlantCareInfoJson.care_level,
             water_d: generatedPlantCareInfoJson.water_d,
             fert_d: generatedPlantCareInfoJson.fert_d,
@@ -48,7 +50,7 @@ export async function getPlantCareInfo(
             light_percentage: generatedPlantCareInfoJson.light_percentage,
             room_position: generatedPlantCareInfoJson.room_position,
             soil_type: generatedPlantCareInfoJson.soil_type,
-            humidity_level: generatedPlantCareInfoJson.humidity_level
+            humidity_level: generatedPlantCareInfoJson.humidity_level,
         };
 
         return result;
@@ -211,7 +213,11 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes.forEach((attr) => {
         propertiesSchema[attr] = {
             type:
-                attr === 'room_position' || attr === 'soil_type' || attr === 'colloquial_german_name' || attr === 'common_species_information' || attr === 'humidity_level'
+                attr === 'room_position' ||
+                attr === 'soil_type' ||
+                attr === 'colloquial_german_name' ||
+                attr === 'common_species_information' ||
+                attr === 'humidity_level'
                     ? 'STRING'
                     : 'NUMBER',
             description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`,
@@ -252,4 +258,67 @@ export async function rerunGeminiPlantCareInfo(
     validatePlantCareInfo(response.text);
 
     return response.text;
+}
+
+///////////////
+/// Disease ///
+///////////////
+
+export interface DiseaseInfo {
+    colloquial_german_name: string;
+    common_disease_information: string;
+    symptoms: string;
+    cause: string;
+    organic_treatment: string;
+    chemical_treatment: string;
+    prevention: string;
+    spread_risk: number;
+}
+
+export async function generateDiseaseInfo(diseaseName: string): Promise<DiseaseInfo> {
+    const keys: string[] = [
+        "'colloquial_german_name' (string)",
+        "'common_species_information' (string)",
+        "'symptoms' (string)",
+        "'cause' (string)",
+        "'organic_treatment' (string)",
+        "'chemical_treatment' (string)",
+        "'prevention' (string)",
+        "'spread_risk' 1-5 (number)",
+    ];
+    const config = {
+        responseMimeType: 'application/json',
+    };
+    const model = 'gemini-3.1-flash-lite';
+    const contents = [
+        {
+            role: 'user',
+            parts: [
+                {
+                    text: `Nur JSON-Format. Erstelle Pflanzen-Krankheits-Hinweise für ${diseaseName}. 
+                    Keys: ${keys}. 
+                    Ändere die keys nicht. 
+                    String Antworten müssen auf Deutsch sein!`,
+                },
+            ],
+        },
+    ];
+
+    try {
+        const response = await ai.models.generateContent({
+            model,
+            config,
+            contents,
+        });
+        if (!response.text) {
+            throw new Error(`Gemini overcooked: no text in the response :/`);
+        }
+        // console.log(response.text);
+
+        var diseaseInfo: DiseaseInfo = JSON.parse(response.text) as DiseaseInfo;
+        console.log(`DiseaseInfo: ${diseaseInfo}`)
+        return diseaseInfo;
+    } catch (error) {
+        throw new Error(`Error while Gemini was cooking: ${error}`);
+    }
 }
