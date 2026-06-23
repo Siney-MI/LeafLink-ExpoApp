@@ -20,6 +20,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { HouseholdService } from '../../services/households/householdService';
 
 import { useFocusEffect } from 'expo-router';
 import { colors } from '../../constants/colors';
@@ -54,44 +55,7 @@ export const JoinHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         checkHasHousehold();
     });
 
-    const saveHouseholdLocally = async (
-        householdId: string,
-        householdName: string,
-    ) => {
-        if (!householdId) {
-            console.error('householdId ist undefined!');
-            return;
-        }
-        try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            let currentHouseholds: string[] = [];
-            if (userHouseholds) {
-                try {
-                    const parsed = JSON.parse(userHouseholds);
-                    currentHouseholds = Array.isArray(parsed)
-                        ? parsed
-                              .map((h) =>
-                                  typeof h === 'string' ? h : h.householdId,
-                              )
-                              .filter(Boolean)
-                        : [];
-                } catch {
-                    currentHouseholds = [];
-                }
-            }
-
-            if (!currentHouseholds.includes(householdId)) {
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
-                );
-            }
-            await AsyncStorage.setItem('@currentHousehold', householdId);
-        } catch (error) {
-            console.error('Fehler:', error);
-        }
-    };
+    // Removed saveHouseholdLocally, using HouseholdService.joinHousehold instead
 
     const handleJoin = async () => {
         if (!joinId.trim() || !joinPassword.trim()) {
@@ -100,58 +64,22 @@ export const JoinHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
 
         try {
-            const db = getFirestore();
-
-            const q = query(
-                collection(db, 'houses'),
-                where('household_id', '==', joinId),
+            const houseData = await HouseholdService.joinHousehold(
+                joinId,
+                joinPassword,
+                userId,
             );
-            const querySnapshot = await getDocs(q);
-
-            if (!querySnapshot.empty) {
-                const houseDoc = querySnapshot.docs[0];
-                const houseData = houseDoc.data();
-                if (
-                    houseData.household_password !== joinPassword ||
-                    houseData.household_id !== joinId
-                ) {
-                    Alert.alert('Fehler', 'Falsche Haushalts-ID oder Pin.');
-                    return;
-                }
-                await saveHouseholdLocally(
-                    houseData.household_id,
-                    houseData.household_name,
-                );
-                await setDoc(
-                    doc(db, 'houses', houseDoc.id),
-                    {
-                        members: FieldValue.arrayUnion(userId),
-                    },
-                    { merge: true },
-                );
-
-                await setDoc(
-                    doc(db, 'users', userId),
-                    {
-                        currentHousehold: joinId,
-                        households: FieldValue.arrayUnion(joinId),
-                    },
-                    { merge: true },
-                );
-
-                Alert.alert(
-                    'Erfolg!',
-                    `Haushalt "${houseData.household_name}" beigetreten!`,
-                    [{ text: 'OK', onPress: onClose }],
-                );
-            } else {
-                Alert.alert('Fehler', 'Haushalt nicht gefunden.');
-            }
-        } catch (error) {
+            Alert.alert(
+                'Erfolg!',
+                `Haushalt "${houseData.household_name}" beigetreten!`,
+                [{ text: 'OK', onPress: onClose }],
+            );
+        } catch (error: any) {
             console.error('Fehler:', error);
             Alert.alert(
                 'Fehler',
-                'Dem Haushalt konnte nicht beigetreten werden.',
+                error.message ||
+                    'Dem Haushalt konnte nicht beigetreten werden.',
             );
         }
     };

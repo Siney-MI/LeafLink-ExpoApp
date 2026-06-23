@@ -37,6 +37,7 @@ import {
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { HouseholdService } from '../../services/households/householdService';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import {
@@ -142,7 +143,7 @@ export default function AddEditPlantDialog({
     async function loadHouseHoldIDs() {
         // Setzt die inputHouseHoldID auf currentHousehold
         const currentHouseholdId =
-            await AsyncStorage.getItem('@currentHousehold');
+            await HouseholdService.getCurrentHouseholdId();
         if (currentHouseholdId) {
             console.log(`currentHouseholdId: ${currentHouseholdId}`);
             setInputHouseholdId(currentHouseholdId);
@@ -153,14 +154,23 @@ export default function AddEditPlantDialog({
         const userHouseholdIDsString =
             await AsyncStorage.getItem('@userHouseholds');
         if (userHouseholdIDsString) {
-            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
-            let userHouseholdIDsArray: string[] = JSON.parse(
-                userHouseholdIDsString,
-            );
-            setUserHouseHoldIDs(userHouseholdIDsArray);
+            try {
+                let parsed = JSON.parse(userHouseholdIDsString);
+                let userHouseholdIDsArray: string[] = [];
+                if (Array.isArray(parsed)) {
+                    if (parsed.length > 0 && typeof parsed[0] === 'object') {
+                        userHouseholdIDsArray = parsed.map((h: any) => h.id);
+                    } else {
+                        userHouseholdIDsArray = parsed;
+                    }
+                }
+                setUserHouseHoldIDs(userHouseholdIDsArray);
 
-            // Laden des Haushaltnamen --> bisher nur online möglich
-            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+                // Laden des Haushaltnamen --> bisher nur online möglich
+                loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+            } catch {
+                // Not JSON array
+            }
         }
     }
 
