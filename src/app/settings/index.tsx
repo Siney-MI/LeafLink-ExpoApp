@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { CreateHouseholdModal } from '../../components/ownComponents/createHouseHoldDialog';
 import { JoinHouseholdModal } from '../../components/ownComponents/joinHouseHoldDialog';
+import { LeaveHouseholdModal } from '../../components/ownComponents/leaveHouseHoldDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
@@ -14,6 +15,8 @@ export default function SettingScreen() {
     const [showHouseholds, setShowHouseholds] = useState(false);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const [showCreateHouseholdModal, setShowCreateHouseholdModal] =
+        useState(false);
+    const [showLeaveHouseholdModal, setShowLeaveHouseholdModal] =
         useState(false);
     const { user } = useAuth();
 
@@ -47,7 +50,6 @@ export default function SettingScreen() {
     return (
         <ThemedView style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
-
                 {/* Profil Karte */}
                 <View style={styles.profileCard}>
                     <View style={styles.profileHeader}>
@@ -133,6 +135,28 @@ export default function SettingScreen() {
                                 Erstellen
                             </ThemedText>
                         </Pressable>
+
+                        <Pressable
+                            style={[
+                                styles.smallActionBtn,
+                                { backgroundColor: colors.green.success700 },
+                            ]}
+                            onPress={() => setShowLeaveHouseholdModal(true)}
+                        >
+                            <Icons.plus.Lib
+                                name="plus"
+                                size={16}
+                                color={colors.background.white}
+                            />
+                            <ThemedText
+                                style={[
+                                    styles.smallActionBtnText,
+                                    { color: colors.background.white },
+                                ]}
+                            >
+                                Verlassen
+                            </ThemedText>
+                        </Pressable>
                     </View>
                 </View>
 
@@ -181,6 +205,12 @@ export default function SettingScreen() {
                 isVisible={showCreateHouseholdModal}
                 onClose={() => setShowCreateHouseholdModal(false)}
                 userId={user?.uid || ''}
+            />
+
+            <LeaveHouseholdModal
+                isVisible={showLeaveHouseholdModal}
+                onClose={() => setShowLeaveHouseholdModal(false)}
+                userId={user?.uid}
             />
         </ThemedView>
     );

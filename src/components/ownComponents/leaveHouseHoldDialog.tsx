@@ -486,9 +486,8 @@ const styles = StyleSheet.create({
     sectionLabel: {
         fontSize: 13,
         fontWeight: '600',
-        color: colors.background.background,
+        color: colors.green.success700,
         marginBottom: 10,
-        textTransform: 'uppercase',
         letterSpacing: 0.5,
     },
     currentHouseholdBox: {
@@ -506,7 +505,7 @@ const styles = StyleSheet.create({
     },
     householdId: {
         fontSize: 12,
-        color: colors.background.background,
+        color: colors.green.success700,
         fontFamily: 'monospace',
     },
     householdOption: {
@@ -516,7 +515,7 @@ const styles = StyleSheet.create({
         marginBottom: 10,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: colors.background.background,
+        borderColor: colors.green.success300,
         backgroundColor: colors.background.white,
     },
     householdOptionSelected: {

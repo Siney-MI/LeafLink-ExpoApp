@@ -27,14 +27,12 @@ export default function HausScreen() {
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const insets = useSafeAreaInsets();
 
-
     // Beispieldaten ersmtal
     const stats = {
         total: 0,
         needsAttention: 2,
         sick: 2,
     };
-
 
     useEffect(() => {
         const checkHouseholdStatus = async () => {
