@@ -1,14 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { doc, getDoc, getFirestore } from '@react-native-firebase/firestore';
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    getFirestore,
+    query,
+    where,
+} from '@react-native-firebase/firestore';
+import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
+import { AnimatedSplashOverlay } from '../components/animated-icon';
 import AppTabs from '../components/app-tabs';
 import AuthScreen from '../components/auth/AuthScreen';
+import { GluestackUIProvider } from '../components/ui/gluestack-ui-provider';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import '../global.css';
-import { GluestackUIProvider } from '../components/ui/gluestack-ui-provider';
-import { AnimatedSplashOverlay } from '../components/animated-icon';
-import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 
 function Root() {
     const { user, loading } = useAuth();
@@ -39,11 +47,23 @@ function Root() {
                     if (userData) {
                         const currentHousehold = userData.currentHousehold;
                         const households = userData.households || [];
+                        console.log('userdoc households: ' + households);
 
                         if (currentHousehold) {
+                            const colRef = collection(db, 'houses');
+
+                            const q = query(
+                                colRef,
+                                where('household_id', '==', currentHousehold),
+                            );
+                            const querySnapshot = await getDocs(q);
+                            const householdName =
+                                querySnapshot.docs[0].data().household_name;
+                            //console.log('currentName:' + householdName); // klappt!
+
                             const currentHouseholdString = JSON.stringify({
                                 id: currentHousehold,
-                                name: 'Unbenannter Haushalt',
+                                name: householdName || 'Unbenannter Haushalt',
                             });
 
                             await AsyncStorage.setItem(
@@ -54,16 +74,37 @@ function Root() {
                             await AsyncStorage.removeItem('@currentHousehold');
                         }
 
+                        const userhouseholds = [];
+
                         if (households.length > 0) {
-                            const userHouseholdsObj = households.map(
-                                (id: string) => ({
-                                    id,
-                                    name: 'Unbenannter Haushalt',
-                                }),
-                            );
+                            for (const household of households) {
+                                //console.log('household: ' + household); // klappt!
+                                const colRef = collection(db, 'houses');
+
+                                const q = query(
+                                    colRef,
+                                    where('household_id', '==', household),
+                                );
+                                const querySnapshot = await getDocs(q);
+                                const householdName =
+                                    querySnapshot.docs[0].data().household_name;
+
+                                userhouseholds.push({
+                                    id: household,
+                                    name:
+                                        householdName ||
+                                        'name konnte nicht bestimmt werden',
+                                });
+                            }
+                            // const userHouseholdsObj = households.map(
+                            //     (id: string) => ({
+                            //         id,
+                            //         name: 'Unbenannter Haushalt',
+                            //     }),
+                            // );
                             await AsyncStorage.setItem(
                                 '@userHouseholds',
-                                JSON.stringify(userHouseholdsObj),
+                                JSON.stringify(userhouseholds),
                             );
                         } else {
                             await AsyncStorage.removeItem('@userHouseholds');

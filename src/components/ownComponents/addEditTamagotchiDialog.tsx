@@ -22,8 +22,8 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { uploadMultipleImages } from '../../utils/cloudinary';
 
-import { PlantService } from '../../services/plants/plantService';
 import Slider from '@react-native-community/slider';
+import { StackActions } from '@react-navigation/native';
 import {
     ColorMatrix,
     concatColorMatrices,
@@ -34,7 +34,7 @@ import {
 import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/CloudinaryRenderer';
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
-import { StackActions } from '@react-navigation/native';
+import { PlantService } from '../../services/plants/plantService';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
@@ -182,6 +182,7 @@ export default function CustomizeTamagotchi({
                 Light_required: Number(lightReq) || 0,
                 Room_position: roomPosition || '',
                 Species: species || '',
+                disease: '',
                 householdId: householdId || '',
                 cloudinaryLeafURL: cloudinaryLeafURL,
                 cloudinaryFlowerURL: cloudinaryFlowerURL,

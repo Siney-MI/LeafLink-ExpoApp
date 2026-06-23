@@ -22,6 +22,7 @@ import {
     View,
 } from 'react-native';
 import { colors } from '../../constants/colors';
+import { HouseholdService } from '../../services/households/householdService';
 
 interface Props {
     isVisible: boolean;
@@ -89,9 +90,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
     const loadHouseholdData = async () => {
         try {
-            const currentValue =
-                await AsyncStorage.getItem('@currentHousehold');
-            let current = parseCurrentHousehold(currentValue);
+            let current = await HouseholdService.getCurrentHousehold();
             if (current && !current.name) {
                 const name = await getHouseholdNameById(current.id);
                 current = { ...current, name };
@@ -130,11 +129,11 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
     const getLocalHouseholds = async (): Promise<
         { id: string; name: string }[]
     > => {
-        const stored = await AsyncStorage.getItem('@userHouseholds');
-        if (!stored) return [];
+        const userHouseholds = await AsyncStorage.getItem('@userHouseholds');
+        if (!userHouseholds) return [];
 
         try {
-            const parsed = JSON.parse(stored);
+            const parsed = JSON.parse(userHouseholds);
             console.log('Parsed local households:', parsed);
             if (!Array.isArray(parsed)) return [];
 
@@ -187,18 +186,18 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         );
     };
 
-    const setLocalCurrentHousehold = async (
-        household: { id: string; name: string } | null,
-    ) => {
-        if (!household) {
-            await AsyncStorage.removeItem('@currentHousehold');
-            return;
-        }
-        await AsyncStorage.setItem(
-            '@currentHousehold',
-            JSON.stringify(household),
-        );
-    };
+    // const setLocalCurrentHousehold = async (
+    //     household: { id: string; name: string } | null,
+    // ) => {
+    //     if (!household) {
+    //         await AsyncStorage.removeItem('@currentHousehold');
+    //         return;
+    //     }
+    //     await AsyncStorage.setItem(
+    //         '@currentHousehold',
+    //         JSON.stringify(household),
+    //     );
+    // };
 
     const removeLocalHouseholdById = async (
         householdId: string,
@@ -264,7 +263,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 const alertResult = await new Promise((resolve) => {
                     Alert.alert(
                         'Haushalt verlassen',
-                        'Du bist das letzte Mitglied dieses Haushalts. Dadurch werden alle Pflanzen gelöscht. Möchtest du den Haushalt wirklich verlassen?',
+                        'Du bist das letzte Mitglied dieses Haushalts. Dadurch werden der Haushalt sowie alle Pflanzen gelöscht. Möchtest du den Haushalt wirklich verlassen?',
                         [
                             {
                                 text: 'Abbrechen',
@@ -279,9 +278,10 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                     setIsLoading(false);
                     return;
                 }
-
                 await deleteDoc(doc(db, 'houses', houseDoc.id));
+                deletePlantsForHousehold(oldHouseholdId);
             } else if (houseData.owner === userId) {
+                // Fall mehr als ein Mitglied und man ist owner
                 const newOwnerId = houseData.members.find(
                     (id) => id !== userId,
                 );
@@ -304,15 +304,21 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 await removeLocalHouseholdById(oldHouseholdId);
 
             if (householdToSwitch) {
-                await setLocalCurrentHousehold(householdToSwitch);
+                await HouseholdService.saveHouseholdLocally(
+                    householdToSwitch.id,
+                    householdToSwitch.name,
+                );
                 await setUserCurrentHouseholdFirestore(householdToSwitch.id);
             } else if (remainingLocalHouseholds.length > 0) {
                 const nextHousehold = remainingLocalHouseholds[0];
-                await setLocalCurrentHousehold(nextHousehold);
+                await HouseholdService.saveHouseholdLocally(
+                    nextHousehold.id,
+                    nextHousehold.name,
+                );
                 await setUserCurrentHouseholdFirestore(nextHousehold.id);
             } else {
-                await setLocalCurrentHousehold(null);
-                await setUserCurrentHouseholdFirestore(null);
+                // await setLocalCurrentHousehold(null);
+                // await setUserCurrentHouseholdFirestore(null);
             }
 
             await removeHouseholdFromUserFirestore(oldHouseholdId);
@@ -347,8 +353,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                 </Text>
                                 <View style={styles.currentHouseholdBox}>
                                     <Text style={styles.householdName}>
-                                        {currentHouseholdData.name ||
-                                            'Unbenannter Haushalt'}
+                                        {currentHouseholdData.name}
                                     </Text>
                                     <Text style={styles.householdId}>
                                         ID: {currentHouseholdData.id}
@@ -398,8 +403,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                             </View>
                                             <View style={styles.optionContent}>
                                                 <Text style={styles.optionName}>
-                                                    {household.name ||
-                                                        'Unbenannter Haushalt'}
+                                                    {household.name}
                                                 </Text>
                                                 <Text style={styles.optionId}>
                                                     {household.id}
@@ -410,7 +414,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                             </View>
                         )}
 
-                        {allHouseholds.length <= 2 && (
+                        {allHouseholds.length <= 1 && (
                             <View style={styles.section}>
                                 <Text style={styles.warningText}>
                                     Du hast keinen anderen Haushalt. Nach dem
@@ -429,19 +433,23 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                                 Abbrechen
                             </Text>
                         </TouchableOpacity>
-
-                        <TouchableOpacity
-                            onPress={handleLeave}
-                            disabled={isLoading}
-                            style={[
-                                styles.leaveButton,
-                                isLoading && styles.buttonDisabled,
-                            ]}
-                        >
-                            <Text style={styles.leaveButtonText}>
-                                {isLoading ? 'Wird verlassen...' : 'Verlassen'}
-                            </Text>
-                        </TouchableOpacity>
+                        {allHouseholds.length > 1 &&
+                            selectedHouseholdBeforeLeave && (
+                                <TouchableOpacity
+                                    onPress={handleLeave}
+                                    disabled={isLoading}
+                                    style={[
+                                        styles.leaveButton,
+                                        isLoading && styles.buttonDisabled,
+                                    ]}
+                                >
+                                    <Text style={styles.leaveButtonText}>
+                                        {isLoading
+                                            ? 'Wird verlassen...'
+                                            : 'Verlassen'}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
                     </View>
                 </View>
             </View>
@@ -506,7 +514,6 @@ const styles = StyleSheet.create({
     householdId: {
         fontSize: 12,
         color: colors.green.success700,
-        fontFamily: 'monospace',
     },
     householdOption: {
         flexDirection: 'row',
@@ -519,8 +526,8 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background.white,
     },
     householdOptionSelected: {
-        borderColor: colors.green.success700,
-        backgroundColor: colors.green.success300 + '20',
+        borderColor: colors.green.success300,
+        backgroundColor: colors.green.success300,
     },
     optionCheckbox: {
         width: 24,
@@ -544,13 +551,12 @@ const styles = StyleSheet.create({
     optionName: {
         fontSize: 14,
         fontWeight: '600',
-        color: colors.background.background,
+        color: colors.green.success700,
         marginBottom: 2,
     },
     optionId: {
         fontSize: 11,
-        color: colors.background.background,
-        fontFamily: 'monospace',
+        color: colors.green.success700,
     },
     warningText: {
         fontSize: 13,
@@ -574,11 +580,11 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 12,
         borderRadius: 8,
-        backgroundColor: colors.green.success300,
+        backgroundColor: colors.background.white,
         marginRight: 10,
     },
     cancelButtonText: {
-        color: colors.background.white,
+        color: colors.green.success700,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -586,7 +592,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 24,
         paddingVertical: 12,
         borderRadius: 8,
-        backgroundColor: colors.error.red,
+        backgroundColor: colors.green.darkGreen,
         flex: 1,
         alignItems: 'center',
     },
