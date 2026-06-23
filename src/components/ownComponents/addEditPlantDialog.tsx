@@ -72,8 +72,6 @@ export default function AddEditPlantDialog({
     const [inputSpecies, setInputSpecies] = useState<string>('');
     const [inputHouseholdId, setInputHouseholdId] = useState<string>('');
 
-
-
     // Numeric states (int64 and double)
     const [inputDaysUntilFertilising, setInputDaysUntilFertilising] =
         useState<number>(0);
@@ -88,7 +86,7 @@ export default function AddEditPlantDialog({
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
-   const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
+    const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
@@ -193,14 +191,13 @@ export default function AddEditPlantDialog({
         setInputHouseholdId(value);
     }
 
-
     function triggerSuccessToast() {
-    setShowSuccessToast(true);
-    
-    setTimeout(() => {
-        setShowSuccessToast(false);
-    }, 2000);
-}
+        setShowSuccessToast(true);
+
+        setTimeout(() => {
+            setShowSuccessToast(false);
+        }, 2000);
+    }
 
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
@@ -252,7 +249,8 @@ export default function AddEditPlantDialog({
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
         // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
-        const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
+        const knownPlantsResult =
+            await checkIfPlantAlreadyExists(identifiedPlantname);
         if (knownPlantsResult) {
             // wenn ein Ergbnis gefunden wurde, soll das genommen werden
             setInputName(knownPlantsResult.colloquial_german_name);
@@ -260,7 +258,6 @@ export default function AddEditPlantDialog({
             setInputDaysUntilFertilising(knownPlantsResult.fert_d);
             setInputDaysUntilRepotting(knownPlantsResult.repot_d);
             setInputLightRequired(knownPlantsResult.light_percentage);
-
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
@@ -302,10 +299,9 @@ export default function AddEditPlantDialog({
                             plantCareInfo.light_percentage,
                             plantCareInfo.room_position,
                             plantCareInfo.soil_type,
-                            plantCareInfo.humidity_level
+                            plantCareInfo.humidity_level,
                         );
 
-                    
                         // Loading-Indicator hiden
                         setShowLoadingIndicator(false);
                         triggerSuccessToast();
@@ -385,7 +381,6 @@ export default function AddEditPlantDialog({
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
 
-
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spitzname</Text>
                         <TextInput
@@ -406,7 +401,7 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
-                     <View style={styles.inputWrapper}>
+                    <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spezies</Text>
                         <TextInput
                             style={styles.textInput}
@@ -425,8 +420,6 @@ export default function AddEditPlantDialog({
                             onChangeText={setInputDescription}
                         />
                     </View>
-
-                   
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
@@ -476,43 +469,43 @@ export default function AddEditPlantDialog({
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                                userHouseholdIDs
+                                            userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                    (idAndName) => (
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={
-                                                                idAndName.name
-                                                            }
-                                                            value={
-                                                                idAndName.id
-                                                            }
-                                                            style={
-                                                                styles.selectItem
-                                                            }
-                                                        />
-                                                    ),
-                                                )
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
                                                 : userHouseholdIDs?.map(
-                                                    (userHouseholdID) => (
-                                                        <>
-                                                            <SelectItem
-                                                                key={
-                                                                    userHouseholdID
-                                                                }
-                                                                label={
-                                                                    userHouseholdID
-                                                                }
-                                                                value={
-                                                                    userHouseholdID
-                                                                }
-                                                                style={
-                                                                    styles.selectItem
-                                                                }
-                                                            />
-                                                        </>
-                                                    ),
-                                                )}
+                                                      (userHouseholdID) => (
+                                                          <>
+                                                              <SelectItem
+                                                                  key={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  label={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  value={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  style={
+                                                                      styles.selectItem
+                                                                  }
+                                                              />
+                                                          </>
+                                                      ),
+                                                  )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
@@ -574,7 +567,9 @@ export default function AddEditPlantDialog({
                                 params: {
                                     // uriLeaf: uriLeaf,
                                     // uriFlower: uriFlower,
-                                    nickName: inputNickName ? inputNickName : '',
+                                    nickName: inputNickName
+                                        ? inputNickName
+                                        : '',
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -632,11 +627,13 @@ export default function AddEditPlantDialog({
             {showSuccessToast && (
                 <View style={styles.toastContainer} pointerEvents="none">
                     <View style={styles.toastContent}>
-                        <Text style={styles.toastText}>Erfolgreich ausgefüllt</Text>
-                        <Icons.check.Lib 
-                            name="checkmark-circle-outline" 
-                            size={55} 
-                            color={colors.background.white} 
+                        <Text style={styles.toastText}>
+                            Erfolgreich ausgefüllt
+                        </Text>
+                        <Icons.check.Lib
+                            name="checkmark-circle-outline"
+                            size={55}
+                            color={colors.background.white}
                         />
                     </View>
                 </View>
@@ -784,6 +781,4 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         fontSize: 16,
     },
-
-
 });

@@ -66,7 +66,10 @@ export const CreateHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         householdName: string,
     ) => {
         try {
-            await HouseholdService.saveHouseholdLocally(householdId, householdName);
+            await HouseholdService.saveHouseholdLocally(
+                householdId,
+                householdName,
+            );
         } catch (error) {
             console.error('Fehler:', error);
         }
