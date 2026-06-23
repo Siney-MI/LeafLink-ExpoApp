@@ -18,6 +18,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { HouseholdService } from '../../services/households/householdService';
 
 import { useFocusEffect } from 'expo-router';
 import { colors } from '../../constants/colors';
@@ -64,36 +65,8 @@ export const CreateHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         householdId: string,
         householdName: string,
     ) => {
-        if (!householdId) {
-            console.error('householdId ist undefined!');
-            return;
-        }
         try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            let currentHouseholds: string[] = [];
-            if (userHouseholds) {
-                try {
-                    const parsed = JSON.parse(userHouseholds);
-                    currentHouseholds = Array.isArray(parsed)
-                        ? parsed
-                              .map((h) =>
-                                  typeof h === 'string' ? h : h.householdId,
-                              )
-                              .filter(Boolean)
-                        : [];
-                } catch {
-                    currentHouseholds = [];
-                }
-            }
-
-            if (!currentHouseholds.includes(householdId)) {
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
-                );
-            }
-            await AsyncStorage.setItem('@currentHousehold', householdId);
+            await HouseholdService.saveHouseholdLocally(householdId, householdName);
         } catch (error) {
             console.error('Fehler:', error);
         }

@@ -37,12 +37,13 @@ import {
     SelectTrigger,
 } from '../../components/ui/select';
 
+import { router } from 'expo-router';
+import { HouseholdService } from '../../services/households/householdService';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
-import { router } from 'expo-router';
 
 
 export default function PlantsScreen() {
@@ -83,9 +84,9 @@ export default function PlantsScreen() {
             (h) => h.householdId === selectedHouseholdId,
         );
         if (selectedHousehold) {
-            await AsyncStorage.setItem(
-                '@currentHousehold',
+            await HouseholdService.saveHouseholdLocally(
                 selectedHousehold.householdId,
+                selectedHousehold.name,
             );
             setCurrentHousehold(selectedHousehold);
         }
@@ -156,14 +157,6 @@ export default function PlantsScreen() {
                 const data = snapshot.data();
                 const householdIds: string[] = data?.households || [];
                 const currentId: string = data?.currentHousehold;
-
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify(householdIds),
-                );
-                if (currentId) {
-                    await AsyncStorage.setItem('@currentHousehold', currentId);
-                }
 
                 const fetchedHouseholds = await Promise.all(
                     // hier noch mal call für picker
