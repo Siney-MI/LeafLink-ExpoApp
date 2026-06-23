@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { APILoadingIndicator } from "../../components/ownComponents/camera/apiLoadingIndicator";
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -10,7 +10,6 @@ import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
 import { identifyDisease } from "../../utils/identify-disease";
-import { HouseholdService } from '../../services/households/householdService';
 
 
 
@@ -32,7 +31,8 @@ export default function DiagnosisScreen() {
 
     useEffect(() => {
         const loadData = async () => {
-            const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
+            //const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
+            const currentHouseholdId = await AsyncStorage.getItem('@currentHousehold'); // muss durch Zeile darüber ausgetauscht werden
             if (currentHouseholdId) {
                 const result = await PlantService.getPlantsForHousehold(currentHouseholdId);
                 setAllPlants(result);
@@ -110,37 +110,35 @@ export default function DiagnosisScreen() {
             <Text>Result {diseaseName}</Text>
 
             {/* Liste an Pflanzen im Haushalt */}
-            <ScrollView>
-                <FlatList
-                    style={{ flex: 1, gap: 20 }}
-                    //contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
-                    data={allPlants}
-                    keyExtractor={(plant) => plant.id}
-                    renderItem={({ item }) => (
-                        <>
-                            {/* <PlantListEntry plant={item} /> */}
-                            <TouchableOpacity
-                                onPress={() => setSelectedPlant(item)}
-                                style={[
-                                    styles.listEntry,
-                                    selectedPlant?.id === item.id &&
-                                    styles.selectedPlantCard,
-                                ]}
-                            >
-                                <View style={styles.plantRow}>
-                                    <Text style={styles.plantName}>
-                                        {item.nickName || item.nickName}
-                                    </Text>
-                                    {selectedPlant?.id === item.id}
-                                </View>
-                            </TouchableOpacity>
-                        </>
-                    )}
-                    ListEmptyComponent={
-                        <Text>Keine Pflanze gefunden </Text>
-                    }
-                />
-            </ScrollView>
+            <FlatList
+                style={{ flex: 1, gap: 20 }}
+                //contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
+                data={allPlants}
+                keyExtractor={(plant) => plant.id}
+                renderItem={({ item }) => (
+                    <>
+                        {/* <PlantListEntry plant={item} /> */}
+                        <TouchableOpacity
+                            onPress={() => setSelectedPlant(item)}
+                            style={[
+                                styles.listEntry,
+                                selectedPlant?.id === item.id &&
+                                styles.selectedPlantCard,
+                            ]}
+                        >
+                            <View style={styles.plantRow}>
+                                <Text style={styles.plantName}>
+                                    {item.nickName || item.nickName}
+                                </Text>
+                                {selectedPlant?.id === item.id}
+                            </View>
+                        </TouchableOpacity>
+                    </>
+                )}
+                ListEmptyComponent={
+                    <Text>Keine Pflanze gefunden </Text>
+                }
+            />
 
             {/* Speichern-Button */}
             <View style={styles.bottomButtons}>

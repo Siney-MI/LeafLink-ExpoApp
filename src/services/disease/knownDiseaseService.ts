@@ -1,3 +1,4 @@
+import { KnownDisease } from '../../database/types/KnownDisease';
 import { generateDiseaseInfo } from '../../utils/gemini-api';
 import {
     addDoc,
@@ -8,9 +9,33 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
+
+
 const db = getFirestore();
 
 export const KnownDiseaseService = {
+
+    async getKnownDiseaseByName(diseaseName: string): Promise<KnownDisease | null> {
+            if (!diseaseName) throw new Error('diseaseName ist undefined');
+        
+            const q = query(
+                collection(db, 'knownDisease'),
+                where('diseaseName', '==', diseaseName), // __name__ = documentnt id
+            );
+        
+            const querySnapshot = await getDocs(q);
+            console.log(`${querySnapshot}`)
+            if (querySnapshot.empty) {
+                return null;
+            }
+        
+            const knownDiseaseDoc = querySnapshot.docs[0];
+            return {
+                id: knownDiseaseDoc.id,
+                ...knownDiseaseDoc.data(),
+            } as KnownDisease;
+    },
+
     async createKnownDisease(diseaseName: string) {
         try {
             // call Gemini and fill out KnownDiseaseData

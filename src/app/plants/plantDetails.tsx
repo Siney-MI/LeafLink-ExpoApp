@@ -30,16 +30,20 @@ import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
+import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
+import { PlantService } from '../../services/plants/plantService';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
-import { PlantService } from '../../services/plants/plantService';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
 
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
+    const [knownDisease, setKnownDisease] = useState<KnownDisease>();
+
     const [loading, setLoading] = useState(true);
 
     // Attribute der Pflanze
@@ -119,7 +123,8 @@ export default function PlantScreen() {
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
-            loadKnownPlant()
+            loadKnownPlant();
+            loadKnownDisease();
             //loadImageUrls();
         }
     }, [plant]);
@@ -191,6 +196,17 @@ export default function PlantScreen() {
             return;
         }
         setKnownPlant(knownPlantDoc)
+    }
+
+    async function loadKnownDisease() {
+        if (!plant || plant.disease === '') {
+            return;
+        }
+        const knownDiseaseDoc = await KnownDiseaseService.getKnownDiseaseByName(plant.disease);
+        if (!knownDiseaseDoc) {
+            return;
+        }
+        setKnownDisease(knownDiseaseDoc)
     }
 
     // update field "Watered_last" in firestore
@@ -286,7 +302,7 @@ export default function PlantScreen() {
     async function revivePlant(reviveItem: boolean) {
         if (reviveItem) {
             try {
-                if(plant) {
+                if (plant) {
                     await PlantService.updatePlant(plant.id, { Health: 5, Alive: true, Last_watered: Timestamp.now() });
                     setShowReviveDialog(false);
 
@@ -877,14 +893,62 @@ export default function PlantScreen() {
             )}
 
             {/* Krankheiten-Tab */}
-            {detailTab === 'disease' && (
-                <View>
-                    <View style={styles.actionCard}>
-                        <Text>Alles Gesund</Text>
+            {detailTab === 'disease' && knownDisease ? (
+                <View style={styles.speciesInfoContainer}>
+                    <Heading style={styles.speciesHeading}>
+                        {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                    </Heading>
+                    <Text style={styles.speciesDescription}>
+                        {knownDisease.common_disease_information}
+                    </Text>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Symptome</Text>
+                        <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
                     </View>
-
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Grund / Entstehung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Chemische Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
+                        <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Prävention</Text>
+                        <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
+                    </View>
                 </View>
-            )}
+            ) : (
+                <View>
+                    <Heading>Pflanze ist Gesund</Heading>
+                    <Link
+                        href={{
+                            pathname: '/camera/diagnosisCameraScreen',
+                            params: {},
+                        }}
+                        push
+                        asChild>
+                        <Pressable style={styles.interactButton}>
+
+                            <Icons.stethoscope.Lib
+                                name={Icons.stethoscope.name}
+                                size={20}
+                                color={colors.error.brown}
+                            />
+                            <Text>Krankheit scannen</Text>
+                        </Pressable>
+                    </Link>
+                </View>
+            )
+            }
 
             {/* Allgemeine Infos */}
             <View style={styles.infoContainer}>
