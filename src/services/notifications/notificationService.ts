@@ -24,11 +24,25 @@ export const NotificationService = {
 
             if (finalStatus !== 'granted') return false;
 
-            // Android-Kanal
+            // Android-Kanäle
             if (Platform.OS === 'android') {
-                await Notifications.setNotificationChannelAsync('watering-reminders', {
-                    name: 'Erinnerungen',
-                    description: 'Erinnerungen zur Pflanzenpflege',
+                await Notifications.setNotificationChannelAsync('water', {
+                    name: 'Gießen',
+                    description: 'Erinnerungen zum Gießen',
+                    importance: Notifications.AndroidImportance.HIGH,
+                    vibrationPattern: [0, 250, 250, 250],
+                    lightColor: '#4CAF50',
+                });
+                await Notifications.setNotificationChannelAsync('fertilise', {
+                    name: 'Düngen',
+                    description: 'Erinnerungen zum Düngen',
+                    importance: Notifications.AndroidImportance.HIGH,
+                    vibrationPattern: [0, 250, 250, 250],
+                    lightColor: '#4CAF50',
+                });
+                await Notifications.setNotificationChannelAsync('repot', {
+                    name: 'Umtopfen',
+                    description: 'Erinnerungen zum Umtopfen',
                     importance: Notifications.AndroidImportance.HIGH,
                     vibrationPattern: [0, 250, 250, 250],
                     lightColor: '#4CAF50',
@@ -134,6 +148,7 @@ export const NotificationService = {
                         trigger: {
                             type: Notifications.SchedulableTriggerInputTypes.DATE,
                             date: triggerDate,
+                            channelId: Platform.OS === 'android' ? type : undefined,
                         },
                     });
                 };
