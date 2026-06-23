@@ -7,6 +7,7 @@ import { Plant } from '../../../database/types/Plants';
 import { Card } from '../../ui/card';
 import { Heading } from '../../ui/heading';
 import { Text } from '../../ui/text';
+import { Tamagotchi } from '../tamagotchi';
 
 interface PlantListEntryProp {
     plant: Plant;
@@ -56,15 +57,31 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                         ]}
                     >
                         <View style={styles.centerAnchor}>
-                            <Image
-                                source={require('../../../../assets/images/userImages/plants/testImage1.png')}
-                                alt={plant.Name}
-                                style={[
-                                    styles.plantImage,
-                                    isDead && { opacity: 0.6 },
-                                ]}
-                            />
-                            <View style={styles.tamagotchiWrapper}>
+                            <View style={{ transform: [{ scale: 0.5 }], width: 100 }}>
+                                <Tamagotchi plant={plant} />
+                            </View>
+
+                            <View style={{flexDirection: 'row'}}>
+
+                                <Image
+                                    source={plant.cloudinaryLeafURL}
+                                    alt={plant.Name}
+                                    style={[
+                                        styles.plantImage,
+                                        isDead && { opacity: 0.6 },
+                                    ]}
+                                />
+
+                                <Image
+                                    source={plant.cloudinaryFlowerURL}
+                                    alt={plant.Name}
+                                    style={[
+                                        styles.plantImage,
+                                        isDead && { opacity: 0.6 },
+                                    ]}
+                                />
+                            </View>
+                            {/* <View style={styles.tamagotchiWrapper}>
                                 <View style={styles.tamagotchiBackground} />
                                 <Image
                                     source={getTamagotchiHealth(plant.Health)}
@@ -72,7 +89,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                                     style={styles.tamagotchiImage}
                                     contentFit="contain"
                                 ></Image>
-                            </View>
+                            </View> */}
                         </View>
 
                         {isHungry && !isDead && (
@@ -144,9 +161,8 @@ const styles = StyleSheet.create({
     imagesSection: {
         alignItems: 'center',
         backgroundColor: colors.green.lightGreen,
-        padding: 16,
-        height: 140,
         justifyContent: 'center',
+        borderRadius: 16
     },
 
     graveyardImageSection: {
@@ -154,17 +170,18 @@ const styles = StyleSheet.create({
     },
 
     centerAnchor: {
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        width: 90,
-        height: 90,
+        justifyContent: 'space-between',
+        height: 100,
+        width: '100%',
     },
 
     plantImage: {
-        width: 90,
-        height: 90,
-        borderRadius: 45,
+        width: 110,
+        height: 95,
+        borderRadius: 18,
+        marginRight: 5,
         backgroundColor: colors.background.white,
     },
 
