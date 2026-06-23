@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     getDocs,
@@ -21,6 +20,7 @@ import {
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
 
 // Spiele-Buttons
@@ -106,7 +106,7 @@ export default function GamesScreen() {
                 try {
                     //aktuelle Haushalts-ID aus AsyncStorage
                     const currentHouseholdId =
-                        await AsyncStorage.getItem('@currentHousehold');
+                        await HouseholdService.getCurrentHouseholdId();
                     if (!currentHouseholdId) {
                         setActiveHousehold(null);
                         setCurrentHouseholdId(null);

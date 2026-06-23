@@ -37,6 +37,8 @@ import {
     SelectTrigger,
 } from '../../components/ui/select';
 
+import { router } from 'expo-router';
+import { HouseholdService } from '../../services/households/householdService';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -80,9 +82,9 @@ export default function PlantsScreen() {
             (h) => h.householdId === selectedHouseholdId,
         );
         if (selectedHousehold) {
-            await AsyncStorage.setItem(
-                '@currentHousehold',
+            await HouseholdService.saveHouseholdLocally(
                 selectedHousehold.householdId,
+                selectedHousehold.name,
             );
             setCurrentHousehold(selectedHousehold);
         }
@@ -154,14 +156,6 @@ export default function PlantsScreen() {
                 const householdIds: string[] = data?.households || [];
                 const currentId: string = data?.currentHousehold;
 
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify(householdIds),
-                );
-                if (currentId) {
-                    await AsyncStorage.setItem('@currentHousehold', currentId);
-                }
-
                 const fetchedHouseholds = await Promise.all(
                     // hier noch mal call für picker
                     householdIds.map(async (id) => {
@@ -219,7 +213,7 @@ export default function PlantsScreen() {
         if (searchText.trim() !== '') {
             const lower = searchText.toLowerCase();
             result = result.filter((plant) =>
-                plant.Name?.toLowerCase().includes(lower),
+                plant.nickName?.toLowerCase().includes(lower),
             );
         }
 
@@ -339,7 +333,7 @@ export default function PlantsScreen() {
 
                     <TouchableOpacity
                         style={styles.addPlantButton}
-                        onPress={() => console.log('Plus gedrückt')}
+                        onPress={() => router.navigate('/camera')}
                     >
                         <Icons.plusCircle.Lib
                             name={Icons.plusCircle.name}

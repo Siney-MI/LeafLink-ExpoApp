@@ -97,10 +97,10 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                     </View>
 
                     <Heading size="md" className="mb-1">
-                        {plant.Name}
+                        {plant.nickName}
                     </Heading>
                     <Text style={styles.italicText} size="sm">
-                        {plant.Species}
+                        {plant.Name}
                     </Text>
                     <Text
                         style={[
