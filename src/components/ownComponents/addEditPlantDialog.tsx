@@ -154,14 +154,23 @@ export default function AddEditPlantDialog({
         const userHouseholdIDsString =
             await AsyncStorage.getItem('@userHouseholds');
         if (userHouseholdIDsString) {
-            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
-            let userHouseholdIDsArray: string[] = JSON.parse(
-                userHouseholdIDsString,
-            );
-            setUserHouseHoldIDs(userHouseholdIDsArray);
+            try {
+                let parsed = JSON.parse(userHouseholdIDsString);
+                let userHouseholdIDsArray: string[] = [];
+                if (Array.isArray(parsed)) {
+                    if (parsed.length > 0 && typeof parsed[0] === 'object') {
+                        userHouseholdIDsArray = parsed.map((h: any) => h.id);
+                    } else {
+                        userHouseholdIDsArray = parsed;
+                    }
+                }
+                setUserHouseHoldIDs(userHouseholdIDsArray);
 
-            // Laden des Haushaltnamen --> bisher nur online möglich
-            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+                // Laden des Haushaltnamen --> bisher nur online möglich
+                loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+            } catch {
+                // Not JSON array
+            }
         }
     }
 

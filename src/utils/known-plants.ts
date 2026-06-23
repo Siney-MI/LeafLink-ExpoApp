@@ -12,10 +12,11 @@ import {
 import { PlantCareInfo, rerunGeminiPlantCareInfo } from './gemini-api';
 import { KnownPlant } from '../database/types/KnownPlants';
 
-
 const db = getFirestore();
 
-export async function getKnownPlantBySpecies(species: string): Promise<KnownPlant | null> {
+export async function getKnownPlantBySpecies(
+    species: string,
+): Promise<KnownPlant | null> {
     if (!species) throw new Error('species ist undefined');
 
     const q = query(
@@ -59,7 +60,7 @@ export async function addPlantToKnownPlants(
         light_required: light_percentage,
         room_position: room_position,
         soil_type: soil_type,
-        humidity_level: humidity_level
+        humidity_level: humidity_level,
     });
 
     console.log(
@@ -85,7 +86,7 @@ export async function checkIfPlantAlreadyExists(
         return null;
     } else {
         console.log(`${plantName} was found in knownPlants :)`);
-        const result  = querySnapshot.docs[0].data();
+        const result = querySnapshot.docs[0].data();
 
         checkIfKnownPlantsHasAllAttributes(querySnapshot.docs[0].id);
 
@@ -116,7 +117,7 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
     const userDoc = await getDoc(knownPlantDocRef);
     const userDocData = userDoc.data();
 
-    var missingAttributes: string[] = [];
+    let missingAttributes: string[] = [];
 
     if (!userDocData) {
         return;

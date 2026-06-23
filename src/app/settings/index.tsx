@@ -47,7 +47,6 @@ export default function SettingScreen() {
     return (
         <ThemedView style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
-
                 {/* Profil Karte */}
                 <View style={styles.profileCard}>
                     <View style={styles.profileHeader}>
