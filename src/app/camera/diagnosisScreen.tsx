@@ -4,8 +4,10 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { APILoadingIndicator } from "../../components/ownComponents/camera/apiLoadingIndicator";
+import { Heading } from '../../components/ui/heading';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
@@ -19,6 +21,7 @@ export default function DiagnosisScreen() {
     const params = useLocalSearchParams<{ uriLeaf: string; }>();
 
     const [diseaseName, setDiseaseName] = useState<string>('');
+    const [knownDisease, setknownDisease] = useState<KnownDisease | null>(null);
     const [allPlants, setAllPlants] = useState<Plant[]>();
     const [selectedPlant, setSelectedPlant] = useState<Plant>();
 
@@ -66,6 +69,11 @@ export default function DiagnosisScreen() {
             }
         }
 
+        const knownDiseaseResult = await KnownDiseaseService.getKnownDiseaseByName(diseaseResult);
+        if (knownDiseaseResult) {
+            setknownDisease(knownDiseaseResult)
+        }
+
         setDiseaseName(diseaseResult);
         setShowLoadingIndicator(false);
     }
@@ -107,7 +115,6 @@ export default function DiagnosisScreen() {
             <Pressable onPress={identifyDiseaseWithAPI} style={styles.identifyBtn} >
                 <Text>Identify Disease</Text>
             </Pressable>
-            <Text>Result {diseaseName}</Text>
 
             {/* Liste an Pflanzen im Haushalt */}
             <FlatList
@@ -115,6 +122,45 @@ export default function DiagnosisScreen() {
                 //contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={allPlants}
                 keyExtractor={(plant) => plant.id}
+                ListHeaderComponent={
+                    <>
+                        {/* Informationen über die Krankheit */}
+                        {knownDisease && (
+                            <View style={styles.speciesInfoContainer}>
+                                <Heading style={styles.speciesHeading}>
+                                    {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                                </Heading>
+                                <Text style={styles.speciesDescription}>
+                                    {knownDisease.common_disease_information}
+                                </Text>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Symptome</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Grund / Entstehung</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Chemische Behandlung</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                                </View>
+                                <View style={styles.infoRow}>
+                                    <Text style={styles.infoLabel}>Prävention</Text>
+                                    <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
+                                </View>
+                            </View>
+                        )}
+                    </>
+                }
                 renderItem={({ item }) => (
                     <>
                         {/* <PlantListEntry plant={item} /> */}
@@ -219,6 +265,51 @@ const styles = StyleSheet.create({
     plantName: {
         fontSize: 16,
         color: colors.text.main,
+    },
+
+    // Infos über Krankheit
+
+    speciesInfoContainer: {
+        backgroundColor: colors.background.white,
+        borderRadius: 20,
+        padding: 16,
+        marginBottom: 14,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 6,
+        elevation: 2,
+    },
+    speciesHeading: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+        marginBottom: 8,
+    },
+    speciesDescription: {
+        fontSize: 14,
+        color: colors.text.secondary,
+        lineHeight: 20,
+        marginBottom: 14,
+    },
+    infoRow: {
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        paddingVertical: 8,
+        borderTopWidth: 1,
+        borderTopColor: '#F2F4F5',
+    },
+    infoLabel: {
+        fontSize: 12,
+        color: colors.text.secondary,
+        fontWeight: '500',
+        marginBottom: 2,
+    },
+    infoValue: {
+        fontSize: 13,
+        color: colors.text.main,
+        fontWeight: '600',
+        lineHeight: 19,
     },
 
     // Speichern Button
