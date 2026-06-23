@@ -1,12 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    FieldValue,
-    addDoc,
-    collection,
-    doc,
-    getFirestore,
-    setDoc,
-} from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
     Alert,
@@ -18,6 +10,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { HouseholdService } from '../../services/households/householdService';
 
 import { useFocusEffect } from 'expo-router';
 import { colors } from '../../constants/colors';
@@ -60,44 +53,7 @@ export const CreateHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         setRooms(newRooms);
     };
 
-    const saveHouseholdLocally = async (
-        householdId: string,
-        householdName: string,
-    ) => {
-        if (!householdId) {
-            console.error('householdId ist undefined!');
-            return;
-        }
-        try {
-            const userHouseholds =
-                await AsyncStorage.getItem('@userHouseholds');
-            let currentHouseholds: string[] = [];
-            if (userHouseholds) {
-                try {
-                    const parsed = JSON.parse(userHouseholds);
-                    currentHouseholds = Array.isArray(parsed)
-                        ? parsed
-                              .map((h) =>
-                                  typeof h === 'string' ? h : h.householdId,
-                              )
-                              .filter(Boolean)
-                        : [];
-                } catch {
-                    currentHouseholds = [];
-                }
-            }
-
-            if (!currentHouseholds.includes(householdId)) {
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify([...currentHouseholds, householdId]),
-                );
-            }
-            await AsyncStorage.setItem('@currentHousehold', householdId);
-        } catch (error) {
-            console.error('Fehler:', error);
-        }
-    };
+    // Removed saveHouseholdLocally, using HouseholdService.createHousehold instead
 
     const handleCreate = async () => {
         if (!name.trim() || !password.trim()) {
@@ -106,28 +62,11 @@ export const CreateHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
         }
 
         try {
-            const db = getFirestore();
-            const householdData: Household = {
-                household_id: Math.random().toString(36).substr(2, 9),
-                household_name: name,
-                household_password: password,
-                owner: userId,
-                members: [userId],
-                rooms: rooms.filter((r) => r.trim() !== ''),
-            };
-
-            await addDoc(collection(db, 'houses'), householdData);
-            await saveHouseholdLocally(householdData.household_id, name);
-
-            await setDoc(
-                doc(db, 'users', userId),
-                {
-                    currentHousehold: householdData.household_id,
-                    households: FieldValue.arrayUnion(
-                        householdData.household_id,
-                    ),
-                },
-                { merge: true },
+            const householdData = await HouseholdService.createHousehold(
+                name,
+                password,
+                rooms,
+                userId,
             );
 
             Alert.alert(

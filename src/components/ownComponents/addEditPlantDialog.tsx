@@ -37,6 +37,7 @@ import {
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { HouseholdService } from '../../services/households/householdService';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import {
@@ -64,6 +65,7 @@ export default function AddEditPlantDialog({
     const insets = useSafeAreaInsets();
 
     // String states
+    const [inputNickName, setInputNickName] = useState<string>('');
     const [inputName, setInputName] = useState<string>('');
     const [inputDescription, setInputDescription] = useState<string>('');
     const [inputRoomPosition, setInputRoomPosition] = useState<string>('');
@@ -84,6 +86,7 @@ export default function AddEditPlantDialog({
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
+    const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
@@ -119,6 +122,7 @@ export default function AddEditPlantDialog({
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
+            setInputNickName(docSnap.data().NickName);
             setInputName(docSnap.data().Name);
             setInputDescription(docSnap.data().Description);
             setInputSpecies(docSnap.data().Species);
@@ -139,7 +143,7 @@ export default function AddEditPlantDialog({
     async function loadHouseHoldIDs() {
         // Setzt die inputHouseHoldID auf currentHousehold
         const currentHouseholdId =
-            await AsyncStorage.getItem('@currentHousehold');
+            await HouseholdService.getCurrentHouseholdId();
         if (currentHouseholdId) {
             console.log(`currentHouseholdId: ${currentHouseholdId}`);
             setInputHouseholdId(currentHouseholdId);
@@ -150,14 +154,23 @@ export default function AddEditPlantDialog({
         const userHouseholdIDsString =
             await AsyncStorage.getItem('@userHouseholds');
         if (userHouseholdIDsString) {
-            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
-            let userHouseholdIDsArray: string[] = JSON.parse(
-                userHouseholdIDsString,
-            );
-            setUserHouseHoldIDs(userHouseholdIDsArray);
+            try {
+                let parsed = JSON.parse(userHouseholdIDsString);
+                let userHouseholdIDsArray: string[] = [];
+                if (Array.isArray(parsed)) {
+                    if (parsed.length > 0 && typeof parsed[0] === 'object') {
+                        userHouseholdIDsArray = parsed.map((h: any) => h.id);
+                    } else {
+                        userHouseholdIDsArray = parsed;
+                    }
+                }
+                setUserHouseHoldIDs(userHouseholdIDsArray);
 
-            // Laden des Haushaltnamen --> bisher nur online möglich
-            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+                // Laden des Haushaltnamen --> bisher nur online möglich
+                loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+            } catch {
+                // Not JSON array
+            }
         }
     }
 
@@ -185,6 +198,14 @@ export default function AddEditPlantDialog({
 
     function handleHouseholdChange(value: string) {
         setInputHouseholdId(value);
+    }
+
+    function triggerSuccessToast() {
+        setShowSuccessToast(true);
+
+        setTimeout(() => {
+            setShowSuccessToast(false);
+        }, 2000);
     }
 
     async function identifyPlantWithAPI() {
@@ -241,6 +262,7 @@ export default function AddEditPlantDialog({
             await checkIfPlantAlreadyExists(identifiedPlantname);
         if (knownPlantsResult) {
             // wenn ein Ergbnis gefunden wurde, soll das genommen werden
+            setInputName(knownPlantsResult.colloquial_german_name);
             setInputDaysUntilWatering(knownPlantsResult.water_d);
             setInputDaysUntilFertilising(knownPlantsResult.fert_d);
             setInputDaysUntilRepotting(knownPlantsResult.repot_d);
@@ -248,6 +270,7 @@ export default function AddEditPlantDialog({
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
+            triggerSuccessToast();
         } else {
             // wenn kein Ergebnis gefunden wurde, soll die API genutzt werden
 
@@ -275,6 +298,9 @@ export default function AddEditPlantDialog({
 
                         // füge die Pflanze mit der CareInfo zu knownPlants hinzu
                         await addPlantToKnownPlants(
+                            plantCareInfo.colloquial_german_name,
+                            plantCareInfo.common_species_information,
+                            plantCareInfo.care_level,
                             identifiedPlantname,
                             plantCareInfo.water_d,
                             plantCareInfo.fert_d,
@@ -282,10 +308,12 @@ export default function AddEditPlantDialog({
                             plantCareInfo.light_percentage,
                             plantCareInfo.room_position,
                             plantCareInfo.soil_type,
+                            plantCareInfo.humidity_level,
                         );
 
                         // Loading-Indicator hiden
                         setShowLoadingIndicator(false);
+                        triggerSuccessToast();
                     } catch (error) {
                         throw new Error(
                             `Probably errror while assigning AI-Answer to the states: ${error}`,
@@ -358,8 +386,19 @@ export default function AddEditPlantDialog({
                         </Text>
                     </Pressable>
                 )}
+
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Spitzname</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. Pflanzi"
+                            value={inputNickName}
+                            onChangeText={setInputNickName}
+                        />
+                    </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Name</Text>
@@ -372,22 +411,22 @@ export default function AddEditPlantDialog({
                     </View>
 
                     <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Beschreibung</Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="z.B. braucht indirektes Licht"
-                            value={inputDescription}
-                            onChangeText={setInputDescription}
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spezies</Text>
                         <TextInput
                             style={styles.textInput}
                             placeholder="z.B. Monstera Deliciosa"
                             value={inputSpecies}
                             onChangeText={setInputSpecies}
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>Beschreibung</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="z.B. braucht indirektes Licht"
+                            value={inputDescription}
+                            onChangeText={setInputDescription}
                         />
                     </View>
 
@@ -439,43 +478,43 @@ export default function AddEditPlantDialog({
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                                userHouseholdIDs
+                                            userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                    (idAndName) => (
-                                                        <SelectItem
-                                                            key={idAndName.id}
-                                                            label={
-                                                                idAndName.name
-                                                            }
-                                                            value={
-                                                                idAndName.id
-                                                            }
-                                                            style={
-                                                                styles.selectItem
-                                                            }
-                                                        />
-                                                    ),
-                                                )
+                                                      (idAndName) => (
+                                                          <SelectItem
+                                                              key={idAndName.id}
+                                                              label={
+                                                                  idAndName.name
+                                                              }
+                                                              value={
+                                                                  idAndName.id
+                                                              }
+                                                              style={
+                                                                  styles.selectItem
+                                                              }
+                                                          />
+                                                      ),
+                                                  )
                                                 : userHouseholdIDs?.map(
-                                                    (userHouseholdID) => (
-                                                        <>
-                                                            <SelectItem
-                                                                key={
-                                                                    userHouseholdID
-                                                                }
-                                                                label={
-                                                                    userHouseholdID
-                                                                }
-                                                                value={
-                                                                    userHouseholdID
-                                                                }
-                                                                style={
-                                                                    styles.selectItem
-                                                                }
-                                                            />
-                                                        </>
-                                                    ),
-                                                )}
+                                                      (userHouseholdID) => (
+                                                          <>
+                                                              <SelectItem
+                                                                  key={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  label={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  value={
+                                                                      userHouseholdID
+                                                                  }
+                                                                  style={
+                                                                      styles.selectItem
+                                                                  }
+                                                              />
+                                                          </>
+                                                      ),
+                                                  )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
@@ -533,10 +572,13 @@ export default function AddEditPlantDialog({
                     {plantId ? (
                         <Link
                             href={{
-                                pathname: '../../plants/editTamagotchi',
+                                pathname: '/plants/editTamagotchi',
                                 params: {
-                                    uriLeaf: uriLeaf,
-                                    uriFlower: uriFlower,
+                                    // uriLeaf: uriLeaf,
+                                    // uriFlower: uriFlower,
+                                    nickName: inputNickName
+                                        ? inputNickName
+                                        : '',
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -565,6 +607,7 @@ export default function AddEditPlantDialog({
                                 params: {
                                     uriLeaf: uriLeaf,
                                     uriFlower: uriFlower,
+                                    nickName: inputNickName,
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -589,6 +632,21 @@ export default function AddEditPlantDialog({
                     )}
                 </View>
             </ScrollView>
+
+            {showSuccessToast && (
+                <View style={styles.toastContainer} pointerEvents="none">
+                    <View style={styles.toastContent}>
+                        <Text style={styles.toastText}>
+                            Erfolgreich ausgefüllt
+                        </Text>
+                        <Icons.check.Lib
+                            name="checkmark-circle-outline"
+                            size={55}
+                            color={colors.background.white}
+                        />
+                    </View>
+                </View>
+            )}
         </View>
     );
 }
@@ -702,5 +760,34 @@ const styles = StyleSheet.create({
         color: colors.background.white,
         fontSize: 18,
         fontWeight: 'bold',
+    },
+
+    toastContainer: {
+        position: 'absolute',
+        top: '50%',
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        elevation: 10,
+    },
+    toastContent: {
+        flexDirection: 'column',
+        backgroundColor: colors.green.success300,
+        borderColor: colors.green.detailA,
+        borderWidth: 2,
+        paddingVertical: 25,
+        paddingHorizontal: 35,
+        borderRadius: 20,
+        alignItems: 'center',
+        gap: 12,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 6,
+    },
+    toastText: {
+        color: colors.background.white,
+        fontWeight: '500',
+        fontSize: 16,
     },
 });

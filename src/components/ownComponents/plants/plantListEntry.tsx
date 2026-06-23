@@ -19,7 +19,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isHungry = plant.Days_until_fertilising <= 0;
 
     const getTamagotchiHealth = (health: number) => {
-        if (health == 0) {
+        if (health === 0) {
             return require('../../../../assets/images/ani/FlockeTot.gif');
         }
         if (health <= 2) {
@@ -31,9 +31,8 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
         if (health <= 7) {
             return require('../../../../assets/images/ani/FlockeMeh.gif');
         }
-        return require('../../../../assets/images/ani/Flocke.gif'); 
+        return require('../../../../assets/images/ani/Flocke.gif');
     };
-
 
     return (
         <Link
@@ -56,52 +55,52 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                             isDead && styles.graveyardImageSection,
                         ]}
                     >
-                        
-                    <View style={styles.centerAnchor}>
-                        <Image
-                            source={require('../../../../assets/images/userImages/plants/testImage1.png')}
-                            alt={plant.Name}
-                            style={[styles.plantImage, isDead && { opacity: 0.6 }]}
-                        />
-                        <View style={styles.tamagotchiWrapper}>
-                            <View style={styles.tamagotchiBackground} />
-                        <Image
-                            source={getTamagotchiHealth(plant.Health)}
-                            alt="Tamagotchi"
-                            style={styles.tamagotchiImage}
-                            contentFit='contain'
-                        >
-                        </Image>
-
+                        <View style={styles.centerAnchor}>
+                            <Image
+                                source={require('../../../../assets/images/userImages/plants/testImage1.png')}
+                                alt={plant.Name}
+                                style={[
+                                    styles.plantImage,
+                                    isDead && { opacity: 0.6 },
+                                ]}
+                            />
+                            <View style={styles.tamagotchiWrapper}>
+                                <View style={styles.tamagotchiBackground} />
+                                <Image
+                                    source={getTamagotchiHealth(plant.Health)}
+                                    alt="Tamagotchi"
+                                    style={styles.tamagotchiImage}
+                                    contentFit="contain"
+                                ></Image>
+                            </View>
                         </View>
+
+                        {isHungry && !isDead && (
+                            <View style={styles.warningIconHungry}>
+                                <Icons.warning.Lib
+                                    name={Icons.warning.name}
+                                    size={18}
+                                    color={colors.error.red}
+                                />
+                            </View>
+                        )}
+
+                        {isThirsty && !isDead && (
+                            <View style={styles.warningIconThirsty}>
+                                <Icons.waterAlert.Lib
+                                    name={Icons.waterAlert.name}
+                                    size={20}
+                                    color={colors.blue.blue}
+                                />
+                            </View>
+                        )}
                     </View>
 
-                     {isHungry && !isDead && (
-                            <View style={styles.warningIconHungry}>
-                                    <Icons.warning.Lib
-                                        name={Icons.warning.name}
-                                        size={18}
-                                        color={colors.error.red}
-                                    />
-                            </View>
-                        )}
-
-                         {isThirsty && !isDead && (
-                            <View style={styles.warningIconThirsty}>
-                                    <Icons.waterAlert.Lib
-                                        name={Icons.waterAlert.name}
-                                        size={20}
-                                        color={colors.blue.blue}
-                                    />
-                            </View>
-                        )}
-                            </View>
-
                     <Heading size="md" className="mb-1">
-                        {plant.Name}
+                        {plant.nickName}
                     </Heading>
                     <Text style={styles.italicText} size="sm">
-                        {plant.Species}
+                        {plant.Name}
                     </Text>
                     <Text
                         style={[
@@ -140,7 +139,7 @@ const styles = StyleSheet.create({
     },
     graveyardCard: {
         backgroundColor: colors.background.white,
-        borderColor: colors.text.gray
+        borderColor: colors.text.gray,
     },
     imagesSection: {
         alignItems: 'center',
@@ -149,13 +148,13 @@ const styles = StyleSheet.create({
         height: 140,
         justifyContent: 'center',
     },
-    
+
     graveyardImageSection: {
         backgroundColor: colors.background.white,
     },
 
     centerAnchor: {
-        alignItems: 'center', 
+        alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         width: 90,
@@ -176,7 +175,7 @@ const styles = StyleSheet.create({
         width: 150,
         height: 150,
         zIndex: 10,
-        justifyContent: 'center', 
+        justifyContent: 'center',
         alignItems: 'center',
     },
 
@@ -212,7 +211,6 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
         shadowRadius: 1.5,
-
     },
     warningIconThirsty: {
         position: 'absolute',
@@ -226,9 +224,8 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
         shadowRadius: 1.5,
-
     },
-  
+
     italicText: {
         color: colors.text.secondary,
         fontStyle: 'italic',

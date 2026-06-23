@@ -46,10 +46,10 @@ function Root() {
                         const households = userData.households || [];
 
                         if (currentHousehold) {
-                            const currentHouseholdString =
-                                typeof currentHousehold === 'string'
-                                    ? currentHousehold
-                                    : JSON.stringify(currentHousehold);
+                            const currentHouseholdString = JSON.stringify({
+                                id: currentHousehold,
+                                name: 'Unbenannter Haushalt',
+                            });
 
                             await AsyncStorage.setItem(
                                 '@currentHousehold',
@@ -60,9 +60,15 @@ function Root() {
                         }
 
                         if (households.length > 0) {
+                            const userHouseholdsObj = households.map(
+                                (id: string) => ({
+                                    id,
+                                    name: 'Unbenannter Haushalt',
+                                }),
+                            );
                             await AsyncStorage.setItem(
                                 '@userHouseholds',
-                                JSON.stringify(households),
+                                JSON.stringify(userHouseholdsObj),
                             );
                         } else {
                             await AsyncStorage.removeItem('@userHouseholds');

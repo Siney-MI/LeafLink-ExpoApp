@@ -9,20 +9,37 @@ import {
     setDoc,
     where,
 } from '@react-native-firebase/firestore';
-import { rerunGeminiPlantCareInfo } from './gemini-api';
-
-export interface PlantCareInfo {
-    water_d: number;
-    fert_d: number;
-    repot_d: number;
-    light_percentage: number;
-    room_position: string;
-    soil_type: string;
-}
+import { PlantCareInfo, rerunGeminiPlantCareInfo } from './gemini-api';
+import { KnownPlant } from '../database/types/KnownPlants';
 
 const db = getFirestore();
 
+export async function getKnownPlantBySpecies(
+    species: string,
+): Promise<KnownPlant | null> {
+    if (!species) throw new Error('species ist undefined');
+
+    const q = query(
+        collection(db, 'knownPlants'),
+        where('species', '==', species), // __name__ = documentnt id
+    );
+
+    const querySnapshot = await getDocs(q);
+    if (querySnapshot.empty) {
+        return null;
+    }
+
+    const knownPlantDoc = querySnapshot.docs[0];
+    return {
+        id: knownPlantDoc.id,
+        ...knownPlantDoc.data(),
+    } as KnownPlant;
+}
+
 export async function addPlantToKnownPlants(
+    colloquial_german_name: string,
+    common_species_information: string,
+    care_level: number,
     species: string,
     water_d: number,
     fert_d: number,
@@ -30,8 +47,12 @@ export async function addPlantToKnownPlants(
     light_percentage: number,
     room_position: string,
     soil_type: string,
+    humidity_level: string,
 ) {
     const docRef = await addDoc(collection(db, 'knownPlants'), {
+        colloquial_german_name: colloquial_german_name,
+        common_species_information: common_species_information,
+        care_level: care_level,
         species: species,
         days_until_watering: water_d,
         days_until_fertilising: fert_d,
@@ -39,6 +60,7 @@ export async function addPlantToKnownPlants(
         light_required: light_percentage,
         room_position: room_position,
         soil_type: soil_type,
+        humidity_level: humidity_level,
     });
 
     console.log(
@@ -74,29 +96,43 @@ export async function checkIfPlantAlreadyExists(
         // const light_percentage = result.light_required;
 
         return {
+            colloquial_german_name: result.colloquial_german_name,
+            common_species_information: result.common_species_information,
+            care_level: result.care_level,
             water_d: result.days_until_watering,
             fert_d: result.days_until_fertilising,
             repot_d: result.days_until_repotting,
             light_percentage: result.light_required,
             room_position: result.room_position,
             soil_type: result.soil_type,
+            humidity_level: result.humidity_level,
         };
     }
 }
 
-
 export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
-    
     // console.log("checkIfKnownPlantsHasAllAttributes")
     const db = getFirestore();
     const knownPlantDocRef = doc(db, 'knownPlants', knownPlantId);
     const userDoc = await getDoc(knownPlantDocRef);
     const userDocData = userDoc.data();
 
-    var missingAttributes: string[] = [];
+    let missingAttributes: string[] = [];
 
     if (!userDocData) {
         return;
+    }
+
+    if (!userDocData.colloquial_german_name) {
+        missingAttributes.push('colloquial_german_name');
+    }
+
+    if (!userDocData.common_species_information) {
+        missingAttributes.push('common_species_information');
+    }
+
+    if (!userDocData.care_level) {
+        missingAttributes.push('care_level');
     }
 
     if (!userDocData.days_until_watering) {
@@ -121,6 +157,10 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
 
     if (!userDocData.soil_type) {
         missingAttributes.push('soil_type');
+    }
+
+    if (!userDocData.humidity_level) {
+        missingAttributes.push('humidity_level');
     }
 
     if (missingAttributes.length < 1) {

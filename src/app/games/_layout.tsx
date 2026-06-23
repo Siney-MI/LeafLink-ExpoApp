@@ -19,7 +19,7 @@ export default function GamesLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'LeafLink',
+                        headerTitle: 'Games',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },
