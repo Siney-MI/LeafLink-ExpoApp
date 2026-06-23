@@ -159,8 +159,6 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
         missingAttributes.push('soil_type');
     }
 
-<<<<<<< HEAD
-=======
     if (!userDocData.humidity_level) {
         missingAttributes.push('humidity_level');
     }
@@ -171,13 +169,10 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
     }
     // console.log(`Missing Attributes: ${missingAttributes}`)
 
->>>>>>> Development
     const geminiResult = await rerunGeminiPlantCareInfo(
         missingAttributes,
         userDocData.species,
     );
-<<<<<<< HEAD
-=======
 
     const geminiResultJson = JSON.parse(geminiResult);
 
@@ -194,5 +189,4 @@ export async function checkIfKnownPlantsHasAllAttributes(knownPlantId: string) {
         );
         throw error;
     }
->>>>>>> Development
 }

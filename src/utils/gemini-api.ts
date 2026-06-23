@@ -206,11 +206,6 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes: string[],
     species: string,
 ): Promise<string> {
-<<<<<<< HEAD
-    let propString: string = '';
-    missingAttributes.forEach((missingAttribute) => {
-        propString.concat(missingAttribute);
-=======
     // console.log("rerunGeminiPlantCareInfo")
     // console.log(`MissingAttributes ${missingAttributes}`)
 
@@ -227,7 +222,6 @@ export async function rerunGeminiPlantCareInfo(
                     : 'NUMBER',
             description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`,
         };
->>>>>>> Development
     });
 
     const config = {
