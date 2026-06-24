@@ -172,14 +172,18 @@ export default function PlantScreen() {
     }
 
     async function loadKnownPlant() {
-        if (!plant) {
+        if (!plant || !plant.Species) {
             return;
         }
-        const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
-        if (!knownPlantDoc) {
-            return;
+
+        try {
+            const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
+            if (knownPlantDoc) {
+                setKnownPlant(knownPlantDoc);
+            }
+        } catch (error) {
+            console.log('Konnte knownPlant nicht laden:', error);
         }
-        setKnownPlant(knownPlantDoc)
     }
 
     // update field "Watered_last" in firestore

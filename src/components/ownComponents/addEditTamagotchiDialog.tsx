@@ -212,7 +212,8 @@ export default function CustomizeTamagotchi(
                     eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
                     mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
                     hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
-                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
+                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
+                    hueAngle: hueAngle
                 },
             });
 
@@ -271,7 +272,16 @@ export default function CustomizeTamagotchi(
                 Days_until_watering: waterDays,
                 Days_until_fertilising: fertDays,
                 Days_until_repotting: repotDays,
-                Light_required: lightReq
+                Light_required: lightReq,
+                tamagotchi: {
+                    vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
+                    bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
+                    eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
+                    mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
+                    hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
+                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
+                    hueAngle: hueAngle
+    }
             }
             if (plantId) {
                 await PlantService.updatePlant(plantId, updates)
