@@ -12,12 +12,6 @@ import {
     DrawerHeader,
 } from '../../ui/drawer';
 import { PlantFilter } from './plantFilter';
-import {
-    Slider,
-    SliderTrack,
-    SliderFilledTrack,
-    SliderThumb,
-} from '../../ui/slider';
 
 interface PlantFilterDrawerProps {
     isOpen: boolean;
