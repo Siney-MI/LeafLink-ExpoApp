@@ -24,7 +24,7 @@ import { uploadMultipleImages } from '../../utils/cloudinary';
 
 import { PlantService } from '../../services/plants/plantService';
 /* import Slider from '@react-native-community/slider'; */
-import ColorPicker, { HueSlider } from 'reanimated-color-picker';
+import { StackActions } from '@react-navigation/native';
 import {
     ColorMatrix,
     concatColorMatrices,
@@ -32,12 +32,12 @@ import {
     hueRotate,
     saturate,
 } from 'react-native-color-matrix-image-filters';
+import ColorPicker, { HueSlider } from 'reanimated-color-picker';
 import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/CloudinaryRenderer';
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
-import { StackActions } from '@react-navigation/native';
 
-import Animated, { runOnJS } from "react-native-reanimated";
+import { runOnJS } from "react-native-reanimated";
 
 interface CustomizeTamagotchiProps {
     plantId?: string,
@@ -507,17 +507,23 @@ export default function CustomizeTamagotchi(
                 {/* Tamagotchi preview */}
                 <View style={styles.previewContainer}>
                     <View style={{ width: 300, height: 200, position: 'relative' }}>
-                        <ColorMatrix matrix={universalMatrice}>
-                            <CloudinaryRenderer
-                                uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
-                                style={{ position: 'relative' }}
-                            />
+                        <View style={{ position: 'absolute', width: '100%', height: '100%' }}>
+                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
+                        />
+                        </View>
+                            <ColorMatrix matrix={universalMatrice}
+                            style={{ position: 'absolute', width: '100%', height: '100%' }}
+                            >
                             <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.plants[plantIndex].uri} />
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri} />
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri} />
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri} />
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri} />
-                        </ColorMatrix>
+                            </ColorMatrix>
+                            
+
+                            <View style={{ position: 'absolute', width: '100%', height: '100%' }}>
+                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri} />
+                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri} />
+                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri} />
+                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri} />
+                            </View>
                     </View>
                     
 

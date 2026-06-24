@@ -5,7 +5,6 @@ import { ThemedText } from '../../../components/themed-text';
 import { colors } from '../../../constants/colors';
 import { Drawer, DrawerBackdrop, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader } from '../../ui/drawer';
 import { PlantFilter } from './plantFilter';
-import { Slider, SliderTrack, SliderFilledTrack, SliderThumb } from '../../ui/slider';
 
 interface PlantFilterDrawerProps {
     isOpen: boolean;
