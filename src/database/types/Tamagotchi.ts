@@ -3,4 +3,7 @@ export type Tamagotchi = {
     bodyUrl: string;
     eyesUrl: string;
     mouthUrl: string;
+    hatUrl?: string;
+    glassesUrl?: string;
+    hueAngle?: number;
 };

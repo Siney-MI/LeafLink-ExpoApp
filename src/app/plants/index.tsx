@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     doc,
@@ -16,7 +15,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -45,6 +44,8 @@ import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
 import { updateHealth } from '../../utils/health';
 
+import { HouseholdService } from '../../services/households/householdService';
+import { NotificationService } from '../../services/notifications/notificationService';
 
 export default function PlantsScreen() {
     // const params = useLocalSearchParams<{ plantId: string }>();
@@ -86,9 +87,9 @@ export default function PlantsScreen() {
             (h) => h.householdId === selectedHouseholdId,
         );
         if (selectedHousehold) {
-            await AsyncStorage.setItem(
-                '@currentHousehold',
+            await HouseholdService.saveHouseholdLocally(
                 selectedHousehold.householdId,
+                selectedHousehold.name,
             );
             setCurrentHousehold(selectedHousehold);
         }
@@ -137,6 +138,7 @@ export default function PlantsScreen() {
                 })) as Plant[];
 
                 setAllPlants(docs);
+                NotificationService.syncPlantNotifications(docs);
                 setLoading(false);
             },
             (error) => {
@@ -159,14 +161,6 @@ export default function PlantsScreen() {
                 const data = snapshot.data();
                 const householdIds: string[] = data?.households || [];
                 const currentId: string = data?.currentHousehold;
-
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify(householdIds),
-                );
-                if (currentId) {
-                    await AsyncStorage.setItem('@currentHousehold', currentId);
-                }
 
                 const fetchedHouseholds = await Promise.all(
                     // hier noch mal call für picker
@@ -251,10 +245,10 @@ export default function PlantsScreen() {
 
         if (filterDaysUntilFertilizing !== null) {
             result = result.filter(
-                (plant) => plant.Days_until_fertilising <= filterDaysUntilFertilizing,
+                (plant) =>
+                    plant.Days_until_fertilising <= filterDaysUntilFertilizing,
             );
         }
-
 
         // hier weitere filter einfügen :)
 
@@ -371,11 +365,12 @@ export default function PlantsScreen() {
                             size={18}
                             color={colors.green.success300}
                         />
-                        <Text style={styles.addPlantButtonText}>Pflanze hinzufügen</Text>
+                        <Text style={styles.addPlantButtonText}>
+                            Pflanze hinzufügen
+                        </Text>
                     </TouchableOpacity>
                 </View>
             </View>
-
 
             <FlatList
                 style={{ flex: 1 }}
@@ -411,7 +406,6 @@ export default function PlantsScreen() {
                 }}
                 userId={user?.uid || 'unknown_user'}
             />
-
         </ThemedView>
     );
 }
@@ -513,5 +507,4 @@ const styles = StyleSheet.create({
         marginTop: 40,
         color: colors.text.secondary,
     },
-
 });

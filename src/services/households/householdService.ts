@@ -150,9 +150,16 @@ export const HouseholdService = {
         if (!data) return null;
 
         try {
-            return JSON.parse(data);
-        } catch {
+            const parsed = JSON.parse(data);
+            if (typeof parsed === 'string') {
+                return { id: parsed, name: 'Service: Unbenannter Haushalt' };
+            }
+            if (parsed && typeof parsed === 'object' && 'id' in parsed) {
+                return parsed;
+            }
             return null;
+        } catch {
+            return { id: data, name: 'Service: Unbenannter Haushalt' };
         }
     },
 

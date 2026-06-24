@@ -1,5 +1,5 @@
 export type KnownPlant = {
-    id: string,
+    id: string;
     colloquial_german_name: string;
     common_species_information: string;
     care_level: number;
@@ -11,4 +11,4 @@ export type KnownPlant = {
     soil_type: string;
     humidity_level: string;
     species: string;
-}
+};

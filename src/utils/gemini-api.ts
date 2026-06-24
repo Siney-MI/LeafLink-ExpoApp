@@ -39,8 +39,10 @@ export async function getPlantCareInfo(
         const generatedPlantCareInfoJson = JSON.parse(generatedPlantCareInfo);
 
         const result: PlantCareInfo = {
-            colloquial_german_name: generatedPlantCareInfoJson.colloquial_german_name,
-            common_species_information: generatedPlantCareInfoJson.common_species_information,
+            colloquial_german_name:
+                generatedPlantCareInfoJson.colloquial_german_name,
+            common_species_information:
+                generatedPlantCareInfoJson.common_species_information,
             care_level: generatedPlantCareInfoJson.care_level,
             water_d: generatedPlantCareInfoJson.water_d,
             fert_d: generatedPlantCareInfoJson.fert_d,
@@ -48,7 +50,7 @@ export async function getPlantCareInfo(
             light_percentage: generatedPlantCareInfoJson.light_percentage,
             room_position: generatedPlantCareInfoJson.room_position,
             soil_type: generatedPlantCareInfoJson.soil_type,
-            humidity_level: generatedPlantCareInfoJson.humidity_level
+            humidity_level: generatedPlantCareInfoJson.humidity_level,
         };
 
         return result;
@@ -94,7 +96,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
         }
         // console.log(response.text);
 
-        var responseJson = JSON.parse(response.text);
+        let responseJson = JSON.parse(response.text);
 
         // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
         if (
@@ -211,7 +213,11 @@ export async function rerunGeminiPlantCareInfo(
     missingAttributes.forEach((attr) => {
         propertiesSchema[attr] = {
             type:
-                attr === 'room_position' || attr === 'soil_type' || attr === 'colloquial_german_name' || attr === 'common_species_information' || attr === 'humidity_level'
+                attr === 'room_position' ||
+                attr === 'soil_type' ||
+                attr === 'colloquial_german_name' ||
+                attr === 'common_species_information' ||
+                attr === 'humidity_level'
                     ? 'STRING'
                     : 'NUMBER',
             description: `Kurze Pflegehinweise für diese Attribute: ${attr}. Ändere die keys nicht. String Antworten auf Deutsch!`,

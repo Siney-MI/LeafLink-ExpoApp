@@ -13,8 +13,6 @@ import {
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
-import { TutorialIntroDialog } from '../ownComponents/tutorial/TutorialIntroDialog';
-import { TutorialScreen } from '../ownComponents/tutorial/TutorialScreen';
 
 export default function AuthScreen() {
     const { login, guest, signUp } = useAuth();
@@ -25,9 +23,9 @@ export default function AuthScreen() {
     const [passConfirm, setPassConfirm] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
-    const [showTutorialDialog, setShowTutorialDialog] = useState(true);
+    const [showTutorialDialog, setShowTutorialDialog] = useState(false); // false für testing
     const [showTutorialScreen, setShowTutorialScreen] = useState(false);
-    const [showToast, setShowToast] = useState(false);
+    // const [showToast, setShowToast] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
     const handleDeclineTutorial = () => {
@@ -64,206 +62,218 @@ export default function AuthScreen() {
         return password.length >= 6;
     };
 
-    const currentIcon = showPassword ? Icons.eyeShown : Icons.eyeHidden ;
+    const currentIcon = showPassword ? Icons.eyeShown : Icons.eyeHidden;
 
     return (
-        <KeyboardAvoidingView   
-        style={styles.globalKeyboard}
+        <KeyboardAvoidingView
+            style={styles.globalKeyboard}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-        <ScrollView
-                style={styles.scrollViewWrapper} 
+            <ScrollView
+                style={styles.scrollViewWrapper}
                 contentContainerStyle={styles.scrollContainer}
                 showsVerticalScrollIndicator={false} //damit dieser graue scroll balken nicht angezeigt wird
                 keyboardShouldPersistTaps="handled" //bestimmt wie das ScrollView auf Berührungen reagiert, wenn die Tastatur sichtbar ist.
             >
-            <View style={styles.loginContainer}>
-                <View style={styles.header}>
-                    <Image
-                        source={require('../../../assets/images/logo/LeafLink.gif')}
-                        style={styles.logo}
-                    />
+                <View style={styles.loginContainer}>
+                    <View style={styles.header}>
+                        <Image
+                            source={require('../../../assets/images/logo/LeafLink.gif')}
+                            style={styles.logo}
+                        />
+                    </View>
                 </View>
-            </View>
 
-            <View style={{ width: '100%' }}>
-                <Text style={styles.sectionLabel}>
-                    {isRegistering ? 'Konto erstellen' : 'Login'}
-                </Text>
+                <View style={{ width: '100%' }}>
+                    <Text style={styles.sectionLabel}>
+                        {isRegistering ? 'Konto erstellen' : 'Login'}
+                    </Text>
 
-                {isRegistering && (
+                    {isRegistering && (
+                        <TextInput
+                            placeholder="Nutzername"
+                            placeholderTextColor={textColor2}
+                            value={username}
+                            onChangeText={setUsername}
+                            style={styles.inputStyle}
+                        />
+                    )}
+
                     <TextInput
-                        placeholder="Nutzername"
+                        placeholder="E-Mail"
                         placeholderTextColor={textColor2}
-                        value={username}
-                        onChangeText={setUsername}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
                         style={styles.inputStyle}
                     />
-                )}
 
-                <TextInput
-                    placeholder="E-Mail"
-                    placeholderTextColor={textColor2}
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    style={styles.inputStyle}
-                />
-                
-                <View style={styles.passwordInputContainer}>
-                <TextInput
-                    placeholder="Passwort"
-                    placeholderTextColor={textColor2}
-                    value={pass}
-                    onChangeText={setPass}
-                    secureTextEntry={!showPassword}
-                    style={styles.passwordTextInput}
-                />
+                    <View style={styles.passwordInputContainer}>
+                        <TextInput
+                            placeholder="Passwort"
+                            placeholderTextColor={textColor2}
+                            value={pass}
+                            onChangeText={setPass}
+                            secureTextEntry={!showPassword}
+                            style={styles.passwordTextInput}
+                        />
 
-                <Pressable 
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.iconStyle}
-                >
-                    <currentIcon.Lib
-                        name={currentIcon.name} 
-                        size={22} 
-                        color={colors.text.secondary} 
-                    />
-                </Pressable>
-                </View>
-
-
-                {isRegistering && (
-                <View style={styles.passwordInputContainer}>
-                    <TextInput
-                        placeholder="Passwort bestätigen"
-                        placeholderTextColor={textColor2}
-                        value={passConfirm}
-                        onChangeText={setPassConfirm}
-                        secureTextEntry={!showPassword}
-                    style={styles.passwordTextInput}
-                    /> 
-
-                 <Pressable 
-                    onPress={() => setShowPassword(!showPassword)}
-                    style={styles.iconStyle}
-                >
-                    <currentIcon.Lib
-                        name={currentIcon.name} 
-                        size={22} 
-                        color={colors.text.secondary} 
-                    />
-                </Pressable>
-                </View>
-                 )}
-
-                {!isRegistering && (
-                    <View style={styles.forgotPasswordContainer}>
                         <Pressable
-                            onPress={() =>
-                                console.log('Passwort vergessen gedrückt')
-                            }
+                            onPress={() => setShowPassword(!showPassword)}
+                            style={styles.iconStyle}
                         >
-                            <Text style={styles.forgotPasswordText}>
-                                Passwort vergessen?
-                            </Text>
+                            <currentIcon.Lib
+                                name={currentIcon.name}
+                                size={22}
+                                color={colors.text.secondary}
+                            />
                         </Pressable>
                     </View>
-                )}
 
-                <Pressable
-                    style={styles.loginButton}
-                    onPress={() => {
-                        if (isRegistering && !username.trim()) {
-                            setToast('Bitte geben Sie einen Nutzernamen ein.');
-                            return;
-                        }
-                        if (!email.trim()) {
-                            setToast(
-                                'Bitte geben Sie eine E-Mail-Adresse ein.',
-                            );
-                            return;
-                        }
-                        if (!pass) {
-                            setToast('Bitte geben Sie ein Passwort ein.');
-                            return;
-                        }
+                    {isRegistering && (
+                        <View style={styles.passwordInputContainer}>
+                            <TextInput
+                                placeholder="Passwort bestätigen"
+                                placeholderTextColor={textColor2}
+                                value={passConfirm}
+                                onChangeText={setPassConfirm}
+                                secureTextEntry={!showPassword}
+                                style={styles.passwordTextInput}
+                            />
 
-                        if (isRegistering) {
-                            if (!isValidEmail(email)) {
-                                setToast('E-Mail-Adresse ungültig.');
-                                return;
-                            }
-                            if (!isValidPassword(pass)) {
+                            <Pressable
+                                onPress={() => setShowPassword(!showPassword)}
+                                style={styles.iconStyle}
+                            >
+                                <currentIcon.Lib
+                                    name={currentIcon.name}
+                                    size={22}
+                                    color={colors.text.secondary}
+                                />
+                            </Pressable>
+                        </View>
+                    )}
+
+                    {!isRegistering && (
+                        <View style={styles.forgotPasswordContainer}>
+                            <Pressable
+                                onPress={() =>
+                                    console.log('Passwort vergessen gedrückt')
+                                }
+                            >
+                                <Text style={styles.forgotPasswordText}>
+                                    Passwort vergessen?
+                                </Text>
+                            </Pressable>
+                        </View>
+                    )}
+
+                    <Pressable
+                        style={styles.loginButton}
+                        onPress={() => {
+                            if (isRegistering && !username.trim()) {
                                 setToast(
-                                    'Passwort muss mindestens 6 Zeichen lang sein.',
+                                    'Bitte geben Sie einen Nutzernamen ein.',
                                 );
                                 return;
                             }
-                            if (pass !== passConfirm) {
-                                setToast('Passwörter stimmen nicht überein.');
+                            if (!email.trim()) {
+                                setToast(
+                                    'Bitte geben Sie eine E-Mail-Adresse ein.',
+                                );
                                 return;
                             }
-                            signUp(email, pass, username).catch((e: any) => {
-                                setToast('Registrierung fehlgeschlagen.');
-                                console.error('Signup Error:', e);
-                            });
-                        } else {
-                            login(email, pass).catch((e: any) => {
-                                setToast('E-Mail oder Passwort ist falsch.');
-                            });
-                        }
-                    }}
-                >
-                    <Text style={styles.buttonText}>
-                        {isRegistering ? 'SIGN UP' : 'LOGIN'}
-                    </Text>
-                </Pressable>
-            </View>
+                            if (!pass) {
+                                setToast('Bitte geben Sie ein Passwort ein.');
+                                return;
+                            }
 
-            <View style={styles.footer}>
-                {!isRegistering ? (
-                    <>
-                        <Pressable style={styles.guestButton} onPress={guest}>
-                            <Text
-                                style={{
-                                    color: buttonColor,
-                                    fontWeight: 'bold',
-                                }}
+                            if (isRegistering) {
+                                if (!isValidEmail(email)) {
+                                    setToast('E-Mail-Adresse ungültig.');
+                                    return;
+                                }
+                                if (!isValidPassword(pass)) {
+                                    setToast(
+                                        'Passwort muss mindestens 6 Zeichen lang sein.',
+                                    );
+                                    return;
+                                }
+                                if (pass !== passConfirm) {
+                                    setToast(
+                                        'Passwörter stimmen nicht überein.',
+                                    );
+                                    return;
+                                }
+                                signUp(email, pass, username).catch(
+                                    (e: any) => {
+                                        setToast(
+                                            'Registrierung fehlgeschlagen.',
+                                        );
+                                        console.error('Signup Error:', e);
+                                    },
+                                );
+                            } else {
+                                login(email, pass).catch((e: any) => {
+                                    setToast(
+                                        'E-Mail oder Passwort ist falsch.',
+                                    );
+                                });
+                            }
+                        }}
+                    >
+                        <Text style={styles.buttonText}>
+                            {isRegistering ? 'SIGN UP' : 'LOGIN'}
+                        </Text>
+                    </Pressable>
+                </View>
+
+                <View style={styles.footer}>
+                    {!isRegistering ? (
+                        <>
+                            <Pressable
+                                style={styles.guestButton}
+                                onPress={guest}
                             >
-                                GUEST LOGIN
+                                <Text
+                                    style={{
+                                        color: buttonColor,
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    GUEST LOGIN
+                                </Text>
+                            </Pressable>
+                            <Text style={{ color: textColor2 }}>
+                                Noch keinen Account?
+                                <Text
+                                    onPress={() => setIsRegistering(true)}
+                                    style={{
+                                        color: buttonColor,
+                                        fontWeight: 'bold',
+                                    }}
+                                >
+                                    {'  '}
+                                    SIGN UP
+                                </Text>
                             </Text>
-                        </Pressable>
+                        </>
+                    ) : (
                         <Text style={{ color: textColor2 }}>
-                            Noch keinen Account?
+                            Hast du schon einen Acount?
                             <Text
-                                onPress={() => setIsRegistering(true)}
+                                onPress={() => setIsRegistering(false)}
                                 style={{
                                     color: buttonColor,
                                     fontWeight: 'bold',
                                 }}
                             >
                                 {'  '}
-                                SIGN UP
+                                LOGIN
                             </Text>
                         </Text>
-                    </>
-                ) : (
-                    <Text style={{ color: textColor2 }}>
-                        Hast du schon einen Acount?
-                        <Text
-                            onPress={() => setIsRegistering(false)}
-                            style={{
-                                color: buttonColor,
-                                fontWeight: 'bold',
-                            }}
-                        >
-                            {'  '}
-                            LOGIN
-                        </Text>
-                    </Text>
-                )}
-            </View>
+                    )}
+                </View>
             </ScrollView>
 
             {toast && (
@@ -272,7 +282,7 @@ export default function AuthScreen() {
                 </View>
             )}
 
-            <TutorialIntroDialog
+            {/* <TutorialIntroDialog
                 visible={showTutorialDialog}
                 onAccept={handleStartTutorial}
                 onDecline={handleDeclineTutorial}
@@ -281,7 +291,7 @@ export default function AuthScreen() {
             <TutorialScreen
                 visible={showTutorialScreen}
                 onClose={handleCloseTutorial}
-            />
+            /> */}
         </KeyboardAvoidingView>
     );
 }
@@ -390,7 +400,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     passwordInputContainer: {
-        flexDirection: 'row', 
+        flexDirection: 'row',
         borderWidth: 1,
         borderRadius: 12,
         borderColor: colors.green.detailA,
@@ -416,5 +426,4 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colors.background.background,
     },
-
 });

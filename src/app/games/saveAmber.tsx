@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     getDocs,
@@ -8,10 +7,11 @@ import {
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
+import { HouseholdService } from '../../services/households/householdService';
 
 export default async function saveAmber(amount: number) {
     const db = getFirestore();
-    const currentHousehold = await AsyncStorage.getItem('@currentHousehold');
+    const currentHousehold = await HouseholdService.getCurrentHouseholdId();
 
     if (!currentHousehold) {
         throw new Error('Kein aktueller Haushalt gefunden');
