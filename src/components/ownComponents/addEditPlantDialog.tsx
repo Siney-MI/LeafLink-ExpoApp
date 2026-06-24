@@ -525,43 +525,43 @@ export default function AddEditPlantDialog({
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                            userHouseholdIDs
+                                                userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                      (idAndName) => (
-                                                          <SelectItem
-                                                              key={idAndName.id}
-                                                              label={
-                                                                  idAndName.name
-                                                              }
-                                                              value={
-                                                                  idAndName.id
-                                                              }
-                                                              style={
-                                                                  styles.selectItem
-                                                              }
-                                                          />
-                                                      ),
-                                                  )
+                                                    (idAndName) => (
+                                                        <SelectItem
+                                                            key={idAndName.id}
+                                                            label={
+                                                                idAndName.name
+                                                            }
+                                                            value={
+                                                                idAndName.id
+                                                            }
+                                                            style={
+                                                                styles.selectItem
+                                                            }
+                                                        />
+                                                    ),
+                                                )
                                                 : userHouseholdIDs?.map(
-                                                      (userHouseholdID) => (
-                                                          <>
-                                                              <SelectItem
-                                                                  key={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  label={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  value={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  style={
-                                                                      styles.selectItem
-                                                                  }
-                                                              />
-                                                          </>
-                                                      ),
-                                                  )}
+                                                    (userHouseholdID) => (
+                                                        <>
+                                                            <SelectItem
+                                                                key={
+                                                                    userHouseholdID
+                                                                }
+                                                                label={
+                                                                    userHouseholdID
+                                                                }
+                                                                value={
+                                                                    userHouseholdID
+                                                                }
+                                                                style={
+                                                                    styles.selectItem
+                                                                }
+                                                            />
+                                                        </>
+                                                    ),
+                                                )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
