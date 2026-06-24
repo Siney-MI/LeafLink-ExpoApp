@@ -13,6 +13,7 @@ import {
 } from '@react-native-firebase/firestore';
 
 import { KnownPlant } from '@/database/types/KnownPlants';
+import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -23,11 +24,16 @@ import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
 import { Progress, ProgressFilledTrack } from '../../components/ui/progress';
 import { Spinner } from '../../components/ui/spinner';
+import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { Plant } from '../../database/types/Plants';
-import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
+import calculatePlantAge, {
+    calculateLastFertilised,
+    calculateLastRepotted,
+    calculateLastWatered,
+} from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
 
 export default function PlantScreen() {
@@ -53,7 +59,12 @@ export default function PlantScreen() {
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
 
     // Detail-Tabs
-    const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>('care')
+    const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>(
+        'care',
+    );
+    const [showImage, setShowImage] = useState(false);
+    const toggleSwitch = () => setShowImage((previousState) => !previousState);
+    const [showFlowerImage, setShowFlowerImage] = useState(false);
 
     const db = getFirestore();
 
@@ -109,7 +120,7 @@ export default function PlantScreen() {
             updateDaysSinceWatering();
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
-            loadKnownPlant()
+            loadKnownPlant();
             //loadImageUrls();
         }
     }, [plant]);
@@ -302,9 +313,15 @@ export default function PlantScreen() {
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
-
                 {/* Buttons (Edit und Delete) */}
-                <View style={{ width: '100%', flexDirection: 'row', alignContent: 'space-between', justifyContent: 'space-between' }}>
+                <View
+                    style={{
+                        width: '100%',
+                        flexDirection: 'row',
+                        alignContent: 'space-between',
+                        justifyContent: 'space-between',
+                    }}
+                >
                     {/* Edit-Button */}
                     <View>
                         <Link
@@ -330,8 +347,46 @@ export default function PlantScreen() {
                         </Link>
                     </View>
 
+                    {/* Tamagotchi - Image Switch */}
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 5,
+                        }}
+                    >
+                        <Pressable onPress={toggleSwitch}>
+                            <Icons.flower.Lib
+                                name={Icons.flower.name}
+                                size={20}
+                                color={colors.background.white}
+                            />
+                        </Pressable>
+                        <Switch
+                            trackColor={{
+                                false: colors.error.error50,
+                                true: colors.green.lightGreen,
+                            }}
+                            thumbColor={
+                                showImage
+                                    ? colors.green.success700
+                                    : colors.error.error100
+                            }
+                            ios_backgroundColor="#3e3e3e"
+                            onValueChange={toggleSwitch}
+                            value={showImage}
+                        />
+                        <Pressable onPress={toggleSwitch}>
+                            <Icons.image.Lib
+                                name={Icons.image.name}
+                                size={20}
+                                color={colors.background.white}
+                            />
+                        </Pressable>
+                    </View>
+
                     {/* Delete-Button */}
-                    <View >
+                    <View>
                         <Pressable
                             style={styles.deleteBtn}
                             onPress={() => setShowDeleteDialog(true)}
@@ -345,8 +400,64 @@ export default function PlantScreen() {
                     </View>
                 </View>
 
-                {/* Tamagotchi */}
-                {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                {/* Image or Tamagotchi */}
+                {showImage ? (
+                    plant.cloudinaryFlowerURL ? (
+                        <View>
+                            {showFlowerImage ? (
+                                <Pressable
+                                    onPress={() => setShowFlowerImage(false)}
+                                >
+                                    <Image
+                                        style={styles.image}
+                                        source={plant.cloudinaryFlowerURL}
+                                        placeholder="Plant Image"
+                                        contentFit="cover"
+                                    />
+                                </Pressable>
+                            ) : (
+                                <Pressable
+                                    onPress={() => setShowFlowerImage(true)}
+                                >
+                                    <Image
+                                        style={styles.image}
+                                        source={plant.cloudinaryLeafURL}
+                                        placeholder="Plant Image"
+                                        contentFit="cover"
+                                    />
+                                </Pressable>
+                            )}
+
+                            {/* Punkte */}
+                            <View style={styles.dotContainer}>
+                                <View
+                                    style={[
+                                        styles.dot,
+                                        !showFlowerImage && styles.dotActive,
+                                    ]}
+                                />
+                                <View
+                                    style={[
+                                        styles.dot,
+                                        showFlowerImage && styles.dotActive,
+                                    ]}
+                                />
+                            </View>
+                        </View>
+                    ) : (
+                        <Image
+                            style={styles.image}
+                            source={plant.cloudinaryLeafURL}
+                            placeholder="Plant Image"
+                            contentFit="cover"
+                        />
+                    )
+                ) : (
+                    <>
+                        {/* Tamagotchi */}
+                        {plant?.tamagotchi && <Tamagotchi plant={plant} />}
+                    </>
+                )}
 
                 {/* Titel */}
                 <Heading size="xl" style={styles.plantName}>
@@ -361,31 +472,31 @@ export default function PlantScreen() {
                     {plant.Name}
                 </Text>
                 <View style={styles.levelBadge}>
-                    <Text style={styles.levelText}>
-                        LVL {plant.Level}
-                    </Text>
+                    <Text style={styles.levelText}>LVL {plant.Level}</Text>
                 </View>
             </View>
 
             {/* Status-Leiste */}
             <View style={styles.actionCard}>
-
                 {/* Health-Bar */}
-                <View >
+                <View>
                     <View>
-                        <Text>Leben</Text>
+                        <View style={{ flexDirection: 'row' }}>
+                            <Icons.heart.Lib
+                                name={Icons.heart.name}
+                                size={17}
+                                color={colors.error.red}
+                            />
+                            <Text> Leben</Text>
+                        </View>
                         <Progress
-                            value={
-                                plant
-                                    ? (plant.Health /
-                                        10) *
-                                    100
-                                    : 0
-                            }
+                            value={plant ? (plant.Health / 10) * 100 : 0}
                             className="h-2 w-full rounded-full bg-red-100"
                             orientation="horizontal"
                         >
-                            <ProgressFilledTrack style={styles.progressFillHealth} />
+                            <ProgressFilledTrack
+                                style={styles.progressFillHealth}
+                            />
                         </Progress>
                         <Text></Text>
                     </View>
@@ -406,15 +517,17 @@ export default function PlantScreen() {
                             value={
                                 daysSinceWatering !== undefined
                                     ? ((plant.Days_until_watering -
-                                        daysSinceWatering) /
-                                        plant.Days_until_watering) *
-                                    100
+                                          daysSinceWatering) /
+                                          plant.Days_until_watering) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-blue-100"
                             orientation="horizontal"
                         >
-                            <ProgressFilledTrack style={styles.progressFillWater} />
+                            <ProgressFilledTrack
+                                style={styles.progressFillWater}
+                            />
                         </Progress>
                         <Text></Text>
                     </View>
@@ -435,9 +548,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceFertilising !== undefined
                                     ? ((plant.Days_until_fertilising -
-                                        daysSinceFertilising) /
-                                        plant.Days_until_fertilising) *
-                                    100
+                                          daysSinceFertilising) /
+                                          plant.Days_until_fertilising) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-green-100"
@@ -454,7 +567,6 @@ export default function PlantScreen() {
 
             {/* Interaktionen */}
             <View style={styles.interactContainer}>
-
                 {/* Streicheln */}
                 <View>
                     <Pressable style={styles.interactButton}>
@@ -468,7 +580,7 @@ export default function PlantScreen() {
                 </View>
 
                 {/* Zum Games Screen */}
-                <View >
+                <View>
                     <Link
                         href={{
                             pathname: '/games',
@@ -477,16 +589,13 @@ export default function PlantScreen() {
                         push
                         asChild
                     >
-
                         <Pressable style={styles.interactButton}>
                             <Icons.game.Lib
                                 name={Icons.game.name}
                                 size={20}
                                 color={colors.green.success700}
                             />
-                            <Text>
-                                Spielen
-                            </Text>
+                            <Text>Spielen</Text>
                         </Pressable>
                     </Link>
                 </View>
@@ -532,7 +641,6 @@ export default function PlantScreen() {
 
             {/* Pflege-Tab */}
             {detailTab === 'care' && (
-
                 <View>
                     {/* Gießen */}
                     <View style={styles.actionCard}>
@@ -561,22 +669,26 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceWatering !== undefined
                                         ? ((plant.Days_until_watering -
-                                            daysSinceWatering) /
-                                            plant.Days_until_watering) *
-                                        100
+                                              daysSinceWatering) /
+                                              plant.Days_until_watering) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
                                 orientation="horizontal"
                             >
-                                <ProgressFilledTrack style={styles.progressFillWater} />
+                                <ProgressFilledTrack
+                                    style={styles.progressFillWater}
+                                />
                             </Progress>
                             {daysSinceWatering !== undefined &&
-                                plant.Days_until_watering - daysSinceWatering > 0 ? (
+                            plant.Days_until_watering - daysSinceWatering >
+                                0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceWatering !== undefined
-                                        ? plant.Days_until_watering - daysSinceWatering
+                                        ? plant.Days_until_watering -
+                                          daysSinceWatering
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -584,7 +696,8 @@ export default function PlantScreen() {
                                 <Text style={styles.countdownText}>
                                     Seit{' '}
                                     {daysSinceWatering !== undefined
-                                        ? daysSinceWatering - plant.Days_until_watering
+                                        ? daysSinceWatering -
+                                          plant.Days_until_watering
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -619,9 +732,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceFertilising !== undefined
                                         ? ((plant.Days_until_fertilising -
-                                            daysSinceFertilising) /
-                                            plant.Days_until_fertilising) *
-                                        100
+                                              daysSinceFertilising) /
+                                              plant.Days_until_fertilising) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -632,12 +745,14 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceFertilising !== undefined &&
-                                plant.Days_until_fertilising - daysSinceFertilising > 0 ? (
+                            plant.Days_until_fertilising -
+                                daysSinceFertilising >
+                                0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceFertilising !== undefined
                                         ? plant.Days_until_fertilising -
-                                        daysSinceFertilising
+                                          daysSinceFertilising
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -646,7 +761,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceFertilising !== undefined
                                         ? daysSinceFertilising -
-                                        plant.Days_until_fertilising
+                                          plant.Days_until_fertilising
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -681,23 +796,26 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceRepotting !== undefined
                                         ? ((plant.Days_until_repotting -
-                                            daysSinceRepotting) /
-                                            plant.Days_until_repotting) *
-                                        100
+                                              daysSinceRepotting) /
+                                              plant.Days_until_repotting) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
                                 orientation="horizontal"
                             >
-                                <ProgressFilledTrack style={styles.progressFillRepot} />
+                                <ProgressFilledTrack
+                                    style={styles.progressFillRepot}
+                                />
                             </Progress>
                             {daysSinceRepotting !== undefined &&
-                                plant.Days_until_repotting - daysSinceRepotting > 0 ? (
+                            plant.Days_until_repotting - daysSinceRepotting >
+                                0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceRepotting !== undefined
                                         ? plant.Days_until_repotting -
-                                        daysSinceRepotting
+                                          daysSinceRepotting
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -706,7 +824,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceRepotting !== undefined
                                         ? daysSinceRepotting -
-                                        plant.Days_until_repotting
+                                          plant.Days_until_repotting
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -720,26 +838,35 @@ export default function PlantScreen() {
             {detailTab === 'infos' && knownPlant && (
                 <View style={styles.speciesInfoContainer}>
                     <Heading style={styles.speciesHeading}>
-                        {knownPlant.species} ({knownPlant.colloquial_german_name})
+                        {knownPlant.species} (
+                        {knownPlant.colloquial_german_name})
                     </Heading>
                     <Text style={styles.speciesDescription}>
                         {knownPlant.common_species_information}
                     </Text>
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Pflege-Level</Text>
-                        <Text style={styles.infoValue}>{knownPlant.care_level}</Text>
+                        <Text style={styles.infoValue}>
+                            {knownPlant.care_level}
+                        </Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Raumposition</Text>
-                        <Text style={styles.infoValue}>{knownPlant.room_position}</Text>
+                        <Text style={styles.infoValue}>
+                            {knownPlant.room_position}
+                        </Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Pflanzenerde</Text>
-                        <Text style={styles.infoValue}>{knownPlant.soil_type}</Text>
+                        <Text style={styles.infoValue}>
+                            {knownPlant.soil_type}
+                        </Text>
                     </View>
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Luftfeuchtigkeit</Text>
-                        <Text style={styles.infoValue}>{knownPlant.humidity_level}</Text>
+                        <Text style={styles.infoValue}>
+                            {knownPlant.humidity_level}
+                        </Text>
                     </View>
                 </View>
             )}
@@ -750,7 +877,6 @@ export default function PlantScreen() {
                     <View style={styles.actionCard}>
                         <Text>Alles Gesund</Text>
                     </View>
-
                 </View>
             )}
 
@@ -763,7 +889,9 @@ export default function PlantScreen() {
                         color={colors.text.main}
                     />
                     <Text>Alter</Text>
-                    <Text style={{ fontSize: 15 }}>{calculatePlantAge(plant)} Tage</Text>
+                    <Text style={{ fontSize: 15 }}>
+                        {calculatePlantAge(plant)} Tage
+                    </Text>
                 </View>
                 <View style={styles.infoCard}>
                     <Icons.droplet.Lib
@@ -772,7 +900,9 @@ export default function PlantScreen() {
                         color={colors.text.main}
                     />
                     <Text>Gegossen</Text>
-                    <Text style={{ fontSize: 15 }}>vor {calculateLastWatered(plant)} Tage</Text>
+                    <Text style={{ fontSize: 15 }}>
+                        vor {calculateLastWatered(plant)} Tage
+                    </Text>
                 </View>
                 <View style={styles.infoCard}>
                     <Icons.apple.Lib
@@ -781,7 +911,9 @@ export default function PlantScreen() {
                         color={colors.text.main}
                     />
                     <Text>Gedüngt</Text>
-                    <Text style={{ fontSize: 15 }}>vor {calculateLastFertilised(plant)} Tage</Text>
+                    <Text style={{ fontSize: 15 }}>
+                        vor {calculateLastFertilised(plant)} Tage
+                    </Text>
                 </View>
                 <View style={styles.infoCard}>
                     <Icons.pot.Lib
@@ -790,10 +922,11 @@ export default function PlantScreen() {
                         color={colors.text.main}
                     />
                     <Text>Umgetopft</Text>
-                    <Text style={{ fontSize: 15 }}>vor {calculateLastRepotted(plant)} Tage</Text>
+                    <Text style={{ fontSize: 15 }}>
+                        vor {calculateLastRepotted(plant)} Tage
+                    </Text>
                 </View>
             </View>
-
         </ScrollView>
     );
 }
@@ -843,11 +976,35 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: 'bold',
     },
+    image: {
+        width: 200, // match preferredItemWidth exactly
+        height: 200, // explicit height — this is what was missing
+        borderRadius: 12, // optional, matches the card feel
+        backgroundColor: '#0553',
+    },
+    dotContainer: {
+        flexDirection: 'row',
+        gap: 4,
+        marginTop: 6,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    dot: {
+        width: 5,
+        height: 5,
+        borderRadius: 2.5,
+        backgroundColor: colors.text.blueGray, // Inaktiver Punkt
+    },
+    dotActive: {
+        backgroundColor: colors.green.success700, // Aktiver Punkt
+        width: 6,
+        height: 6,
+    },
 
     // Interaktion Sektion
     interactContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-evenly'
+        justifyContent: 'space-evenly',
     },
     interactButton: {
         alignItems: 'center',
@@ -922,7 +1079,7 @@ const styles = StyleSheet.create({
         borderTopColor: '#F2F4F5',
     },
     infoLabel: {
-        fontSize: 12, 
+        fontSize: 12,
         color: colors.text.secondary,
         fontWeight: '500',
         marginBottom: 2,
@@ -970,7 +1127,6 @@ const styles = StyleSheet.create({
         alignContent: 'flex-start',
         justifyContent: 'space-between',
         rowGap: 10,
-
     },
     infoCard: {
         padding: 10,
@@ -978,7 +1134,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background.white,
         minWidth: 120,
         borderWidth: 1,
-        borderRadius: 20
+        borderRadius: 20,
     },
 
     // Buttons (
@@ -1026,8 +1182,6 @@ const styles = StyleSheet.create({
     repottBtn: {
         backgroundColor: colors.orange.orange,
     },
-
-
 
     // Progressbars & Countdown
     countdownText: {

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     doc,
@@ -16,7 +15,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -37,13 +36,14 @@ import {
     SelectTrigger,
 } from '../../components/ui/select';
 
+import { router } from 'expo-router';
 import { Spinner } from '../../components/ui/spinner';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
-import { router } from 'expo-router';
-
+import { HouseholdService } from '../../services/households/householdService';
+import { NotificationService } from '../../services/notifications/notificationService';
 
 export default function PlantsScreen() {
     // const params = useLocalSearchParams<{ plantId: string }>();
@@ -62,9 +62,8 @@ export default function PlantsScreen() {
         number | null
     >(null);
 
-     const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
-        number | null
-    >(null);
+    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] =
+        useState<number | null>(null);
 
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
@@ -83,9 +82,9 @@ export default function PlantsScreen() {
             (h) => h.householdId === selectedHouseholdId,
         );
         if (selectedHousehold) {
-            await AsyncStorage.setItem(
-                '@currentHousehold',
+            await HouseholdService.saveHouseholdLocally(
                 selectedHousehold.householdId,
+                selectedHousehold.name,
             );
             setCurrentHousehold(selectedHousehold);
         }
@@ -134,6 +133,7 @@ export default function PlantsScreen() {
                 })) as Plant[];
 
                 setAllPlants(docs);
+                NotificationService.syncPlantNotifications(docs);
                 setLoading(false);
             },
             (error) => {
@@ -156,14 +156,6 @@ export default function PlantsScreen() {
                 const data = snapshot.data();
                 const householdIds: string[] = data?.households || [];
                 const currentId: string = data?.currentHousehold;
-
-                await AsyncStorage.setItem(
-                    '@userHouseholds',
-                    JSON.stringify(householdIds),
-                );
-                if (currentId) {
-                    await AsyncStorage.setItem('@currentHousehold', currentId);
-                }
 
                 const fetchedHouseholds = await Promise.all(
                     // hier noch mal call für picker
@@ -241,15 +233,21 @@ export default function PlantsScreen() {
 
         if (filterDaysUntilFertilizing !== null) {
             result = result.filter(
-                (plant) => plant.Days_until_fertilising <= filterDaysUntilFertilizing,
+                (plant) =>
+                    plant.Days_until_fertilising <= filterDaysUntilFertilizing,
             );
         }
-
 
         // hier weitere filter einfügen :)
 
         return result;
-    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering, filterDaysUntilFertilizing]);
+    }, [
+        allPlants,
+        searchText,
+        filterAlive,
+        filterDaysUntilWatering,
+        filterDaysUntilFertilizing,
+    ]);
 
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -265,23 +263,23 @@ export default function PlantsScreen() {
             {/* Header*/}
             <View style={styles.headerWrapper}>
                 <View style={styles.searchRow}>
-                <View style={styles.searchbar}>
-                    <SearchBarPlants onSearchTextChange={setSearchText} />
+                    <View style={styles.searchbar}>
+                        <SearchBarPlants onSearchTextChange={setSearchText} />
+                    </View>
+
+                    <Pressable
+                        style={[styles.filterButton]}
+                        onPress={() => setShowFilterDrawer(true)}
+                    >
+                        <Icons.filter.Lib
+                            name={Icons.filter.name}
+                            size={24}
+                            color={colors.green.success700}
+                        />
+                    </Pressable>
                 </View>
 
-                <Pressable
-                style={[styles.filterButton]}
-                onPress={() => setShowFilterDrawer(true)}
-                >
-                <Icons.filter.Lib 
-                    name={Icons.filter.name} 
-                    size={24}
-                    color={colors.green.success700} 
-                    />
-            </Pressable>
-                </View>
-
-            {/* Haushalts-Auswahl*/}
+                {/* Haushalts-Auswahl*/}
                 <View style={styles.actionRow}>
                     {userHouseholds.length > 1 ? (
                         <View style={styles.gluestackSelectWrapper}>
@@ -299,10 +297,10 @@ export default function PlantsScreen() {
                                         value={currentHousehold?.name}
                                         style={styles.selectInputText}
                                     />
-                                        <Icons.triangle.Lib 
-                                        name={Icons.triangle.name} 
+                                    <Icons.triangle.Lib
+                                        name={Icons.triangle.name}
                                         size={24}
-                                        color={colors.green.success700} 
+                                        color={colors.green.success700}
                                     />
                                 </SelectTrigger>
                                 <SelectPortal>
@@ -323,7 +321,7 @@ export default function PlantsScreen() {
                             </Select>
                         </View>
                     ) : (
-                        <View style={ styles.singleHouseholdWrapper }>
+                        <View style={styles.singleHouseholdWrapper}>
                             <ThemedText
                                 style={styles.householdName}
                                 numberOfLines={1}
@@ -334,22 +332,23 @@ export default function PlantsScreen() {
                         </View>
                     )}
 
-                    <TouchableOpacity 
+                    <TouchableOpacity
                         style={styles.addPlantButton}
                         onPress={() => router.navigate('/camera')}
                     >
                         <Icons.plusCircle.Lib
-                        name={Icons.plusCircle.name}
-                        size={18}
-                        color={colors.green.success300}
+                            name={Icons.plusCircle.name}
+                            size={18}
+                            color={colors.green.success300}
                         />
-                        <Text style={styles.addPlantButtonText}>Pflanze hinzufügen</Text>
+                        <Text style={styles.addPlantButtonText}>
+                            Pflanze hinzufügen
+                        </Text>
                     </TouchableOpacity>
                 </View>
-                </View>
+            </View>
 
-
-                <FlatList
+            <FlatList
                 style={{ flex: 1 }}
                 contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={filteredPlants}
@@ -364,7 +363,7 @@ export default function PlantsScreen() {
                 }
             />
 
-                {/* Filter liegen jetzt in plantDrawer damits übersichtlicher ist :)*/}
+            {/* Filter liegen jetzt in plantDrawer damits übersichtlicher ist :)*/}
             <PlantFilterDrawer
                 isOpen={showFilterDrawer} // isOpen steuert ob drawer sichtbar ist
                 onClose={() => setShowFilterDrawer(false)} // wird aufgerugen wenn drawer geschlossen wird durch den Button oder außerhalb klicken
@@ -383,7 +382,6 @@ export default function PlantsScreen() {
                 }}
                 userId={user?.uid || 'unknown_user'}
             />
-        
         </ThemedView>
     );
 }
@@ -395,7 +393,7 @@ const styles = StyleSheet.create({
         paddingBottom: 8,
     },
 
-     searchRow: {
+    searchRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -403,7 +401,7 @@ const styles = StyleSheet.create({
         marginTop: 12,
         marginBottom: 8,
     },
-      searchbar: {
+    searchbar: {
         flex: 1,
         paddingRight: 4,
     },
@@ -458,7 +456,7 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: colors.green.success700,
     },
-    
+
     householdName: {
         fontSize: 14,
         color: colors.text.main,
@@ -485,5 +483,4 @@ const styles = StyleSheet.create({
         marginTop: 40,
         color: colors.text.secondary,
     },
-    
 });

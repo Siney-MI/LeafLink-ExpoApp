@@ -40,11 +40,11 @@ import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 import { runOnJS } from "react-native-reanimated";
 
 interface CustomizeTamagotchiProps {
-    plantId?: string,
+    plantId?: string;
     uriLeaf?: string;
     uriFlower?: string;
     name: string;
-    nickName: string,
+    nickName: string;
     description: string;
     species: string;
     roomPosition: string;
@@ -55,27 +55,24 @@ interface CustomizeTamagotchiProps {
     lightReq: number;
 }
 
-export default function CustomizeTamagotchi(
-    {
-        plantId,
-        uriLeaf,
-        uriFlower,
-        name,
-        nickName,
-        description,
-        species,
-        roomPosition,
-        householdId,
-        waterDays,
-        fertDays,
-        repotDays,
-        lightReq
-    }: CustomizeTamagotchiProps
-) {
-
+export default function CustomizeTamagotchi({
+    plantId,
+    uriLeaf,
+    uriFlower,
+    name,
+    nickName,
+    description,
+    species,
+    roomPosition,
+    householdId,
+    waterDays,
+    fertDays,
+    repotDays,
+    lightReq,
+}: CustomizeTamagotchiProps) {
     const insets = useSafeAreaInsets();
 
-    const navigation = useNavigation()
+    const navigation = useNavigation();
 
     const db = getFirestore();
 
@@ -95,7 +92,6 @@ export default function CustomizeTamagotchi(
         saturate(saturation),
         contrast(currentContrast),
     );
-
 
     const [vaseIndex, setVaseIndex] = useState<number>(0);
 
@@ -143,7 +139,6 @@ export default function CustomizeTamagotchi(
         //console.log('Neuer Mund Index: ' + newIndex);
     }
 
-
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
         setHatIndex(index);
@@ -156,7 +151,6 @@ export default function CustomizeTamagotchi(
         //console.log('Neuer Brillen Index: ' + newIndex);
     }
 
-
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
     async function uploadImages(): Promise<{
         cloudinaryLeafURL: string;
@@ -164,10 +158,8 @@ export default function CustomizeTamagotchi(
     }> {
         // laedt beide bilder gleichzeitig hoch,
         // falls uriFlower undefined ist -> gibt an der 2. stelle automatisch einen leeren string zurueck
-        const [cloudinaryLeafURL, cloudinaryFlowerURL] = await uploadMultipleImages([
-            uriLeaf,
-            uriFlower,
-        ]);
+        const [cloudinaryLeafURL, cloudinaryFlowerURL] =
+            await uploadMultipleImages([uriLeaf, uriFlower]);
 
         return { cloudinaryLeafURL, cloudinaryFlowerURL };
     }
@@ -254,9 +246,7 @@ export default function CustomizeTamagotchi(
         // show loading-indicator
         setShowLoadingIndicator(true);
 
-        setloadingIndicatorText(
-            'Deine Pflanze wird aktualisiert',
-        );
+        setloadingIndicatorText('Deine Pflanze wird aktualisiert');
 
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
@@ -284,9 +274,8 @@ export default function CustomizeTamagotchi(
     }
             }
             if (plantId) {
-                await PlantService.updatePlant(plantId, updates)
+                await PlantService.updatePlant(plantId, updates);
             }
-
 
             // hide loading-indicator
             setShowLoadingIndicator(false);
@@ -302,7 +291,7 @@ export default function CustomizeTamagotchi(
                 ],
             );
             console.log('Pflanze bearbeitet: ' + (nickName || name));
-            navigation.dispatch(StackActions.pop(2)) // im Stack zwei zurückgehen
+            navigation.dispatch(StackActions.pop(2)); // im Stack zwei zurückgehen
         } catch (error) {
             setShowLoadingIndicator(false);
             Alert.alert(
@@ -324,18 +313,52 @@ export default function CustomizeTamagotchi(
     const renderContent = () => {
         if (activeTab === 'Vase') {
             return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.optionsScroll}
+                >
                     {/* Vase 0 */}
-                    <Pressable onPress={() => handleChangeVase(0)} style={[styles.optionCard, vaseIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[0].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeVase(0)}
+                        style={[
+                            styles.optionCard,
+                            vaseIndex === 0 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.vases[0].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Vase 1 */}
-                    <Pressable onPress={() => handleChangeVase(1)} style={[styles.optionCard, vaseIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[1].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeVase(1)}
+                        style={[
+                            styles.optionCard,
+                            vaseIndex === 1 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.vases[1].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Vase 2 */}
-                    <Pressable onPress={() => handleChangeVase(2)} style={[styles.optionCard, vaseIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.vases[2].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeVase(2)}
+                        style={[
+                            styles.optionCard,
+                            vaseIndex === 2 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.vases[2].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                 </ScrollView>
             );
@@ -343,26 +366,80 @@ export default function CustomizeTamagotchi(
 
         if (activeTab === 'Pflanze') {
             return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.optionsScroll}
+                >
                     {/* Bonsai */}
-                    <Pressable onPress={() => handleChangePlant(0)} style={[styles.optionCard, plantIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[0].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangePlant(0)}
+                        style={[
+                            styles.optionCard,
+                            plantIndex === 0 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.plants[0].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Monsterra */}
-                    <Pressable onPress={() => handleChangePlant(1)} style={[styles.optionCard, plantIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[1].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangePlant(1)}
+                        style={[
+                            styles.optionCard,
+                            plantIndex === 1 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.plants[1].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Grass */}
-                    <Pressable onPress={() => handleChangePlant(2)} style={[styles.optionCard, plantIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[2].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangePlant(2)}
+                        style={[
+                            styles.optionCard,
+                            plantIndex === 2 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.plants[2].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Kaktus */}
-                    <Pressable onPress={() => handleChangePlant(3)} style={[styles.optionCard, plantIndex === 3 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[3].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangePlant(3)}
+                        style={[
+                            styles.optionCard,
+                            plantIndex === 3 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.plants[3].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Kartoffel */}
-                    <Pressable onPress={() => handleChangePlant(4)} style={[styles.optionCard, plantIndex === 4 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.plants[4].uri }} style={styles.previewImage} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangePlant(4)}
+                        style={[
+                            styles.optionCard,
+                            plantIndex === 4 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.plants[4].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
                     </Pressable>
                 </ScrollView>
             );
@@ -370,32 +447,90 @@ export default function CustomizeTamagotchi(
 
         if (activeTab === 'Augen') {
             return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.optionsScroll}
+                >
                     {/* Augen 0 */}
-                    <Pressable onPress={() => handleChangeEyes(0)} style={[styles.optionCard, eyesIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[0].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeEyes(0)}
+                        style={[
+                            styles.optionCard,
+                            eyesIndex === 0 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.eyes[0].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Augen 1 */}
-                    <Pressable onPress={() => handleChangeEyes(1)} style={[styles.optionCard, eyesIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeEyes(1)}
+                        style={[
+                            styles.optionCard,
+                            eyesIndex === 1 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.eyes[1].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Augen 2 */}
-                    <Pressable onPress={() => handleChangeEyes(2)} style={[styles.optionCard, eyesIndex === 2 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.eyes[2].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeEyes(2)}
+                        style={[
+                            styles.optionCard,
+                            eyesIndex === 2 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.eyes[2].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
                     </Pressable>
                 </ScrollView>
             );
         }
         if (activeTab === 'Mund') {
             return (
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.optionsScroll}
+                >
                     {/* Mund 0 */}
-                    <Pressable onPress={() => handleChangeMouth(0)} style={[styles.optionCard, mouthIndex === 0 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.mouths[0].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeMouth(0)}
+                        style={[
+                            styles.optionCard,
+                            mouthIndex === 0 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.mouths[0].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
                     </Pressable>
                     {/* Mund 1 */}
-                    <Pressable onPress={() => handleChangeMouth(1)} style={[styles.optionCard, mouthIndex === 1 && styles.optionCardActive]}>
-                        <Image source={{ uri: TAMAGOTCHI_ASSETS.mouths[1].uri }} style={styles.previewImageLarge} contentFit="contain" />
+                    <Pressable
+                        onPress={() => handleChangeMouth(1)}
+                        style={[
+                            styles.optionCard,
+                            mouthIndex === 1 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.mouths[1].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
                     </Pressable>
                 </ScrollView>
             );
@@ -404,13 +539,22 @@ export default function CustomizeTamagotchi(
         if (activeTab === 'Accessoires') {
             return (
                 <View style={{ flex: 1, gap: 15 }}>
-
                     {/* HÜTE */}
                     <View>
                         <Text style={styles.sectionTitle}>HUT</Text>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.optionsScroll}
+                        >
                             {/* Kein Hut */}
-                            <Pressable onPress={() => handleChangeHat(0)} style={[styles.optionCard, hatIndex === 0 && styles.optionCardActive]}>
+                            <Pressable
+                                onPress={() => handleChangeHat(0)}
+                                style={[
+                                    styles.optionCard,
+                                    hatIndex === 0 && styles.optionCardActive,
+                                ]}
+                            >
                                 <Icons.block.Lib
                                     name="block"
                                     size={30}
@@ -418,40 +562,88 @@ export default function CustomizeTamagotchi(
                                 />
                             </Pressable>
                             {/* Hut 1 */}
-                            <Pressable onPress={() => handleChangeHat(1)} style={[styles.optionCard, hatIndex === 1 && styles.optionCardActive]}>
-                                <Image source={{ uri: TAMAGOTCHI_ASSETS.hats[1].uri }} style={styles.previewImage} contentFit="contain" />
+                            <Pressable
+                                onPress={() => handleChangeHat(1)}
+                                style={[
+                                    styles.optionCard,
+                                    hatIndex === 1 && styles.optionCardActive,
+                                ]}
+                            >
+                                <Image
+                                    source={{
+                                        uri: TAMAGOTCHI_ASSETS.hats[1].uri,
+                                    }}
+                                    style={styles.previewImage}
+                                    contentFit="contain"
+                                />
                             </Pressable>
 
-
                             <View style={styles.itemWrapper}>
-                                <View style={[styles.optionCard, styles.optionCardLocked]}>
-                                    <Icons.block.Lib name="lock" size={24} color={colors.text.blueGray} />
+                                <View
+                                    style={[
+                                        styles.optionCard,
+                                        styles.optionCardLocked,
+                                    ]}
+                                >
+                                    <Icons.block.Lib
+                                        name="lock"
+                                        size={24}
+                                        color={colors.text.blueGray}
+                                    />
                                 </View>
                                 <Text style={styles.priceText}>???</Text>
                             </View>
 
                             <View style={styles.itemWrapper}>
-                                <View style={[styles.optionCard, styles.optionCardLocked]}>
-                                    <Icons.lock.Lib name="lock" size={24} color={colors.text.blueGray} />
+                                <View
+                                    style={[
+                                        styles.optionCard,
+                                        styles.optionCardLocked,
+                                    ]}
+                                >
+                                    <Icons.lock.Lib
+                                        name="lock"
+                                        size={24}
+                                        color={colors.text.blueGray}
+                                    />
                                 </View>
                                 <Text style={styles.priceText}>???</Text>
                             </View>
                             <View style={styles.itemWrapper}>
-                                <View style={[styles.optionCard, styles.optionCardLocked]}>
-                                    <Icons.lock.Lib name="lock" size={24} color={colors.text.blueGray} />
+                                <View
+                                    style={[
+                                        styles.optionCard,
+                                        styles.optionCardLocked,
+                                    ]}
+                                >
+                                    <Icons.lock.Lib
+                                        name="lock"
+                                        size={24}
+                                        color={colors.text.blueGray}
+                                    />
                                 </View>
                                 <Text style={styles.priceText}>???</Text>
                             </View>
-
                         </ScrollView>
                     </View>
 
                     {/* BRILLEN */}
                     <View>
                         <Text style={styles.sectionTitle}>BRILLE</Text>
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionsScroll}>
+                        <ScrollView
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={styles.optionsScroll}
+                        >
                             {/* Keine Brille */}
-                            <Pressable onPress={() => handleChangeGlasses(0)} style={[styles.optionCard, glassesIndex === 0 && styles.optionCardActive]}>
+                            <Pressable
+                                onPress={() => handleChangeGlasses(0)}
+                                style={[
+                                    styles.optionCard,
+                                    glassesIndex === 0 &&
+                                        styles.optionCardActive,
+                                ]}
+                            >
                                 <Icons.block.Lib
                                     name="block"
                                     size={30}
@@ -459,38 +651,78 @@ export default function CustomizeTamagotchi(
                                 />
                             </Pressable>
                             {/* Brille 1 */}
-                            <Pressable onPress={() => handleChangeGlasses(1)} style={[styles.optionCard, glassesIndex === 1 && styles.optionCardActive]}>
-                                <Image source={{ uri: TAMAGOTCHI_ASSETS.glasses[1].uri }} style={styles.previewImage} contentFit="contain" />
+                            <Pressable
+                                onPress={() => handleChangeGlasses(1)}
+                                style={[
+                                    styles.optionCard,
+                                    glassesIndex === 1 &&
+                                        styles.optionCardActive,
+                                ]}
+                            >
+                                <Image
+                                    source={{
+                                        uri: TAMAGOTCHI_ASSETS.glasses[1].uri,
+                                    }}
+                                    style={styles.previewImage}
+                                    contentFit="contain"
+                                />
                             </Pressable>
                             {/* Brille 2 */}
-                            <Pressable onPress={() => handleChangeGlasses(2)} style={[styles.optionCard, glassesIndex === 2 && styles.optionCardActive]}>
-                                <Image source={{ uri: TAMAGOTCHI_ASSETS.glasses[2].uri }} style={styles.previewImage} contentFit="contain" />
+                            <Pressable
+                                onPress={() => handleChangeGlasses(2)}
+                                style={[
+                                    styles.optionCard,
+                                    glassesIndex === 2 &&
+                                        styles.optionCardActive,
+                                ]}
+                            >
+                                <Image
+                                    source={{
+                                        uri: TAMAGOTCHI_ASSETS.glasses[2].uri,
+                                    }}
+                                    style={styles.previewImage}
+                                    contentFit="contain"
+                                />
                             </Pressable>
 
                             <View style={styles.itemWrapper}>
-                                <View style={[styles.optionCard, styles.optionCardLocked]}>
-                                    <Icons.block.Lib name="lock" size={24} color={colors.text.blueGray} />
+                                <View
+                                    style={[
+                                        styles.optionCard,
+                                        styles.optionCardLocked,
+                                    ]}
+                                >
+                                    <Icons.block.Lib
+                                        name="lock"
+                                        size={24}
+                                        color={colors.text.blueGray}
+                                    />
                                 </View>
                                 <Text style={styles.priceText}>???</Text>
                             </View>
 
                             <View style={styles.itemWrapper}>
-                                <View style={[styles.optionCard, styles.optionCardLocked]}>
-                                    <Icons.block.Lib name="lock" size={24} color={colors.text.blueGray} />
+                                <View
+                                    style={[
+                                        styles.optionCard,
+                                        styles.optionCardLocked,
+                                    ]}
+                                >
+                                    <Icons.block.Lib
+                                        name="lock"
+                                        size={24}
+                                        color={colors.text.blueGray}
+                                    />
                                 </View>
                                 <Text style={styles.priceText}>???</Text>
                             </View>
-
                         </ScrollView>
                     </View>
                 </View>
             );
         }
         return null;
-
     };
-
-
 
     return (
         <View style={styles.container}>
@@ -575,14 +807,18 @@ export default function CustomizeTamagotchi(
                 </View>
             </View>
 
-            <View style={[styles.menuContainer, { paddingBottom: insets.bottom }]}>
+            <View
+                style={[styles.menuContainer, { paddingBottom: insets.bottom }]}
+            >
                 <View style={{ paddingBottom: 10 }}>
-                    <TamagotchiTabs activeTab={activeTab} setActiveTab={setActiveTab} />
+                    <TamagotchiTabs
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
+                    />
                 </View>
 
-
                 <ScrollView
-                    key={activeTab} //damit nur beim aktiven tab gescrollt wird 
+                    key={activeTab} //damit nur beim aktiven tab gescrollt wird
                     style={styles.contentScrollArea}
                     contentContainerStyle={{ paddingBottom: 40 }}
                     showsVerticalScrollIndicator={false}
@@ -593,14 +829,23 @@ export default function CustomizeTamagotchi(
 
                 {/* Speichern-Button */}
                 <View style={styles.bottomButtons}>
-                    <Pressable style={styles.saveBtn} onPress={plantId ? () => updatePlant() : () => savePlant(false)}>
+                    <Pressable
+                        style={styles.saveBtn}
+                        onPress={
+                            plantId
+                                ? () => updatePlant()
+                                : () => savePlant(false)
+                        }
+                    >
                         <Icons.save.Lib
                             name="save"
                             size={22}
                             color={colors.background.white}
                         />
 
-                        <Text style={styles.saveBtnText}>{nickName || name || 'Pflanze'} speichern</Text>
+                        <Text style={styles.saveBtnText}>
+                            {nickName || name || 'Pflanze'} speichern
+                        </Text>
                     </Pressable>
                 </View>
             </View>
@@ -687,7 +932,7 @@ const styles = StyleSheet.create({
     optionCardLocked: {
         backgroundColor: colors.blue.pastelBlue,
         borderColor: colors.blue.greyBlue,
-        borderStyle: 'dashed', // Gestrichelter Rand 
+        borderStyle: 'dashed', // Gestrichelter Rand
     },
     priceText: {
         fontSize: 10,
@@ -704,12 +949,11 @@ const styles = StyleSheet.create({
     },
     previewImage: {
         width: 50,
-        height: 50
+        height: 50,
     },
     previewImageLarge: {
         width: 100,
-        height: 100
-
+        height: 100,
     },
 
     bottomButtons: {

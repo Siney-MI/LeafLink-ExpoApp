@@ -11,7 +11,13 @@ interface TabItemProps {
     onPress: () => void;
 }
 
-const TabItem = ({ title, IconComponent, iconName, isActive, onPress }: TabItemProps) => (
+const TabItem = ({
+    title,
+    IconComponent,
+    iconName,
+    isActive,
+    onPress,
+}: TabItemProps) => (
     <Pressable
         onPress={onPress}
         style={[styles.tabItem, isActive && styles.tabItemActive]}
@@ -32,7 +38,10 @@ interface TamagotchiTabsProps {
     setActiveTab: (tab: string) => void;
 }
 
-export const TamagotchiTabs = ({ activeTab, setActiveTab }: TamagotchiTabsProps) => {
+export const TamagotchiTabs = ({
+    activeTab,
+    setActiveTab,
+}: TamagotchiTabsProps) => {
     return (
         <ScrollView
             horizontal
