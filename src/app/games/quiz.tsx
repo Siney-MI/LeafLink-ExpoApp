@@ -34,7 +34,7 @@ type AnswerOption = {
 export default function MillionaireScreen(
     tamagotchi: React.JSX.Element | null,
 ) {
-     const insets = useSafeAreaInsets();
+    const insets = useSafeAreaInsets();
     const [questions, setQuestions] = useState<QuestionItem[]>([]);
     const [questionsTier2, setQuestionsTier2] = useState<QuestionItem[]>([]);
     const [questionsTier3, setQuestionsTier3] = useState<QuestionItem[]>([]);
@@ -175,10 +175,9 @@ export default function MillionaireScreen(
     };
 
     return (
-        <ThemedView style={[
-                            styles.container,
-                            { marginBottom: insets.bottom + 10 },
-                        ]}>
+        <ThemedView
+            style={[styles.container, { marginBottom: insets.bottom + 10 }]}
+        >
             <Text style={styles.title}>Wer wird Millionär</Text>
 
             <View style={styles.imageContainer}>

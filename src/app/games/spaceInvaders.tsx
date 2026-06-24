@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
     Dimensions,
@@ -9,13 +9,13 @@ import {
     StyleSheet,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import saveAmber from './saveAmber';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-/* const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255;  */// Dynamischer Bodenabstand basierend auf Bildschirmgröße
+/* const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255;  */ // Dynamischer Bodenabstand basierend auf Bildschirmgröße
 
 const assets = {
     cannon: require('../../../assets/images/spaceInvaders/cannon.png'),
@@ -40,11 +40,19 @@ const Player = ({ x, y, ...panHandlers }: { x: number; y: number }) => (
 );
 
 // Lebenspunkte
-const LifeIndicator = ({ lives, bottomMargin }: { lives: number, bottomMargin: number }) => (
-    <View style={[
-            styles.livesContainer, 
-            { top: SCREEN_HEIGHT - bottomMargin + 50 }
-        ]}>
+const LifeIndicator = ({
+    lives,
+    bottomMargin,
+}: {
+    lives: number;
+    bottomMargin: number;
+}) => (
+    <View
+        style={[
+            styles.livesContainer,
+            { top: SCREEN_HEIGHT - bottomMargin + 50 },
+        ]}
+    >
         {Array.from({ length: 10 }).map((_, i) => (
             <View
                 key={i}
@@ -81,6 +89,7 @@ const UpgradeModal = ({
     visible,
     upgrades,
     onSelectUpgrade,
+    earnedAmber,
 }: {
     visible: boolean;
     upgrades: {
@@ -94,6 +103,7 @@ const UpgradeModal = ({
         name: string;
         effect: () => void;
     }) => void;
+    earnedAmber: number;
 }) => (
     <Modal
         visible={visible}
@@ -105,6 +115,9 @@ const UpgradeModal = ({
             <ThemedView style={styles.upgradeModalContent}>
                 <ThemedText style={styles.upgradeTitle}>
                     Wähle ein Upgrade
+                </ThemedText>
+                <ThemedText style={styles.earnedAmberText}>
+                    +{earnedAmber} Bernstein verdient!
                 </ThemedText>
                 <View style={styles.upgradesContainer}>
                     {upgrades.map((upgrade, index) => (
@@ -130,49 +143,58 @@ const UpgradeModal = ({
 const GameOverModal = ({
     visible,
     onRestart,
-    onBackToGames,
+    totalEarnedAmber,
 }: {
     visible: boolean;
     onRestart: () => void;
-    onBackToGames: () => void;
-}) => (
-    <Modal
-        visible={visible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => {}}
-    >
-        <ThemedView style={styles.modalContainer}>
-            <ThemedView style={styles.modalContent}>
-                <ThemedText style={styles.gameOverText}>GAME OVER</ThemedText>
+    totalEarnedAmber: number;
+}) => {
+    const router = useRouter();
 
-                <View style={styles.buttonContainer}>
-                    <Pressable onPress={onRestart} style={styles.restartButton}>
-                        <ThemedText style={styles.buttonText}>
-                            Neustart
-                        </ThemedText>
-                    </Pressable>
+    return (
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={() => {}}
+        >
+            <ThemedView style={styles.modalContainer}>
+                <ThemedView style={styles.modalContent}>
+                    <ThemedText style={styles.gameOverText}>
+                        GAME OVER
+                    </ThemedText>
+                    <ThemedText style={styles.totalAmberText}>
+                        In dieser Runde verdient: {totalEarnedAmber} Bernstein
+                    </ThemedText>
 
-                    <Link href="/games" asChild>
+                    <View style={styles.buttonContainer}>
                         <Pressable
-                            onPress={onBackToGames}
+                            onPress={onRestart}
+                            style={styles.restartButton}
+                        >
+                            <ThemedText style={styles.buttonText}>
+                                Neustart
+                            </ThemedText>
+                        </Pressable>
+
+                        <Pressable
+                            onPress={() => router.back()}
                             style={styles.backButton}
                         >
                             <ThemedText style={styles.buttonText}>
                                 Zurück zur Übersicht
                             </ThemedText>
                         </Pressable>
-                    </Link>
-                </View>
+                    </View>
+                </ThemedView>
             </ThemedView>
-        </ThemedView>
-    </Modal>
-);
+        </Modal>
+    );
+};
 
 export default function SpaceInvadersScreen() {
-
-     const insets = useSafeAreaInsets();
-     const BOTTOM_MARGIN = (SCREEN_HEIGHT * 0.255) + insets.bottom;
+    const insets = useSafeAreaInsets();
+    const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255 + insets.bottom;
 
     // Position des Spielers (Tamagotchi)
     const [playerPosition, setPlayerPosition] = useState({
@@ -222,11 +244,52 @@ export default function SpaceInvadersScreen() {
     >([]);
     const [spawnLevel, setSpawnLevel] = useState<number>(0);
     const [isPaused, setIsPaused] = useState<boolean>(false);
+    const [earnedAmberThisRound, setEarnedAmberThisRound] = useState(0);
+
+    const [moveLeft, setMoveLeft] = useState(false);
+    const [moveRight, setMoveRight] = useState(false);
+
+    // 👇 useEffect für kontinuierliche Bewegung
+    useEffect(() => {
+        const moveInterval = setInterval(() => {
+            if (moveLeft) {
+                setPlayerPosition((prev) => ({
+                    ...prev,
+                    x: Math.max(0, prev.x - 5),
+                }));
+            } else if (moveRight) {
+                setPlayerPosition((prev) => ({
+                    ...prev,
+                    x: Math.min(SCREEN_WIDTH - 50, prev.x + 5),
+                }));
+            }
+        }, 16);
+
+        return () => clearInterval(moveInterval);
+    }, [moveLeft, moveRight]);
+
+    // 👇 Handler für Touch-Steuerung
+    const handleScreenPress = (event: any) => {
+        const { locationX } = event.nativeEvent;
+        const halfScreen = SCREEN_WIDTH / 2;
+
+        if (locationX < halfScreen) {
+            setMoveLeft(true);
+            setMoveRight(false);
+        } else {
+            setMoveRight(true);
+            setMoveLeft(false);
+        }
+    };
+
+    const handleScreenRelease = () => {
+        setMoveLeft(false);
+        setMoveRight(false);
+    };
 
     const freezeRemainingTimeRef = useRef<number>(0);
     const freezeEndTimeRef = useRef<number>(0);
     const requiredKillsRef = useRef<number>(5);
-
 
     useEffect(() => {
         requiredKillsRef.current = requiredKills;
@@ -449,7 +512,12 @@ export default function SpaceInvadersScreen() {
                     setRequiredKills(newRequiredKills);
                     setProgress(0);
                     setSpawnLevel((prev) => prev + 1);
+
+                    setEarnedAmberThisRound(newLevel);
                     openUpgradeModal();
+
+                    awardAmberForLevel(newLevel);
+
                     return newLevel;
                 });
                 return 0;
@@ -533,6 +601,7 @@ export default function SpaceInvadersScreen() {
         setIsPaused(false);
         freezeEndTimeRef.current = 0;
         freezeRemainingTimeRef.current = 0;
+        setEarnedAmberThisRound(0);
         resumeGame();
     };
 
@@ -864,9 +933,16 @@ export default function SpaceInvadersScreen() {
         };
     }, [meteorites]);
 
+    const awardAmberForLevel = async (newLevel: number) => {
+        try {
+            await saveAmber(newLevel);
+        } catch (error) {
+            console.error('Fehler beim Speichern der Bernsteine:', error);
+        }
+    };
+
     return (
-        <ThemedView style={[styles.container
-        ]}>
+        <ThemedView style={[styles.container]}>
             {/* Fortschrittsleiste */}
             <ProgressBar progress={progress} requiredKills={requiredKills} />
             <ThemedText style={styles.debugText}>
@@ -874,7 +950,12 @@ export default function SpaceInvadersScreen() {
                 Kills
             </ThemedText>
             {/* spielerfigur mit Touch-Steuerung */}
-            <View style={styles.gameArea}>
+            <View
+                style={styles.gameArea}
+                onStartShouldSetResponder={() => true}
+                onResponderStart={handleScreenPress}
+                onResponderRelease={handleScreenRelease}
+            >
                 <Player
                     x={playerPosition.x}
                     y={playerPosition.y}
@@ -889,7 +970,7 @@ export default function SpaceInvadersScreen() {
                     ]}
                 />
                 {/* Lebensanzeige */}
-                <LifeIndicator lives={lives} bottomMargin={BOTTOM_MARGIN}/>
+                <LifeIndicator lives={lives} bottomMargin={BOTTOM_MARGIN} />
 
                 {/* Explosions-Effekte */}
                 {explosions.map((explosion, index) => (
@@ -935,12 +1016,13 @@ export default function SpaceInvadersScreen() {
                 visible={showUpgradeModal}
                 upgrades={availableUpgrades}
                 onSelectUpgrade={handleSelectUpgrade}
+                earnedAmber={earnedAmberThisRound}
             />
 
             <GameOverModal
                 visible={gameOver}
                 onRestart={restartGame}
-                onBackToGames={() => {}}
+                totalEarnedAmber={earnedAmberThisRound}
             />
         </ThemedView>
     );
@@ -1003,7 +1085,7 @@ const styles = StyleSheet.create({
         padding: 40,
         borderRadius: 20,
         alignItems: 'center',
-        width: '80%',
+        width: '85%',
     },
     gameOverText: {
         fontSize: 36,
@@ -1102,5 +1184,19 @@ const styles = StyleSheet.create({
         borderWidth: 2,
         borderColor: '#32B4F4',
         zIndex: 10, // Über den Meteoriten rendern
+    },
+    earnedAmberText: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.green.success300,
+        marginBottom: 15,
+        textAlign: 'center',
+    },
+    totalAmberText: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.green.success300,
+        marginBottom: 20,
+        textAlign: 'center',
     },
 });

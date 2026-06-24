@@ -44,7 +44,7 @@ export default function GamesScreen() {
     const [loading, setLoading] = useState(true);
     const [bernstein, setBernstein] = useState(0);
 
-     const insets = useSafeAreaInsets();
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         setLoading(true);
@@ -184,7 +184,9 @@ export default function GamesScreen() {
     }
 
     return (
-        <ThemedView style={[styles.container,   { marginBottom: insets.bottom + 5 }]}>
+        <ThemedView
+            style={[styles.container, { marginBottom: insets.bottom + 5 }]}
+        >
             <View style={styles.content}>
                 {/* Header */}
 
@@ -290,7 +292,7 @@ export default function GamesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background.background
+        backgroundColor: colors.background.background,
     },
     content: {
         flex: 1,
