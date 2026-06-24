@@ -1,4 +1,4 @@
-import { doc, getFirestore, setDoc } from '@react-native-firebase/firestore';
+import { doc, getDoc, getFirestore, setDoc } from '@react-native-firebase/firestore';
 
 const db = getFirestore();
 
@@ -19,6 +19,19 @@ export const UserService = {
             throw error;
         }
     },
+
+    async getUserProfile(uid: string) {
+        try {
+            const userDoc = await getDoc(doc(db, 'users', uid));
+            if (userDoc.exists()) {
+                return userDoc.data();
+            }
+            return null;
+        } catch (error) {
+            console.error('Fehler beim Laden des User-Profils:', error);
+            throw error;
+        }
+    }
 
     // eventuell später mehr kram, so updateprofile() und sowas
 };

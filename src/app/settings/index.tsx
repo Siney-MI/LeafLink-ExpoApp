@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { CreateHouseholdModal } from '../../components/ownComponents/createHouseHoldDialog';
 import { JoinHouseholdModal } from '../../components/ownComponents/joinHouseHoldDialog';
@@ -8,14 +8,37 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import HouseholdsScreen from '../households';
+import { UserService } from '../../services/users/userService';
 
 export default function SettingScreen() {
-    const { logout } = useAuth();
+    const { logout, user } = useAuth();
     const [showHouseholds, setShowHouseholds] = useState(false);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const [showCreateHouseholdModal, setShowCreateHouseholdModal] =
         useState(false);
-    const { user } = useAuth();
+
+        const [username, setUsername] = useState('Hi Gärtner');
+
+
+        useEffect(() => {
+        const fetchUsername = async () => {
+            if (user?.uid) {
+                try {
+                    const userData = await UserService.getUserProfile(user.uid);
+                    if (userData && userData.username) {
+                        setUsername(userData.username);
+                    } else {
+                        setUsername('Gärtner'); // Fallback
+                    }
+                } catch (error) {
+                    console.error('Konnte Usernamen nicht laden:', error);
+                    setUsername('Gärtner');
+                }
+            }
+        };
+
+        fetchUsername();
+    }, [user]);
 
     if (showHouseholds) {
         return <HouseholdsScreen onBack={() => setShowHouseholds(false)} />;
@@ -61,7 +84,7 @@ export default function SettingScreen() {
                         <View style={styles.profileInfo}>
                             <View style={styles.nameRow}>
                                 <ThemedText style={styles.userName}>
-                                    Test User
+                                    {username}
                                 </ThemedText>
                                 <Icons.penToSquare.Lib
                                     name="pen-to-square"
