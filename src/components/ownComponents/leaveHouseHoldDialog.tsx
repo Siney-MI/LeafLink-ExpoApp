@@ -258,6 +258,7 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
 
             const houseDoc = querySnapshot.docs[0];
             const houseData = houseDoc.data() as Household;
+            let deletedHousehold = false;
 
             if (houseData.members.length <= 1) {
                 const alertResult = await new Promise((resolve) => {
@@ -279,7 +280,8 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                     return;
                 }
                 await deleteDoc(doc(db, 'houses', houseDoc.id));
-                deletePlantsForHousehold(oldHouseholdId);
+                await deletePlantsForHousehold(oldHouseholdId);
+                deletedHousehold = true;
             } else if (houseData.owner === userId) {
                 // Fall mehr als ein Mitglied und man ist owner
                 const newOwnerId = houseData.members.find(
@@ -294,11 +296,13 @@ export const LeaveHouseholdModal = ({ isVisible, onClose, userId }: Props) => {
                 }
             }
 
-            await setDoc(
-                doc(db, 'houses', houseDoc.id),
-                { members: FieldValue.arrayRemove(userId) },
-                { merge: true },
-            );
+            if (!deletedHousehold) {
+                await setDoc(
+                    doc(db, 'houses', houseDoc.id),
+                    { members: FieldValue.arrayRemove(userId) },
+                    { merge: true },
+                );
+            }
 
             const remainingLocalHouseholds =
                 await removeLocalHouseholdById(oldHouseholdId);

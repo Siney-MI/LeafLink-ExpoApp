@@ -338,6 +338,20 @@ export default function CustomizeTamagotchi({
                             contentFit="contain"
                         />
                     </Pressable>
+
+                    <Pressable
+                        onPress={() => handleChangeVase(3)}
+                        style={[
+                            styles.optionCard,
+                            vaseIndex === 3 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.vases[3].uri }}
+                            style={styles.previewImage}
+                            contentFit="contain"
+                        />
+                    </Pressable>
                 </ScrollView>
             );
         }
@@ -472,6 +486,20 @@ export default function CustomizeTamagotchi({
                             contentFit="contain"
                         />
                     </Pressable>
+
+                    <Pressable
+                        onPress={() => handleChangeEyes(3)}
+                        style={[
+                            styles.optionCard,
+                            eyesIndex === 3 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.eyes[3].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
+                    </Pressable>
                 </ScrollView>
             );
         }
@@ -506,6 +534,20 @@ export default function CustomizeTamagotchi({
                     >
                         <Image
                             source={{ uri: TAMAGOTCHI_ASSETS.mouths[1].uri }}
+                            style={styles.previewImageLarge}
+                            contentFit="contain"
+                        />
+                    </Pressable>
+
+                    <Pressable
+                        onPress={() => handleChangeMouth(2)}
+                        style={[
+                            styles.optionCard,
+                            mouthIndex === 2 && styles.optionCardActive,
+                        ]}
+                    >
+                        <Image
+                            source={{ uri: TAMAGOTCHI_ASSETS.mouths[2].uri }}
                             style={styles.previewImageLarge}
                             contentFit="contain"
                         />

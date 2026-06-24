@@ -9,22 +9,26 @@ export const TAMAGOTCHI_ASSETS = {
         {
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584647/Vase3_pkxz11.png',
         },
+
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782174897/Pot4_n0whpb.png',
+        },
     ],
     plants: [
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779565554/bonsai_ehnve4.png',
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782175284/bonsai_animated_gru2uf.gif',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584598/monsterra_jaca2h.png',
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782175285/monstera_animated_vgzezp.gif',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586392/grass_senksm.png',
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782175290/grass_animated_m1qsb9.gif',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779586391/kaktus_uehe00.png',
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782175284/kaktus_animated_to8tga.gif',
         },
         {
-            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584617/Kartoffel_wkdui9.png',
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782175283/kartoffel_animated_wt5p2z.gif',
         },
     ],
     eyes: [
@@ -37,6 +41,9 @@ export const TAMAGOTCHI_ASSETS = {
         {
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584688/eyes3_f2ceki.png',
         },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782174963/eyes4_kxznhv.png',
+        },
     ],
     mouths: [
         {
@@ -44,6 +51,9 @@ export const TAMAGOTCHI_ASSETS = {
         },
         {
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1779584419/mouth2_jltgen.png',
+        },
+        {
+            uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782174928/mouth3_m12ycn.png',
         },
     ],
     hats: [
