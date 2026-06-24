@@ -38,7 +38,6 @@ import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/Tamago
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 
 import { runOnJS } from "react-native-reanimated";
-import { PlantService } from '../../services/plants/plantService';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
