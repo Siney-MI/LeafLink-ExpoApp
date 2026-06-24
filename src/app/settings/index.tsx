@@ -2,43 +2,48 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { CreateHouseholdModal } from '../../components/ownComponents/createHouseHoldDialog';
 import { JoinHouseholdModal } from '../../components/ownComponents/joinHouseHoldDialog';
+import { LeaveHouseholdModal } from '../../components/ownComponents/leaveHouseHoldDialog';
+import { UserManagementDialog } from '../../components/ownComponents/userManagementDialog';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
-import HouseholdsScreen from '../households';
 import { UserService } from '../../services/users/userService';
+import HouseholdsScreen from '../households';
 
 export default function SettingScreen() {
-    const { logout, user } = useAuth();
+    const { user, logout } = useAuth();
     const [showHouseholds, setShowHouseholds] = useState(false);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const [showCreateHouseholdModal, setShowCreateHouseholdModal] =
         useState(false);
+    const [showLeaveHouseholdModal, setShowLeaveHouseholdModal] =
+        useState(false);
+    const [showUserManagementModal, setShowUserManagementModal] =
+        useState(false);
+    const [userName, setUserName] = useState('Laden...');
 
-        const [username, setUsername] = useState('Hi Gärtner');
-
-
-        useEffect(() => {
-        const fetchUsername = async () => {
+    // username aus firestore laden
+    useEffect(() => {
+        const loadName = async () => {
             if (user?.uid) {
                 try {
-                    const userData = await UserService.getUserProfile(user.uid);
-                    if (userData && userData.username) {
-                        setUsername(userData.username);
+                    const profile = await UserService.getUserProfile(user.uid);
+                    if (profile?.username) {
+                        setUserName(profile.username);
                     } else {
-                        setUsername('Gärtner'); // Fallback
+                        setUserName('User');
                     }
                 } catch (error) {
-                    console.error('Konnte Usernamen nicht laden:', error);
-                    setUsername('Gärtner');
+                    console.error('Fehler beim Laden des Namens:', error);
+                    setUserName('User');
                 }
             }
         };
 
-        fetchUsername();
-    }, [user]);
+        loadName();
+    }, [user, showUserManagementModal]); // Lädt neu, wenn das Modal geschlossen wird
 
     if (showHouseholds) {
         return <HouseholdsScreen onBack={() => setShowHouseholds(false)} />;
@@ -84,14 +89,21 @@ export default function SettingScreen() {
                         <View style={styles.profileInfo}>
                             <View style={styles.nameRow}>
                                 <ThemedText style={styles.userName}>
-                                    {username}
+                                    {userName}
                                 </ThemedText>
-                                <Icons.penToSquare.Lib
-                                    name="pen-to-square"
-                                    size={16}
-                                    color={colors.text.secondary}
-                                    style={{ marginLeft: 8 }}
-                                />
+                                {/* Edit Button macht das Modal sichtbar */}
+                                <Pressable
+                                    onPress={() =>
+                                        setShowUserManagementModal(true)
+                                    }
+                                    style={styles.editButton}
+                                >
+                                    <Icons.penToSquare.Lib
+                                        name="pen-to-square"
+                                        size={16}
+                                        color={colors.text.secondary}
+                                    />
+                                </Pressable>
                             </View>
                             <ThemedText style={styles.memberSince}>
                                 Mitglied seit 14.5.2026
@@ -155,6 +167,28 @@ export default function SettingScreen() {
                                 Erstellen
                             </ThemedText>
                         </Pressable>
+
+                        <Pressable
+                            style={[
+                                styles.smallActionBtn,
+                                { backgroundColor: colors.green.success700 },
+                            ]}
+                            onPress={() => setShowLeaveHouseholdModal(true)}
+                        >
+                            <Icons.plus.Lib
+                                name="plus"
+                                size={16}
+                                color={colors.background.white}
+                            />
+                            <ThemedText
+                                style={[
+                                    styles.smallActionBtnText,
+                                    { color: colors.background.white },
+                                ]}
+                            >
+                                Verlassen
+                            </ThemedText>
+                        </Pressable>
                     </View>
                 </View>
 
@@ -202,6 +236,18 @@ export default function SettingScreen() {
             <CreateHouseholdModal
                 isVisible={showCreateHouseholdModal}
                 onClose={() => setShowCreateHouseholdModal(false)}
+                userId={user?.uid || ''}
+            />
+
+            <LeaveHouseholdModal
+                isVisible={showLeaveHouseholdModal}
+                onClose={() => setShowLeaveHouseholdModal(false)}
+                userId={user?.uid}
+            />
+
+            <UserManagementDialog
+                isVisible={showUserManagementModal}
+                onClose={() => setShowUserManagementModal(false)}
                 userId={user?.uid || ''}
             />
         </ThemedView>
@@ -259,6 +305,10 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.text.main,
+    },
+    editButton: {
+        padding: 8,
+        marginLeft: 4,
     },
     memberSince: {
         fontSize: 14,

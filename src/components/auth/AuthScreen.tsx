@@ -13,8 +13,6 @@ import {
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
-import { TutorialIntroDialog } from '../ownComponents/tutorial/TutorialIntroDialog';
-import { TutorialScreen } from '../ownComponents/tutorial/TutorialScreen';
 
 export default function AuthScreen() {
     const { login, guest, signUp } = useAuth();
@@ -25,7 +23,7 @@ export default function AuthScreen() {
     const [passConfirm, setPassConfirm] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
-    const [showTutorialDialog, setShowTutorialDialog] = useState(true);
+    const [showTutorialDialog, setShowTutorialDialog] = useState(false); // false für testing
     const [showTutorialScreen, setShowTutorialScreen] = useState(false);
     // const [showToast, setShowToast] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -284,7 +282,7 @@ export default function AuthScreen() {
                 </View>
             )}
 
-            <TutorialIntroDialog
+            {/* <TutorialIntroDialog
                 visible={showTutorialDialog}
                 onAccept={handleStartTutorial}
                 onDecline={handleDeclineTutorial}
@@ -293,7 +291,7 @@ export default function AuthScreen() {
             <TutorialScreen
                 visible={showTutorialScreen}
                 onClose={handleCloseTutorial}
-            />
+            /> */}
         </KeyboardAvoidingView>
     );
 }

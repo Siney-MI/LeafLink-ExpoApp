@@ -19,6 +19,7 @@ export type Plant = {
     nickName: string;
     Room_position: string;
     Species: string;
+    disease: string;
     householdId: string;
     cloudinaryFlowerURL: string;
     cloudinaryLeafURL: string;

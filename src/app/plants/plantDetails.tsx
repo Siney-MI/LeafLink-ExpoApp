@@ -8,6 +8,7 @@ import {
     onSnapshot,
     query,
     serverTimestamp,
+    Timestamp,
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
@@ -19,6 +20,7 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { DeletePlantDialog } from '../../components/ownComponents/plants/deletePlantDialog';
+import { RevivePlantDialog } from '../../components/ownComponents/plants/revivePlantDialog';
 import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -28,19 +30,21 @@ import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
-import calculatePlantAge, {
-    calculateLastFertilised,
-    calculateLastRepotted,
-    calculateLastWatered,
-} from '../../utils/calculatePlantInfos';
+import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
+import { PlantService } from '../../services/plants/plantService';
+import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
+import { waterPlantById } from '../../utils/waterPlant';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
 
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
+    const [knownDisease, setKnownDisease] = useState<KnownDisease>();
+
     const [loading, setLoading] = useState(true);
 
     // Attribute der Pflanze
@@ -57,6 +61,8 @@ export default function PlantScreen() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
+    const [showReviveDialog, setShowReviveDialog] = useState<boolean>(false);
+
 
     // Detail-Tabs
     const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>(
@@ -121,9 +127,11 @@ export default function PlantScreen() {
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
             loadKnownPlant();
+            loadKnownDisease();
             //loadImageUrls();
         }
     }, [plant]);
+
 
     // watering
     function updateDaysSinceWatering() {
@@ -183,14 +191,28 @@ export default function PlantScreen() {
     }
 
     async function loadKnownPlant() {
-        if (!plant) {
+        if (!plant || !plant.Species) {
             return;
         }
-        const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
-        if (!knownPlantDoc) {
+        try {
+            const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
+            if (knownPlantDoc) {
+                setKnownPlant(knownPlantDoc);
+            }
+        } catch (error) {
+            console.log('Konnte knownPlant nicht laden:', error);
+        }
+    }
+
+    async function loadKnownDisease() {
+        if (!plant || plant.disease === '') {
             return;
         }
-        setKnownPlant(knownPlantDoc);
+        const knownDiseaseDoc = await KnownDiseaseService.getKnownDiseaseByName(plant.disease);
+        if (!knownDiseaseDoc) {
+            return;
+        }
+        setKnownDisease(knownDiseaseDoc)
     }
 
     // update field "Watered_last" in firestore
@@ -200,10 +222,9 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_watered: serverTimestamp(),
-        });
+
+        await waterPlantById(plant);
+
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
@@ -283,6 +304,22 @@ export default function PlantScreen() {
         }
     }
 
+    async function revivePlant(reviveItem: boolean) {
+        if (reviveItem) {
+            try {
+                if (plant) {
+                    await PlantService.updatePlant(plant.id, { Health: 5, Alive: true, Last_watered: Timestamp.now() });
+                    setShowReviveDialog(false);
+
+                }
+            } catch (error) {
+                console.error('Failed to revive plant:', error);
+            }
+        } else {
+            setShowReviveDialog(false);
+        }
+    }
+
     // loading
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -306,6 +343,9 @@ export default function PlantScreen() {
 
             {/* Delete-Dialog */}
             {showDeleteDialog && <DeletePlantDialog onClose={deletePlant} />}
+
+            {/* Revive-Dialog */}
+            {showReviveDialog && <RevivePlantDialog onClose={revivePlant} />}
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
@@ -513,9 +553,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceWatering !== undefined
                                     ? ((plant.Days_until_watering -
-                                        daysSinceWatering) /
-                                        plant.Days_until_watering) *
-                                    100
+                                          daysSinceWatering) /
+                                          plant.Days_until_watering) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-blue-100"
@@ -544,9 +584,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceFertilising !== undefined
                                     ? ((plant.Days_until_fertilising -
-                                        daysSinceFertilising) /
-                                        plant.Days_until_fertilising) *
-                                    100
+                                          daysSinceFertilising) /
+                                          plant.Days_until_fertilising) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-green-100"
@@ -574,6 +614,20 @@ export default function PlantScreen() {
                         <Text>Streicheln</Text>
                     </Pressable>
                 </View>
+
+                {/* Wiederbeleben */}
+                {!plant.Alive && (
+                    <View>
+                        <Pressable style={styles.interactButton} onPress={() => setShowReviveDialog(true)}>
+                            <Icons.heartbeat.Lib
+                                name={Icons.heartbeat.name}
+                                size={20}
+                                color={colors.green.success700}
+                            />
+                            <Text>Wiederbeleben</Text>
+                        </Pressable>
+                    </View>
+                )}
 
                 {/* Zum Games Screen */}
                 <View>
@@ -665,9 +719,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceWatering !== undefined
                                         ? ((plant.Days_until_watering -
-                                            daysSinceWatering) /
-                                            plant.Days_until_watering) *
-                                        100
+                                              daysSinceWatering) /
+                                              plant.Days_until_watering) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -678,13 +732,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceWatering !== undefined &&
-                                plant.Days_until_watering - daysSinceWatering >
+                            plant.Days_until_watering - daysSinceWatering >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceWatering !== undefined
                                         ? plant.Days_until_watering -
-                                        daysSinceWatering
+                                          daysSinceWatering
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -693,7 +747,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceWatering !== undefined
                                         ? daysSinceWatering -
-                                        plant.Days_until_watering
+                                          plant.Days_until_watering
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -728,9 +782,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceFertilising !== undefined
                                         ? ((plant.Days_until_fertilising -
-                                            daysSinceFertilising) /
-                                            plant.Days_until_fertilising) *
-                                        100
+                                              daysSinceFertilising) /
+                                              plant.Days_until_fertilising) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -741,14 +795,14 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceFertilising !== undefined &&
-                                plant.Days_until_fertilising -
+                            plant.Days_until_fertilising -
                                 daysSinceFertilising >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceFertilising !== undefined
                                         ? plant.Days_until_fertilising -
-                                        daysSinceFertilising
+                                          daysSinceFertilising
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -757,7 +811,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceFertilising !== undefined
                                         ? daysSinceFertilising -
-                                        plant.Days_until_fertilising
+                                          plant.Days_until_fertilising
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -792,9 +846,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceRepotting !== undefined
                                         ? ((plant.Days_until_repotting -
-                                            daysSinceRepotting) /
-                                            plant.Days_until_repotting) *
-                                        100
+                                              daysSinceRepotting) /
+                                              plant.Days_until_repotting) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -805,13 +859,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceRepotting !== undefined &&
-                                plant.Days_until_repotting - daysSinceRepotting >
+                            plant.Days_until_repotting - daysSinceRepotting >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceRepotting !== undefined
                                         ? plant.Days_until_repotting -
-                                        daysSinceRepotting
+                                          daysSinceRepotting
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -820,7 +874,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceRepotting !== undefined
                                         ? daysSinceRepotting -
-                                        plant.Days_until_repotting
+                                          plant.Days_until_repotting
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -868,13 +922,62 @@ export default function PlantScreen() {
             )}
 
             {/* Krankheiten-Tab */}
-            {detailTab === 'disease' && (
-                <View>
-                    <View style={styles.actionCard}>
-                        <Text>Alles Gesund</Text>
+            {detailTab === 'disease' && knownDisease ? (
+                <View style={styles.speciesInfoContainer}>
+                    <Heading style={styles.speciesHeading}>
+                        {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                    </Heading>
+                    <Text style={styles.speciesDescription}>
+                        {knownDisease.common_disease_information}
+                    </Text>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Symptome</Text>
+                        <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Grund / Entstehung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Chemische Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
+                        <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Prävention</Text>
+                        <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
                     </View>
                 </View>
-            )}
+            ) : (
+                <View>
+                    <Heading>Pflanze ist Gesund</Heading>
+                    <Link
+                        href={{
+                            pathname: '/camera/diagnosisCameraScreen',
+                            params: {},
+                        }}
+                        push
+                        asChild>
+                        <Pressable style={styles.interactButton}>
+
+                            <Icons.stethoscope.Lib
+                                name={Icons.stethoscope.name}
+                                size={20}
+                                color={colors.error.brown}
+                            />
+                            <Text>Krankheit scannen</Text>
+                        </Pressable>
+                    </Link>
+                </View>
+            )
+            }
 
             {/* Allgemeine Infos */}
             <View style={styles.infoContainer}>

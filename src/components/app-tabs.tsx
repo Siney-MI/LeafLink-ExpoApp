@@ -14,7 +14,7 @@ export default function AppTabs() {
             indicatorColor="#E8F5E9"
             labelStyle={{ selected: { color: colors.text } }}
         >
-            <NativeTabs.Trigger name="haus">
+            <NativeTabs.Trigger name="haus" disablePopToTop>
                 <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/home.png')}
@@ -22,7 +22,7 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="camera">
+            <NativeTabs.Trigger name="camera" disablePopToTop>
                 <NativeTabs.Trigger.Label>Erkennen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/search.png')}
@@ -39,7 +39,7 @@ export default function AppTabs() {
                 {/* <FontAwesome5 name="leaf" size={24} color="black" /> */}
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="games">
+            <NativeTabs.Trigger name="games" disablePopToTop>
                 <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/controller.png')}
@@ -47,10 +47,8 @@ export default function AppTabs() {
                 />
             </NativeTabs.Trigger>
 
-            <NativeTabs.Trigger name="settings">
-                <NativeTabs.Trigger.Label>
-                    Einstellungen
-                </NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger name="settings" disablePopToTop>
+                <NativeTabs.Trigger.Label>Einstellungen</NativeTabs.Trigger.Label>
                 <NativeTabs.Trigger.Icon
                     src={require('@/assets/images/tabIcons/settings.png')}
                     renderingMode="template"
