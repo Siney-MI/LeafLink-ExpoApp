@@ -30,6 +30,7 @@ import calculatePlantAge, {
     calculateLastWatered,
     calculateLastFertilised,
 } from '../../utils/calculatePlantInfos';
+import { waterPlantById } from '../../utils/waterPlant';
 
 
 export default function HausScreen() {
@@ -109,7 +110,7 @@ export default function HausScreen() {
 
 
     useEffect(() => {
-        let unsubscribe: (() => void) | undefined;
+        let unsubscribe: (() => void);
 
         const loadPlants = async () => {
             const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
@@ -152,6 +153,12 @@ export default function HausScreen() {
     const getOverdueText = (days: number) => {
         return days === 0 ? 'Heute fällig' : `${days} Tage überfällig`;
     };
+
+    async function waterPlants(plants: Plant[]) {
+        for (let index = 0; index < plants.length; index++) {
+            await waterPlantById(plants[index])
+        }
+    }
 
     return (
         <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
@@ -257,7 +264,7 @@ export default function HausScreen() {
                     </View>
 
                     {urgentPlants.length > 0 && (
-                            <Pressable style={styles.waterAllBtn} onPress={() => {}}>
+                            <Pressable style={styles.waterAllBtn} onPress={() => {waterPlants(urgentPlants)}}>
                                 <Icons.watering.Lib
                                     name={Icons.watering.name}
                                     size={14}
