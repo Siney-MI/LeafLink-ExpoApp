@@ -1,14 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-    FieldValue,
-    collection,
-    doc,
-    getDocs,
-    getFirestore,
-    query,
-    setDoc,
-    where,
-} from '@react-native-firebase/firestore';
 import React, { useState } from 'react';
 import {
     Alert,

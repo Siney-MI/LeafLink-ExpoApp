@@ -18,6 +18,7 @@ import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 import { Amber } from '../../utils/renderTamagotchi';
 import saveAmber from './saveAmber';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type QuestionItem = DocumentData & {
     question?: string;
@@ -33,6 +34,7 @@ type AnswerOption = {
 export default function MillionaireScreen(
     tamagotchi: React.JSX.Element | null,
 ) {
+    const insets = useSafeAreaInsets();
     const [questions, setQuestions] = useState<QuestionItem[]>([]);
     const [questionsTier2, setQuestionsTier2] = useState<QuestionItem[]>([]);
     const [questionsTier3, setQuestionsTier3] = useState<QuestionItem[]>([]);
@@ -173,7 +175,9 @@ export default function MillionaireScreen(
     };
 
     return (
-        <ThemedView style={styles.container}>
+        <ThemedView
+            style={[styles.container, { marginBottom: insets.bottom + 10 }]}
+        >
             <Text style={styles.title}>Wer wird Millionär</Text>
 
             <View style={styles.imageContainer}>
