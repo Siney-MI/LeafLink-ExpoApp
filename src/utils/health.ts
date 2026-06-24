@@ -49,6 +49,12 @@ export async function updateHealth(plant: Plant): Promise<void> {
 
 export async function gainHealth(plant: Plant) {
     const currentPlantHealt = plant.Health;
+    const lastWateredD = calculateLastWatered(plant);
+
+    // Wenn die Pflanze zu früh gegeossen wurde, soll sie nicht regenerieren
+    if (lastWateredD < plant.Days_until_watering / 2) {
+        return;
+    }
 
     if (currentPlantHealt === 10) {
         return;
