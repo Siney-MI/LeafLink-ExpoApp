@@ -17,6 +17,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
@@ -42,6 +43,8 @@ export default function GamesScreen() {
     );
     const [loading, setLoading] = useState(true);
     const [bernstein, setBernstein] = useState(0);
+
+     const insets = useSafeAreaInsets();
 
     useEffect(() => {
         setLoading(true);
@@ -181,10 +184,9 @@ export default function GamesScreen() {
     }
 
     return (
-        <ThemedView style={styles.container}>
+        <ThemedView style={[styles.container,   { marginBottom: insets.bottom + 5 }]}>
             <View style={styles.content}>
                 {/* Header */}
-                <ThemedText style={styles.heading}>Games</ThemedText>
 
                 {/* Haushalts-Anzeige (wie in der Pflanzen-Seite) */}
                 {activeHousehold ? (
@@ -288,7 +290,7 @@ export default function GamesScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background.background,
+        backgroundColor: colors.background.background
     },
     content: {
         flex: 1,

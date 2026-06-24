@@ -12,9 +12,10 @@ import {
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255; // Dynamischer Bodenabstand basierend auf Bildschirmgröße
+/* const BOTTOM_MARGIN = SCREEN_HEIGHT * 0.255;  */// Dynamischer Bodenabstand basierend auf Bildschirmgröße
 
 const assets = {
     cannon: require('../../../assets/images/spaceInvaders/cannon.png'),
@@ -39,8 +40,11 @@ const Player = ({ x, y, ...panHandlers }: { x: number; y: number }) => (
 );
 
 // Lebenspunkte
-const LifeIndicator = ({ lives }: { lives: number }) => (
-    <View style={styles.livesContainer}>
+const LifeIndicator = ({ lives, bottomMargin }: { lives: number, bottomMargin: number }) => (
+    <View style={[
+            styles.livesContainer, 
+            { top: SCREEN_HEIGHT - bottomMargin + 50 }
+        ]}>
         {Array.from({ length: 10 }).map((_, i) => (
             <View
                 key={i}
@@ -166,6 +170,10 @@ const GameOverModal = ({
 );
 
 export default function SpaceInvadersScreen() {
+
+     const insets = useSafeAreaInsets();
+     const BOTTOM_MARGIN = (SCREEN_HEIGHT * 0.255) + insets.bottom;
+
     // Position des Spielers (Tamagotchi)
     const [playerPosition, setPlayerPosition] = useState({
         x: SCREEN_WIDTH / 2 - 25,
@@ -218,6 +226,7 @@ export default function SpaceInvadersScreen() {
     const freezeRemainingTimeRef = useRef<number>(0);
     const freezeEndTimeRef = useRef<number>(0);
     const requiredKillsRef = useRef<number>(5);
+
 
     useEffect(() => {
         requiredKillsRef.current = requiredKills;
@@ -856,7 +865,8 @@ export default function SpaceInvadersScreen() {
     }, [meteorites]);
 
     return (
-        <ThemedView style={styles.container}>
+        <ThemedView style={[styles.container
+        ]}>
             {/* Fortschrittsleiste */}
             <ProgressBar progress={progress} requiredKills={requiredKills} />
             <ThemedText style={styles.debugText}>
@@ -879,7 +889,7 @@ export default function SpaceInvadersScreen() {
                     ]}
                 />
                 {/* Lebensanzeige */}
-                <LifeIndicator lives={lives} />
+                <LifeIndicator lives={lives} bottomMargin={BOTTOM_MARGIN}/>
 
                 {/* Explosions-Effekte */}
                 {explosions.map((explosion, index) => (
@@ -954,7 +964,6 @@ const styles = StyleSheet.create({
     },
     livesContainer: {
         position: 'absolute',
-        top: SCREEN_HEIGHT - BOTTOM_MARGIN + 50,
         left: SCREEN_WIDTH / 2 - 150,
         flexDirection: 'row',
         gap: 10,
