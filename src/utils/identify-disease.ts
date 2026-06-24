@@ -4,7 +4,7 @@ export async function identifyDisease(
     leafImage: string,
     //flowerImage?: string,
 ): Promise<string> {
-    console.log("identifyDisease")
+    console.log('identifyDisease');
     const form = new FormData();
 
     form.append('organs', 'leaf');
@@ -27,7 +27,7 @@ export async function identifyDisease(
     const project = 'all'; // You can choose a more specific flora, see: /docs/newfloras
     const apiKey = process.env.EXPO_PUBLIC_PLANT_NET_API_KEY;
 
-    console.log("try sending data")
+    console.log('try sending data');
     try {
         const response = await fetch(
             `https://my-api.plantnet.org/v2/diseases/identify?include-related-images=false&no-reject=false&nb-results=10&lang=en&api-key=${apiKey}`,

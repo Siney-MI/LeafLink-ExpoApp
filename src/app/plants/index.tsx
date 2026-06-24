@@ -64,9 +64,8 @@ export default function PlantsScreen() {
         number | null
     >(null);
 
-    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
-        number | null
-    >(null);
+    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] =
+        useState<number | null>(null);
 
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
@@ -199,7 +198,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                    null,
+                        null,
                 );
             },
             (error) => {
@@ -216,8 +215,7 @@ export default function PlantsScreen() {
         if (!plantsUpdated && allPlants.length > 1) {
             updatePlants();
         }
-
-    }, [allPlants])
+    }, [allPlants]);
 
     const filteredPlants = useMemo(() => {
         let result = allPlants;
@@ -253,19 +251,24 @@ export default function PlantsScreen() {
         // hier weitere filter einfügen :)
 
         return result;
-    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering, filterDaysUntilFertilizing]);
-
+    }, [
+        allPlants,
+        searchText,
+        filterAlive,
+        filterDaysUntilWatering,
+        filterDaysUntilFertilizing,
+    ]);
 
     // update Plants (z.B. Health)
     async function updatePlants() {
         if (allPlants) {
-
-
             for (const plant of allPlants) {
                 try {
                     await updateHealth(plant);
                 } catch (error) {
-                    console.error(`Error while updating Health for Plant ${plant.nickName} (${plant.id})`)
+                    console.error(
+                        `Error while updating Health for Plant ${plant.nickName} (${plant.id})`,
+                    );
                 }
             }
 

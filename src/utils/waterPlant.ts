@@ -10,16 +10,12 @@ import { gainHealth } from './health';
 const db = getFirestore();
 
 export async function waterPlantById(plant: Plant) {
-
     // Last_watered updaten
     const plantRef = doc(db, 'Plants', plant.id);
     await updateDoc(plantRef, {
         Last_watered: serverTimestamp(),
     });
 
-
     // Leben updaten, wenn nötig
     await gainHealth(plant);
-
-
 }

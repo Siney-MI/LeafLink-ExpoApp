@@ -1,7 +1,10 @@
 import { Plant } from '../../database/types/Plants';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
-import { ColorMatrix, hueRotate } from 'react-native-color-matrix-image-filters';
+import {
+    ColorMatrix,
+    hueRotate,
+} from 'react-native-color-matrix-image-filters';
 
 interface TamagotchiProps {
     plant: Plant;
@@ -25,24 +28,26 @@ export function Tamagotchi({ plant }: TamagotchiProps) {
                     contentFit="contain"
                 />
 
-
-                <ColorMatrix 
+                <ColorMatrix
                     matrix={hueRotate(savedHue)}
-                    style={{ position: 'absolute', width: '100%', height: '100%' }}
-                >
-                {/* Köper*/}
-                <Image
-                    source={{
-                        uri: plant.tamagotchi.bodyUrl,
-                    }}
                     style={{
+                        position: 'absolute',
                         width: '100%',
                         height: '100%',
-                        position: 'absolute',
                     }}
-                    contentFit="contain"
-                />
-
+                >
+                    {/* Köper*/}
+                    <Image
+                        source={{
+                            uri: plant.tamagotchi.bodyUrl,
+                        }}
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                            position: 'absolute',
+                        }}
+                        contentFit="contain"
+                    />
                 </ColorMatrix>
 
                 {/* Augen*/}
@@ -98,7 +103,6 @@ export function Tamagotchi({ plant }: TamagotchiProps) {
                         contentFit="contain"
                     />
                 ) : null}
-                
             </View>
         </View>
     );

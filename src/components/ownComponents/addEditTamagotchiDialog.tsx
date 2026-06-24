@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { router, useNavigation } from 'expo-router';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -37,8 +37,7 @@ import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/Cl
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 
-import { runOnJS } from "react-native-reanimated";
-import { PlantService } from '../../services/plants/plantService';
+import { runOnJS } from 'react-native-reanimated';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
@@ -54,6 +53,13 @@ interface CustomizeTamagotchiProps {
     fertDays: number;
     repotDays: number;
     lightReq: number;
+    vaseUrl: string;
+    bodyUrl: string;
+    eyesUrl: string;
+    mouthUrl: string;
+    glassesUrl: string;
+    hatUrl: string;
+    propHueAngle: number;
 }
 
 export default function CustomizeTamagotchi({
@@ -70,6 +76,13 @@ export default function CustomizeTamagotchi({
     fertDays,
     repotDays,
     lightReq,
+    vaseUrl,
+    bodyUrl,
+    eyesUrl,
+    mouthUrl,
+    glassesUrl,
+    hatUrl,
+    propHueAngle,
 }: CustomizeTamagotchiProps) {
     const insets = useSafeAreaInsets();
 
@@ -95,60 +108,79 @@ export default function CustomizeTamagotchi({
     );
 
     const [vaseIndex, setVaseIndex] = useState<number>(0);
+    const [vaseHasChanged, setVaseHasChanged] = useState<boolean>(false);
 
     const [plantIndex, setPlantIndex] = useState<number>(0);
+    const [plantHasChanged, setPlantHasChanged] = useState<boolean>(false);
 
     const [eyesIndex, setEyesIndex] = useState<number>(0);
+    const [eyessHasChnaged, setEyesHasChanged] = useState<boolean>(false);
 
     const [mouthIndex, setMouthIndex] = useState<number>(0);
+    const [mouthHasChanged, setMouthHasChanged] = useState<boolean>(false);
 
     const [hatIndex, setHatIndex] = useState<number>(0);
+    const [hatHasChanged, setHatHasChanged] = useState<boolean>(false);
 
     const [glassesIndex, setGlassesIndex] = useState<number>(0);
-
+    const [glassesHasChanged, setGlassesHasChanged] = useState<boolean>(false);
 
     //hsl String ist z.B. so hsl(180, 100%, 50%), wir brauchen aber nur die erste zahl daher der regex quatsch
 
     const updateHueAngleJS = (hslString: string) => {
-    const match = hslString.match(/[\d.]+/); //Regex für um die allererste zusammenhängende Zahl (egal ob mit Punkt oder ohne) zu finden und auszuscheniden
-    const hueNumber = match ? parseFloat(match[0]) : 0; //wenn etwas gefunden wird -> nimm den ersten Treffer und wandle ihn von Text in float um, wenn nicht nimm 0 als Notlösung weil sonst immer App crasht lol
-    setHueAngle((hueNumber / 360) * (2 * Math.PI)); //hueNumber liegt zwischen 0 und 360 Grad, hueRotate versteht aber nur 0 bis 2 pi, daher müssen wir es umwandeln damit man überhaupt was von der pflanzi sieht
-};
+        const match = hslString.match(/[\d.]+/); //Regex für um die allererste zusammenhängende Zahl (egal ob mit Punkt oder ohne) zu finden und auszuscheniden
+        const hueNumber = match ? parseFloat(match[0]) : 0; //wenn etwas gefunden wird -> nimm den ersten Treffer und wandle ihn von Text in float um, wenn nicht nimm 0 als Notlösung weil sonst immer App crasht lol
+        setHueAngle((hueNumber / 360) * (2 * Math.PI)); //hueNumber liegt zwischen 0 und 360 Grad, hueRotate versteht aber nur 0 bis 2 pi, daher müssen wir es umwandeln damit man überhaupt was von der pflanzi sieht
+    };
 
+    useFocusEffect(() => {
+        const hueInit = async () => {
+            setHueAngle(propHueAngle);
+        };
+        hueInit();
+    });
+
+    //updateHueAngleJS(propHueAngle.toString());
 
     function handleChangeVase(index: number) {
         //console.log('Vase wechseln');
         setVaseIndex(index);
+        setVaseHasChanged(true);
         //console.log('Neuer Vase Index: ' + newIndex);
     }
 
     function handleChangePlant(index: number) {
         //console.log('Pflanze wechseln');
         setPlantIndex(index);
+        setPlantHasChanged(true);
         //console.log('Neuer Pflanzen Index: ' + newIndex);
     }
 
     function handleChangeEyes(index: number) {
         //console.log('Augen wechseln');
         setEyesIndex(index);
+        setEyesHasChanged(true);
         //console.log('Neuer Augen Index: ' + newIndex);
     }
 
     function handleChangeMouth(index: number) {
         //console.log('Mund wechseln');
         setMouthIndex(index);
+        setMouthHasChanged(true);
         //console.log('Neuer Mund Index: ' + newIndex);
     }
 
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
         setHatIndex(index);
+        setHatHasChanged(true);
         //console.log('Neuer Hut Index: ' + newIndex);
     }
 
     function handleChangeGlasses(index: number) {
         //console.log('Brille wechseln');
         setGlassesIndex(index);
+        setGlassesHasChanged(true);
         //console.log('Neuer Brillen Index: ' + newIndex);
     }
 
@@ -207,7 +239,7 @@ export default function CustomizeTamagotchi({
                     mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
                     hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
                     glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
-                    hueAngle: hueAngle
+                    hueAngle: hueAngle,
                 },
             });
 
@@ -252,6 +284,28 @@ export default function CustomizeTamagotchi({
 
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
+            const tamagotchiUpdates = {
+                vaseUrl: vaseHasChanged
+                    ? TAMAGOTCHI_ASSETS.vases[vaseIndex].uri
+                    : vaseUrl,
+                bodyUrl: plantHasChanged
+                    ? TAMAGOTCHI_ASSETS.plants[plantIndex].uri
+                    : bodyUrl,
+                eyesUrl: eyessHasChnaged
+                    ? TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri
+                    : eyesUrl,
+                mouthUrl: mouthHasChanged
+                    ? TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri
+                    : mouthUrl,
+                hatUrl: hatHasChanged
+                    ? TAMAGOTCHI_ASSETS.hats[hatIndex].uri
+                    : hatUrl,
+                glassesUrl: glassesHasChanged
+                    ? TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
+                    : glassesUrl,
+                hueAngle: hueAngle,
+            };
+
             const updates = {
                 // cloudinaryLeafURL: uriLeaf,
                 // cloudinaryFlowerURL: uriFlower ? uriFlower : '',
@@ -265,16 +319,8 @@ export default function CustomizeTamagotchi({
                 Days_until_fertilising: fertDays,
                 Days_until_repotting: repotDays,
                 Light_required: lightReq,
-                tamagotchi: {
-                    vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
-                    bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
-                    eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
-                    mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
-                    hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
-                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
-                    hueAngle: hueAngle
-    }
-            }
+                tamagotchi: tamagotchiUpdates,
+            };
             if (plantId) {
                 await PlantService.updatePlant(plantId, updates);
             }
@@ -788,32 +834,96 @@ export default function CustomizeTamagotchi({
                     </View>
                 </View>
 
-              
-
                 {/* Tamagotchi preview */}
                 <View style={styles.previewContainer}>
-                    <View style={{ width: 300, height: 200, position: 'relative' }}>
-                        <View style={{ position: 'absolute', width: '100%', height: '100%' }}>
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
-                        />
+                    <View
+                        style={{
+                            width: 300,
+                            height: 200,
+                            position: 'relative',
+                        }}
+                    >
+                        <View
+                            style={{
+                                position: 'absolute',
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {!vaseHasChanged ? (
+                                <CloudinaryRenderer uri={vaseUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
+                                />
+                            )}
                         </View>
-                            <ColorMatrix matrix={universalMatrice}
-                            style={{ position: 'absolute', width: '100%', height: '100%' }}
-                            >
-                            <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.plants[plantIndex].uri} />
-                            </ColorMatrix>
-                            
+                        <ColorMatrix
+                            matrix={universalMatrice}
+                            style={{
+                                position: 'absolute',
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {!plantHasChanged ? (
+                                <CloudinaryRenderer uri={bodyUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={
+                                        TAMAGOTCHI_ASSETS.plants[plantIndex].uri
+                                    }
+                                />
+                            )}
+                        </ColorMatrix>
 
-                            <View style={{ position: 'absolute', width: '100%', height: '100%' }}>
-                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri} />
-                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri} />
-                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri} />
-                                <CloudinaryRenderer uri={TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri} />
-                            </View>
+                        <View
+                            style={{
+                                position: 'absolute',
+                                width: '100%',
+                                height: '100%',
+                            }}
+                        >
+                            {!eyessHasChnaged ? (
+                                <CloudinaryRenderer uri={eyesUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri}
+                                />
+                            )}
+
+                            {!mouthHasChanged ? (
+                                <CloudinaryRenderer uri={mouthUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={
+                                        TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri
+                                    }
+                                />
+                            )}
+
+                            {!hatHasChanged ? (
+                                <CloudinaryRenderer uri={hatUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri}
+                                />
+                            )}
+
+                            {!glassesHasChanged ? (
+                                <CloudinaryRenderer uri={glassesUrl} />
+                            ) : (
+                                <CloudinaryRenderer
+                                    uri={
+                                        TAMAGOTCHI_ASSETS.glasses[glassesIndex]
+                                            .uri
+                                    }
+                                />
+                            )}
+                        </View>
                     </View>
-                    
 
-                   {/*  <Slider
+                    {/*  <Slider
                         style={styles.slider}
                         minimumValue={0}
                         maximumValue={6}
@@ -822,32 +932,27 @@ export default function CustomizeTamagotchi({
                         onValueChange={setHueAngle}
                     /> */}
 
-
-
-             <View style={{
-                        alignItems: 'center', 
-                        justifyContent: 'center',
-                        paddingHorizontal: 20,
-                        marginVertical: 10
-                        }}>
-
-
-                        
-                    <ColorPicker
-                        style={{ width: 250, marginVertical: 10, }}
-                        value="#FF0000" /* damit slider ganz links ist am anfang  */
-                        sliderThickness={12}
-                        thumbSize={23}
-                        onChange={(color) => {
-                        'worklet'; //damit reanimated weiß das er auf den schnellen ui-thread die onchange callen soll, sonst wär es sehr laggy
-                        runOnJS(updateHueAngleJS)(color.hsl); //Bote für die threads. nimmt sich updateHueAngleJS und den hsl string und übergibt ihm den js thread
+                    <View
+                        style={{
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingHorizontal: 20,
+                            marginVertical: 10,
                         }}
                     >
-                        <HueSlider style={styles.slider} />
-                    </ColorPicker>
-
+                        <ColorPicker
+                            style={{ width: 250, marginVertical: 10 }}
+                            value="#FF0000" /* damit slider ganz links ist am anfang  */
+                            sliderThickness={12}
+                            thumbSize={23}
+                            onChange={(color) => {
+                                'worklet'; //damit reanimated weiß das er auf den schnellen ui-thread die onchange callen soll, sonst wär es sehr laggy
+                                runOnJS(updateHueAngleJS)(color.hsl); //Bote für die threads. nimmt sich updateHueAngleJS und den hsl string und übergibt ihm den js thread
+                            }}
+                        >
+                            <HueSlider style={styles.slider} />
+                        </ColorPicker>
                     </View>
-
                 </View>
             </View>
 
@@ -896,7 +1001,6 @@ export default function CustomizeTamagotchi({
         </View>
     );
 }
-
 
 const styles = StyleSheet.create({
     container: {
