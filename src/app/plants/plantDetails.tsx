@@ -34,6 +34,7 @@ import { Plant } from '../../database/types/Plants';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
 import { PlantService } from '../../services/plants/plantService';
+import { waterPlantById } from '@/utils/waterPlant';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
@@ -200,10 +201,9 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_watered: serverTimestamp(),
-        });
+
+        await waterPlantById(plant);
+
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
