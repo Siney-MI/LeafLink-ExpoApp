@@ -20,13 +20,11 @@ import { ThemedText } from '../../components/themed-text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
-import { PlantService } from '../../services/plants/plantService';
 
 export default function HausScreen() {
     const { user } = useAuth();
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
     const insets = useSafeAreaInsets();
-
 
     // Beispieldaten ersmtal
     const stats = {
@@ -34,7 +32,6 @@ export default function HausScreen() {
         needsAttention: 2,
         sick: 2,
     };
-
 
     useEffect(() => {
         const checkHouseholdStatus = async () => {

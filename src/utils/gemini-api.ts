@@ -96,7 +96,7 @@ async function generatePlantCareInfo(plantName: string): Promise<any> {
         }
         // console.log(response.text);
 
-        var responseJson = JSON.parse(response.text);
+        let responseJson = JSON.parse(response.text);
 
         // Wenn ein Attribut keine Nummer ist, soll die Funktion einfach nochmal gelaufen werden
         if (

@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
     collection,
     getDocs,
@@ -18,9 +17,11 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
 
 // Spiele-Buttons
@@ -42,6 +43,8 @@ export default function GamesScreen() {
     );
     const [loading, setLoading] = useState(true);
     const [bernstein, setBernstein] = useState(0);
+
+    const insets = useSafeAreaInsets();
 
     useEffect(() => {
         setLoading(true);
@@ -106,7 +109,7 @@ export default function GamesScreen() {
                 try {
                     //aktuelle Haushalts-ID aus AsyncStorage
                     const currentHouseholdId =
-                        await AsyncStorage.getItem('@currentHousehold');
+                        await HouseholdService.getCurrentHouseholdId();
                     if (!currentHouseholdId) {
                         setActiveHousehold(null);
                         setCurrentHouseholdId(null);
@@ -181,10 +184,11 @@ export default function GamesScreen() {
     }
 
     return (
-        <ThemedView style={styles.container}>
+        <ThemedView
+            style={[styles.container, { marginBottom: insets.bottom + 5 }]}
+        >
             <View style={styles.content}>
                 {/* Header */}
-                <ThemedText style={styles.heading}>Games</ThemedText>
 
                 {/* Haushalts-Anzeige (wie in der Pflanzen-Seite) */}
                 {activeHousehold ? (

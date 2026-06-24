@@ -37,6 +37,7 @@ import {
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { HouseholdService } from '../../services/households/householdService';
 import { getPlantCareInfo } from '../../utils/gemini-api';
 import { identifyPlant } from '../../utils/identify-plant';
 import {
@@ -71,8 +72,6 @@ export default function AddEditPlantDialog({
     const [inputSpecies, setInputSpecies] = useState<string>('');
     const [inputHouseholdId, setInputHouseholdId] = useState<string>('');
 
-
-
     // Numeric states (int64 and double)
     const [inputDaysUntilFertilising, setInputDaysUntilFertilising] =
         useState<number>(0);
@@ -87,7 +86,7 @@ export default function AddEditPlantDialog({
         useState<boolean>(false);
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
-   const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
+    const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
@@ -144,7 +143,7 @@ export default function AddEditPlantDialog({
     async function loadHouseHoldIDs() {
         // Setzt die inputHouseHoldID auf currentHousehold
         const currentHouseholdId =
-            await AsyncStorage.getItem('@currentHousehold');
+            await HouseholdService.getCurrentHouseholdId();
         if (currentHouseholdId) {
             console.log(`currentHouseholdId: ${currentHouseholdId}`);
             setInputHouseholdId(currentHouseholdId);
@@ -155,14 +154,23 @@ export default function AddEditPlantDialog({
         const userHouseholdIDsString =
             await AsyncStorage.getItem('@userHouseholds');
         if (userHouseholdIDsString) {
-            // console.log(`userHouseholdIDs: ${userHouseholdIDsString}`)
-            let userHouseholdIDsArray: string[] = JSON.parse(
-                userHouseholdIDsString,
-            );
-            setUserHouseHoldIDs(userHouseholdIDsArray);
+            try {
+                let parsed = JSON.parse(userHouseholdIDsString);
+                let userHouseholdIDsArray: string[] = [];
+                if (Array.isArray(parsed)) {
+                    if (parsed.length > 0 && typeof parsed[0] === 'object') {
+                        userHouseholdIDsArray = parsed.map((h: any) => h.id);
+                    } else {
+                        userHouseholdIDsArray = parsed;
+                    }
+                }
+                setUserHouseHoldIDs(userHouseholdIDsArray);
 
-            // Laden des Haushaltnamen --> bisher nur online möglich
-            loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+                // Laden des Haushaltnamen --> bisher nur online möglich
+                loadHouseHoldNamesFromFirestore(userHouseholdIDsArray);
+            } catch {
+                // Not JSON array
+            }
         }
     }
 
@@ -192,14 +200,13 @@ export default function AddEditPlantDialog({
         setInputHouseholdId(value);
     }
 
-
     function triggerSuccessToast() {
-    setShowSuccessToast(true);
-    
-    setTimeout(() => {
-        setShowSuccessToast(false);
-    }, 2000);
-}
+        setShowSuccessToast(true);
+
+        setTimeout(() => {
+            setShowSuccessToast(false);
+        }, 2000);
+    }
 
     async function identifyPlantWithAPI() {
         // Loading-Indicator soll angezeigt werden
@@ -251,7 +258,8 @@ export default function AddEditPlantDialog({
         setloadingIndicatorText('Felder zur Pflege werden bestimmt');
 
         // In knownPlants schauen, ob es die Pflanze schon gibt, sonst er der API aufruf
-        const knownPlantsResult = await checkIfPlantAlreadyExists(identifiedPlantname);
+        const knownPlantsResult =
+            await checkIfPlantAlreadyExists(identifiedPlantname);
         if (knownPlantsResult) {
             // wenn ein Ergbnis gefunden wurde, soll das genommen werden
             setInputName(knownPlantsResult.colloquial_german_name);
@@ -259,7 +267,6 @@ export default function AddEditPlantDialog({
             setInputDaysUntilFertilising(knownPlantsResult.fert_d);
             setInputDaysUntilRepotting(knownPlantsResult.repot_d);
             setInputLightRequired(knownPlantsResult.light_percentage);
-
 
             // Loading-Indicator hiden
             setShowLoadingIndicator(false);
@@ -301,10 +308,9 @@ export default function AddEditPlantDialog({
                             plantCareInfo.light_percentage,
                             plantCareInfo.room_position,
                             plantCareInfo.soil_type,
-                            plantCareInfo.humidity_level
+                            plantCareInfo.humidity_level,
                         );
 
-                    
                         // Loading-Indicator hiden
                         setShowLoadingIndicator(false);
                         triggerSuccessToast();
@@ -384,7 +390,6 @@ export default function AddEditPlantDialog({
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
 
-
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spitzname</Text>
                         <TextInput
@@ -405,7 +410,7 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
-                     <View style={styles.inputWrapper}>
+                    <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spezies</Text>
                         <TextInput
                             style={styles.textInput}
@@ -425,7 +430,52 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
-                   
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Gießen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="7"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilWatering)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilWatering(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Düngen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="14"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilFertilising)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilFertilising(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Umtopfen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="728"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilRepotting)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilRepotting(Number(text) || 0)
+                            }
+                        />
+                    </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
@@ -518,50 +568,6 @@ export default function AddEditPlantDialog({
                             )}
                     </View>
 
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Gießen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="7"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilWatering)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilWatering(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Düngen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="14"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilFertilising)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilFertilising(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Umtopfen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="728"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilRepotting)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilRepotting(Number(text) || 0)
-                            }
-                        />
-                    </View>
                 </View>
 
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
@@ -573,7 +579,9 @@ export default function AddEditPlantDialog({
                                 params: {
                                     // uriLeaf: uriLeaf,
                                     // uriFlower: uriFlower,
-                                    nickName: inputNickName ? inputNickName : '',
+                                    nickName: inputNickName
+                                        ? inputNickName
+                                        : '',
                                     name: inputName,
                                     description: inputDescription,
                                     species: inputSpecies,
@@ -631,11 +639,13 @@ export default function AddEditPlantDialog({
             {showSuccessToast && (
                 <View style={styles.toastContainer} pointerEvents="none">
                     <View style={styles.toastContent}>
-                        <Text style={styles.toastText}>Erfolgreich ausgefüllt</Text>
-                        <Icons.check.Lib 
-                            name="checkmark-circle-outline" 
-                            size={55} 
-                            color={colors.background.white} 
+                        <Text style={styles.toastText}>
+                            Erfolgreich ausgefüllt
+                        </Text>
+                        <Icons.check.Lib
+                            name="checkmark-circle-outline"
+                            size={55}
+                            color={colors.background.white}
                         />
                     </View>
                 </View>
@@ -764,25 +774,21 @@ const styles = StyleSheet.create({
         elevation: 10,
     },
     toastContent: {
-        flexDirection: 'column',
+        flexDirection: 'row',
         backgroundColor: colors.green.success300,
-        borderColor: colors.green.detailA,
-        borderWidth: 2,
-        paddingVertical: 25,
+        paddingVertical: 18,
         paddingHorizontal: 35,
         borderRadius: 20,
         alignItems: 'center',
         gap: 12,
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 6,
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
     },
     toastText: {
         color: colors.background.white,
-        fontWeight: '500',
-        fontSize: 16,
+        fontWeight: 'bold',
+        fontSize: 18,
     },
-
-
 });

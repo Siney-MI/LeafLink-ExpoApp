@@ -2,13 +2,12 @@ import { useLocalSearchParams } from 'expo-router';
 import AddEditTamagotchiDialog from '../../components/ownComponents/addEditTamagotchiDialog';
 
 export default function EditTamagotchi() {
-
     const params = useLocalSearchParams<{
-        plantId: string,
+        plantId: string;
         // uriLeaf: string;
         // uriFlower?: string;
         name: string;
-        nickName: string,
+        nickName: string;
         description: string;
         species: string;
         roomPosition: string;
