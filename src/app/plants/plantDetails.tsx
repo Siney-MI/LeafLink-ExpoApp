@@ -36,7 +36,7 @@ import { KnownDiseaseService } from '../../services/disease/knownDiseaseService'
 import { PlantService } from '../../services/plants/plantService';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
-import { waterPlantById } from '../../utils/waterPlant';
+import { waterPlantById } from '../../utils/plantCare';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();

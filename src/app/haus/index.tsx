@@ -11,8 +11,8 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    View,
-    Text
+    Text,
+    View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -31,8 +31,7 @@ import {
     calculateLastRepotted,
     calculateLastWatered,
 } from '../../utils/calculatePlantInfos';
-import { fertilizePlantById } from '../../utils/fertilizePlant';
-import { repotPlantById, waterPlantById } from '../../utils/waterPlant';
+import { fertilizePlantById, repotPlantById, waterPlantById } from '../../utils/plantCare';
 
 
 export default function HausScreen() {
@@ -386,8 +385,8 @@ export default function HausScreen() {
                                                 <View style={{ marginTop: 2 }}>
                                                     <Icons.pot.Lib
                                                         name={Icons.pot.name}
-                                                        size={16}
-                                                        color={colors.green.success300}
+                                                        size={18}
+                                                        color={colors.error.brown}
                                                     />
                                                 </View>
                                                 <View style={styles.textWrapper}>
