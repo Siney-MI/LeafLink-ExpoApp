@@ -11,8 +11,7 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
-    View,
+    View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -21,15 +20,16 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 
+import { Plant } from '../../database/types/Plants';
 import { HouseholdService } from '../../services/households/householdService';
 import { PlantService } from '../../services/plants/plantService';
-import { Plant } from '../../database/types/Plants';
 import { UserService } from '../../services/users/userService';
 
-import calculatePlantAge, {
-    calculateLastWatered,
+import {
     calculateLastFertilised,
+    calculateLastWatered,
 } from '../../utils/calculatePlantInfos';
+import { fertilizePlantById } from '../../utils/fertilizePlant';
 import { waterPlantById } from '../../utils/waterPlant';
 
 
@@ -157,6 +157,20 @@ export default function HausScreen() {
     async function waterPlants(plants: Plant[]) {
         for (let index = 0; index < plants.length; index++) {
             await waterPlantById(plants[index])
+        }
+    }
+
+    
+    async function handleMultipleTasks (plant: Plant, needsWater: boolean, needsFertilizer: boolean) {
+        try {
+            if (needsWater) {
+                await waterPlantById(plant);
+            }
+            if (needsFertilizer) {
+                await fertilizePlantById(plant);
+            }
+        } catch (error) {
+            console.error('Fehler beim Abhaken der Aufgabe:', error);
         }
     }
 
@@ -345,13 +359,18 @@ export default function HausScreen() {
                                         </View>
 
                                         {/* Check Button */}
-                                        <Pressable style={styles.singleBtn} onPress={() => {}}>
+                                        <Pressable style={styles.singleBtn} onPress={(e) => {
+                                        // preventDefault brauchen wir hier damit man nicht die ganze zeit ausversehen die details seite öffnet
+                                        e.preventDefault(); 
+                                        handleMultipleTasks(plant, needsWater, needsFertilizer);
+                                        }}>
                                             <Icons.check.Lib
-                                                name={Icons.check.name}
-                                                size={30}
-                                                color={colors.green.success300}
+                                            name={Icons.check.name}
+                                            size={30}
+                                            color={colors.green.success300}
                                             />
                                         </Pressable>
+                                        
                                     </Pressable>
                                 </Link>
                             );
