@@ -31,9 +31,12 @@ return 0;
 }
 
 export function calculateLastRepotted(plant: Plant): number {
+     if(plant.Last_repotted){
     let last_repotted = Math.floor(
         (Date.now() - plant.Last_repotted.toDate().getTime()) /
             (1000 * 60 * 60 * 24),
     );
     return last_repotted;
+    }
+return 0;
 }
