@@ -1054,7 +1054,7 @@ export default function PlantScreen() {
                     <Link
                         href={{
                             pathname: '/camera/diagnosisCameraScreen',
-                            params: {},
+                            params: {selectedPlantId: plant.id},
                         }}
                         push
                         asChild

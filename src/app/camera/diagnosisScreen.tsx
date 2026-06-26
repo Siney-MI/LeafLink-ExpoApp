@@ -26,7 +26,8 @@ import { HouseholdService } from '../../services/households/householdService';
 
 
 export default function DiagnosisScreen() {
-    const params = useLocalSearchParams<{ uriLeaf: string }>();
+
+    const params = useLocalSearchParams<{ uriLeaf: string; selectedPlantId?: string }>();
 
     const [diseaseName, setDiseaseName] = useState<string>('');
     const [knownDisease, setknownDisease] = useState<KnownDisease | null>(null);
@@ -50,6 +51,13 @@ export default function DiagnosisScreen() {
                         currentHouseholdId,
                     );
                 setAllPlants(result);
+
+                // Setzt selectedPlant auf die Pflanze, von der man aus PlantDetails kommt
+                result.forEach(plant => {
+                    if(plant.id === params.selectedPlantId) {
+                        setSelectedPlant(plant);
+                    }
+                });
             }
         };
 
