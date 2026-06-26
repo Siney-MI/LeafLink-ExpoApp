@@ -41,7 +41,6 @@ export const UserService = {
         }
     },
 
-
     async updateName(uid: string, newName: string) {
         try {
             await updateDoc(doc(db, 'users', uid), {

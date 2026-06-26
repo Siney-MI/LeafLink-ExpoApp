@@ -9,31 +9,30 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-
-
 const db = getFirestore();
 
 export const KnownDiseaseService = {
+    async getKnownDiseaseByName(
+        diseaseName: string,
+    ): Promise<KnownDisease | null> {
+        if (!diseaseName) throw new Error('diseaseName ist undefined');
 
-    async getKnownDiseaseByName(diseaseName: string): Promise<KnownDisease | null> {
-            if (!diseaseName) throw new Error('diseaseName ist undefined');
-        
-            const q = query(
-                collection(db, 'knownDisease'),
-                where('diseaseName', '==', diseaseName), // __name__ = documentnt id
-            );
-        
-            const querySnapshot = await getDocs(q);
-            console.log(`${querySnapshot}`)
-            if (querySnapshot.empty) {
-                return null;
-            }
-        
-            const knownDiseaseDoc = querySnapshot.docs[0];
-            return {
-                id: knownDiseaseDoc.id,
-                ...knownDiseaseDoc.data(),
-            } as KnownDisease;
+        const q = query(
+            collection(db, 'knownDisease'),
+            where('diseaseName', '==', diseaseName), // __name__ = documentnt id
+        );
+
+        const querySnapshot = await getDocs(q);
+        console.log(`${querySnapshot}`);
+        if (querySnapshot.empty) {
+            return null;
+        }
+
+        const knownDiseaseDoc = querySnapshot.docs[0];
+        return {
+            id: knownDiseaseDoc.id,
+            ...knownDiseaseDoc.data(),
+        } as KnownDisease;
     },
 
     async createKnownDisease(diseaseName: string) {
@@ -43,7 +42,8 @@ export const KnownDiseaseService = {
 
             const docRef = await addDoc(collection(db, 'knownDisease'), {
                 diseaseName: diseaseName,
-                ...diseaseInfo});
+                ...diseaseInfo,
+            });
         } catch (error) {
             console.error(
                 'Fehler beim Erstellen der Pflanze in Firestore:',
@@ -53,7 +53,7 @@ export const KnownDiseaseService = {
         }
     },
 
-    async checkIfKnownDiseaseExists(diseaseName: string):  Promise<boolean> {
+    async checkIfKnownDiseaseExists(diseaseName: string): Promise<boolean> {
         const q = query(
             collection(db, 'knownDisease'),
             where('diseaseName', '==', diseaseName),
@@ -66,7 +66,7 @@ export const KnownDiseaseService = {
             return false;
         } else {
             console.log(`${diseaseName} was found in knownPlants :)`);
-            return true
+            return true;
         }
     },
 };

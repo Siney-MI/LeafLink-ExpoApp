@@ -1,4 +1,4 @@
-export type KnownDisease = { 
+export type KnownDisease = {
     id: string;
     diseaseName: string;
     colloquial_german_name: string;
@@ -9,4 +9,4 @@ export type KnownDisease = {
     chemical_treatment: string;
     prevention: string;
     spread_risk: number;
-}
+};

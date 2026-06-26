@@ -1,9 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { APILoadingIndicator } from "../../components/ownComponents/camera/apiLoadingIndicator";
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+    FlatList,
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { Heading } from '../../components/ui/heading';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
@@ -11,14 +19,10 @@ import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
-import { identifyDisease } from "../../utils/identify-disease";
-
-
-
+import { identifyDisease } from '../../utils/identify-disease';
 
 export default function DiagnosisScreen() {
-
-    const params = useLocalSearchParams<{ uriLeaf: string; }>();
+    const params = useLocalSearchParams<{ uriLeaf: string }>();
 
     const [diseaseName, setDiseaseName] = useState<string>('');
     const [knownDisease, setknownDisease] = useState<KnownDisease | null>(null);
@@ -35,14 +39,18 @@ export default function DiagnosisScreen() {
     useEffect(() => {
         const loadData = async () => {
             //const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
-            const currentHouseholdId = await AsyncStorage.getItem('@currentHousehold'); // muss durch Zeile darüber ausgetauscht werden
+            const currentHouseholdId =
+                await AsyncStorage.getItem('@currentHousehold'); // muss durch Zeile darüber ausgetauscht werden
             if (currentHouseholdId) {
-                const result = await PlantService.getPlantsForHousehold(currentHouseholdId);
+                const result =
+                    await PlantService.getPlantsForHousehold(
+                        currentHouseholdId,
+                    );
                 setAllPlants(result);
             }
         };
 
-        loadData()
+        loadData();
     }, [params]);
 
     async function identifyDiseaseWithAPI() {
@@ -50,28 +58,31 @@ export default function DiagnosisScreen() {
             return;
         }
 
-        setloadingIndicatorText('Die Krankheit der Pflanze wird bestimmt...')
+        setloadingIndicatorText('Die Krankheit der Pflanze wird bestimmt...');
         setShowLoadingIndicator(true);
 
         // Krankheit durch API bestimmen lassen
         const diseaseResult = await identifyDisease(params.uriLeaf);
 
         // In KnownDisease schauen, ob es die Krankheit schon gibt
-        const diseaseExist: boolean = await KnownDiseaseService.checkIfKnownDiseaseExists(diseaseResult);
+        const diseaseExist: boolean =
+            await KnownDiseaseService.checkIfKnownDiseaseExists(diseaseResult);
 
         // Wenn die Disease noch nicht in KnownDisease ist, müssen die Informationen erstellt werden und in der Collection gespeichert werden.
         if (!diseaseExist) {
             try {
                 await KnownDiseaseService.createKnownDisease(diseaseResult);
-
             } catch (error) {
-                console.error(`${diseaseResult} could not be added to KnwonDisease: ${error}`)
+                console.error(
+                    `${diseaseResult} could not be added to KnwonDisease: ${error}`,
+                );
             }
         }
 
-        const knownDiseaseResult = await KnownDiseaseService.getKnownDiseaseByName(diseaseResult);
+        const knownDiseaseResult =
+            await KnownDiseaseService.getKnownDiseaseByName(diseaseResult);
         if (knownDiseaseResult) {
-            setknownDisease(knownDiseaseResult)
+            setknownDisease(knownDiseaseResult);
         }
 
         setDiseaseName(diseaseResult);
@@ -87,16 +98,16 @@ export default function DiagnosisScreen() {
             return;
         }
 
-        await PlantService.updatePlant(selectedPlant?.id, { disease: diseaseName });
+        await PlantService.updatePlant(selectedPlant?.id, {
+            disease: diseaseName,
+        });
 
         setShowLoadingIndicator(false);
         router.dismissAll();
     }
 
-
     return (
         <View style={styles.mainContainer}>
-
             {/* Loading-Indicator */}
             <Modal
                 transparent={true}
@@ -112,7 +123,10 @@ export default function DiagnosisScreen() {
                 contentFit="cover"
                 style={styles.imageContainer}
             />
-            <Pressable onPress={identifyDiseaseWithAPI} style={styles.identifyBtn} >
+            <Pressable
+                onPress={identifyDiseaseWithAPI}
+                style={styles.identifyBtn}
+            >
                 <Text>Identify Disease</Text>
             </Pressable>
 
@@ -128,34 +142,59 @@ export default function DiagnosisScreen() {
                         {knownDisease && (
                             <View style={styles.speciesInfoContainer}>
                                 <Heading style={styles.speciesHeading}>
-                                    {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                                    {knownDisease.diseaseName} (
+                                    {knownDisease.colloquial_german_name})
                                 </Heading>
                                 <Text style={styles.speciesDescription}>
                                     {knownDisease.common_disease_information}
                                 </Text>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Symptome</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Symptome
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.symptoms}
+                                    </Text>
                                 </View>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Grund / Entstehung</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Grund / Entstehung
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.cause}
+                                    </Text>
                                 </View>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Natürliche Behandlung
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.organic_treatment}
+                                    </Text>
                                 </View>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Chemische Behandlung</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Chemische Behandlung
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.chemical_treatment}
+                                    </Text>
                                 </View>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Ausbreitungsrisiko
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.spread_risk}
+                                    </Text>
                                 </View>
                                 <View style={styles.infoRow}>
-                                    <Text style={styles.infoLabel}>Prävention</Text>
-                                    <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
+                                    <Text style={styles.infoLabel}>
+                                        Prävention
+                                    </Text>
+                                    <Text style={styles.infoValue}>
+                                        {knownDisease.prevention}
+                                    </Text>
                                 </View>
                             </View>
                         )}
@@ -169,7 +208,7 @@ export default function DiagnosisScreen() {
                             style={[
                                 styles.listEntry,
                                 selectedPlant?.id === item.id &&
-                                styles.selectedPlantCard,
+                                    styles.selectedPlantCard,
                             ]}
                         >
                             <View style={styles.plantRow}>
@@ -181,9 +220,7 @@ export default function DiagnosisScreen() {
                         </TouchableOpacity>
                     </>
                 )}
-                ListEmptyComponent={
-                    <Text>Keine Pflanze gefunden </Text>
-                }
+                ListEmptyComponent={<Text>Keine Pflanze gefunden </Text>}
             />
 
             {/* Speichern-Button */}
@@ -195,13 +232,18 @@ export default function DiagnosisScreen() {
                         color={colors.background.white}
                     />
 
-                    <Text style={styles.saveBtnText}>{selectedPlant ? selectedPlant.nickName || selectedPlant.Name || 'Pflanze' : 'Pflanze'} speichern</Text>
+                    <Text style={styles.saveBtnText}>
+                        {selectedPlant
+                            ? selectedPlant.nickName ||
+                              selectedPlant.Name ||
+                              'Pflanze'
+                            : 'Pflanze'}{' '}
+                        speichern
+                    </Text>
                 </Pressable>
             </View>
         </View>
-    )
-
-
+    );
 }
 
 const styles = StyleSheet.create({
@@ -331,4 +373,4 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 16,
     },
-})
+});

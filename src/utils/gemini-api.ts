@@ -275,7 +275,9 @@ export interface DiseaseInfo {
     spread_risk: number;
 }
 
-export async function generateDiseaseInfo(diseaseName: string): Promise<DiseaseInfo> {
+export async function generateDiseaseInfo(
+    diseaseName: string,
+): Promise<DiseaseInfo> {
     const keys: string[] = [
         "'colloquial_german_name' (string)",
         "'common_species_information' (string)",
@@ -315,8 +317,8 @@ export async function generateDiseaseInfo(diseaseName: string): Promise<DiseaseI
         }
         // console.log(response.text);
 
-        var diseaseInfo: DiseaseInfo = JSON.parse(response.text) as DiseaseInfo;
-        console.log(`DiseaseInfo: ${diseaseInfo}`)
+        let diseaseInfo: DiseaseInfo = JSON.parse(response.text) as DiseaseInfo;
+        console.log(`DiseaseInfo: ${diseaseInfo}`);
         return diseaseInfo;
     } catch (error) {
         throw new Error(`Error while Gemini was cooking: ${error}`);
