@@ -13,7 +13,6 @@ export default function DiagnosisCameraScreen() {
     const params = useLocalSearchParams<{
         selectedPlantId?: string,
     }>();
-    console.log(`Camera: ${params.selectedPlantId}`)
     const ref = useRef<CameraView>(null);
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
