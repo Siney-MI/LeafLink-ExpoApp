@@ -38,9 +38,11 @@ import { PlantService } from '../../services/plants/plantService';
 import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
 import { waterPlantById } from '../../utils/waterPlant';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
+    const insets = useSafeAreaInsets();
 
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
@@ -1018,7 +1020,7 @@ export default function PlantScreen() {
             }
 
             {/* Allgemeine Infos */}
-            <View style={styles.infoContainer}>
+            <View style={[styles.infoContainer, {paddingBottom: insets.bottom + 20}]}>
                 <View style={styles.infoCard}>
                     <Icons.calendarMonthOutline.Lib
                         name={Icons.calendarMonthOutline.name}
