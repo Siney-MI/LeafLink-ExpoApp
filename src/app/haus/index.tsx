@@ -12,7 +12,7 @@ import {
     ScrollView,
     StyleSheet,
     Text,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HouseholdModal } from '../../components/ownComponents/houseHoldDialog';
@@ -31,8 +31,11 @@ import {
     calculateLastRepotted,
     calculateLastWatered,
 } from '../../utils/calculatePlantInfos';
-import { fertilizePlantById, repotPlantById, waterPlantById } from '../../utils/plantCare';
-
+import {
+    fertilizePlantById,
+    repotPlantById,
+    waterPlantById,
+} from '../../utils/plantCare';
 
 export default function HausScreen() {
     const { user } = useAuth();
@@ -44,7 +47,6 @@ export default function HausScreen() {
     const [plants, setPlants] = useState<Plant[]>([]);
     const [urgentPlants, setUrgentPlants] = useState<Plant[]>([]);
 
-    
     const stats = {
         total: plants.length,
         needsAttention: urgentPlants.length,
@@ -64,7 +66,7 @@ export default function HausScreen() {
                 }
             }
         };
-        
+
         fetchUsername();
     }, [user]);
 
@@ -109,37 +111,45 @@ export default function HausScreen() {
         checkHouseholdStatus();
     }, [user]);
 
-
     useEffect(() => {
-        let unsubscribe: (() => void);
+        let unsubscribe: () => void;
 
         const loadPlants = async () => {
-            const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
-            
+            const currentHouseholdId =
+                await HouseholdService.getCurrentHouseholdId();
+
             if (currentHouseholdId) {
                 unsubscribe = PlantService.observePlantsForHousehold(
                     currentHouseholdId,
 
                     (fetchedPlants) => {
                         setPlants(fetchedPlants);
-                        
+
                         const urgent = fetchedPlants.filter((p) => {
                             // Vergangene Tage
                             const daysSinceWatered = calculateLastWatered(p);
-                            const daysSinceFertilised = calculateLastFertilised(p);
-                            const daysSinceRepotted = calculateLastRepotted(p)
+                            const daysSinceFertilised =
+                                calculateLastFertilised(p);
+                            const daysSinceRepotted = calculateLastRepotted(p);
 
                             // Braucht sie Pflege?
                             //z.b. 7 - 14 = -7, -7 < 9 also needswater ist true :)
-                            const needsWater = (p.Days_until_watering - daysSinceWatered) <= 0;
-                            const needsFertilizer = (p.Days_until_fertilising - daysSinceFertilised) <= 0;
-                            const needsRepotting = (p.Days_until_repotting - daysSinceRepotted) <= 0;
+                            const needsWater =
+                                p.Days_until_watering - daysSinceWatered <= 0;
+                            const needsFertilizer =
+                                p.Days_until_fertilising -
+                                    daysSinceFertilised <=
+                                0;
+                            const needsRepotting =
+                                p.Days_until_repotting - daysSinceRepotted <= 0;
 
-                            return needsWater || needsFertilizer || needsRepotting ;
+                            return (
+                                needsWater || needsFertilizer || needsRepotting
+                            );
                         });
 
                         setUrgentPlants(urgent);
-                    }
+                    },
                 );
             }
         };
@@ -159,12 +169,16 @@ export default function HausScreen() {
 
     async function waterPlants(plants: Plant[]) {
         for (let index = 0; index < plants.length; index++) {
-            await waterPlantById(plants[index])
+            await waterPlantById(plants[index]);
         }
     }
 
-    
-    async function handleMultipleTasks (plant: Plant, needsWater: boolean, needsFertilizer: boolean, needsRepotting: boolean) {
+    async function handleMultipleTasks(
+        plant: Plant,
+        needsWater: boolean,
+        needsFertilizer: boolean,
+        needsRepotting: boolean,
+    ) {
         try {
             if (needsWater) {
                 await waterPlantById(plant);
@@ -172,7 +186,7 @@ export default function HausScreen() {
             if (needsFertilizer) {
                 await fertilizePlantById(plant);
             }
-             if (needsRepotting) {
+            if (needsRepotting) {
                 await repotPlantById(plant);
             }
         } catch (error) {
@@ -192,7 +206,7 @@ export default function HausScreen() {
             <View style={styles.statsRow}>
                 <View style={styles.statCard}>
                     <View style={styles.statHeader}>
-                         <Icons.leaf.Lib
+                        <Icons.leaf.Lib
                             name="leaf"
                             size={20}
                             color={colors.green.success300}
@@ -208,7 +222,7 @@ export default function HausScreen() {
 
                 <View style={styles.statCard}>
                     <View style={styles.statHeader}>
-                         <Icons.wilt.Lib
+                        <Icons.wilt.Lib
                             name={Icons.wilt.name}
                             size={26}
                             color={colors.orange.orange400}
@@ -224,7 +238,7 @@ export default function HausScreen() {
 
                 <View style={styles.statCard}>
                     <View style={styles.statHeader}>
-                         <Icons.sick.Lib
+                        <Icons.sick.Lib
                             name={Icons.sick.name}
                             size={24}
                             color={colors.error.brown}
@@ -253,38 +267,56 @@ export default function HausScreen() {
                     style={[
                         styles.sectionCard,
                         {
-                           backgroundColor: urgentPlants.length > 0 ? colors.error.error0 : colors.green.lightGreen,
-                            borderColor: urgentPlants.length > 0 ? colors.error.error100 : colors.green.detailA,
+                            backgroundColor:
+                                urgentPlants.length > 0
+                                    ? colors.error.error0
+                                    : colors.green.lightGreen,
+                            borderColor:
+                                urgentPlants.length > 0
+                                    ? colors.error.error100
+                                    : colors.green.detailA,
                         },
                     ]}
                 >
                     <View style={styles.sectionHeader}>
                         <View style={styles.headerTitleGroup}>
                             {urgentPlants.length > 0 ? (
-                             <Icons.warning.Lib
-                                name={Icons.warning.name}
-                                size={22}
-                                color={colors.error.red}
-                            />
-                        ) : (
-                            <Icons.smile.Lib
-                                name="smile"
-                                size={20}
-                                color={colors.green.success700}
-                            />
-                        )}
-                        <ThemedText
-                            style={[
-                                styles.sectionTitle,
-                                { color: urgentPlants.length > 0 ? colors.error.red : colors.green.success700 },
-                            ]}
-                        >
-                            {urgentPlants.length > 0 ? 'Dringend' : 'Alles versorgt'}
-                        </ThemedText>
-                    </View>
+                                <Icons.warning.Lib
+                                    name={Icons.warning.name}
+                                    size={22}
+                                    color={colors.error.red}
+                                />
+                            ) : (
+                                <Icons.smile.Lib
+                                    name="smile"
+                                    size={20}
+                                    color={colors.green.success700}
+                                />
+                            )}
+                            <ThemedText
+                                style={[
+                                    styles.sectionTitle,
+                                    {
+                                        color:
+                                            urgentPlants.length > 0
+                                                ? colors.error.red
+                                                : colors.green.success700,
+                                    },
+                                ]}
+                            >
+                                {urgentPlants.length > 0
+                                    ? 'Dringend'
+                                    : 'Alles versorgt'}
+                            </ThemedText>
+                        </View>
 
-                    {urgentPlants.length > 0 && (
-                            <Pressable style={styles.waterAllBtn} onPress={() => {waterPlants(urgentPlants)}}>
+                        {urgentPlants.length > 0 && (
+                            <Pressable
+                                style={styles.waterAllBtn}
+                                onPress={() => {
+                                    waterPlants(urgentPlants);
+                                }}
+                            >
                                 <Icons.watering.Lib
                                     name={Icons.watering.name}
                                     size={14}
@@ -297,29 +329,38 @@ export default function HausScreen() {
                         )}
                     </View>
 
-
                     {urgentPlants.length > 0 ? (
                         urgentPlants.map((plant) => {
                             //wie viele tage seit ...
-                            const daysSinceWatered = calculateLastWatered(plant);
-                            const daysSinceFertilised = calculateLastFertilised(plant);
-                             const daysSinceRepotted = calculateLastRepotted(plant);
+                            const daysSinceWatered =
+                                calculateLastWatered(plant);
+                            const daysSinceFertilised =
+                                calculateLastFertilised(plant);
+                            const daysSinceRepotted =
+                                calculateLastRepotted(plant);
 
                             //Überfällige Tage berechnen
-                            const waterOverdue = daysSinceWatered - plant.Days_until_watering;
-                            const fertOverdue = daysSinceFertilised - plant.Days_until_fertilising;
-                            const repotOverdue = daysSinceRepotted - plant.Days_until_repotting;
+                            const waterOverdue =
+                                daysSinceWatered - plant.Days_until_watering;
+                            const fertOverdue =
+                                daysSinceFertilised -
+                                plant.Days_until_fertilising;
+                            const repotOverdue =
+                                daysSinceRepotted - plant.Days_until_repotting;
 
                             //brauch pflanze jetzt pflege ja oder nein
                             const needsWater = waterOverdue >= 0;
                             const needsFertilizer = fertOverdue >= 0;
                             const needsRepotting = repotOverdue >= 0;
-                            
+
                             // Text zusammenbauen je nachdem, was fehlt
                             let dialog = [];
-                           if (needsWater) dialog.push(`Gießen ${waterOverdue} Tage`);
-                           if (needsFertilizer) dialog.push(`Düngen ${fertOverdue} Tage`);
-                           if (needsRepotting) dialog.push(`Umtopfen ${repotOverdue} Tage`);
+                            if (needsWater)
+                                dialog.push(`Gießen ${waterOverdue} Tage`);
+                            if (needsFertilizer)
+                                dialog.push(`Düngen ${fertOverdue} Tage`);
+                            if (needsRepotting)
+                                dialog.push(`Umtopfen ${repotOverdue} Tage`);
 
                             return (
                                 <Link
@@ -332,100 +373,190 @@ export default function HausScreen() {
                                 >
                                     <Pressable style={styles.taskItem}>
                                         <Image
-                                            source={plant.cloudinaryLeafURL ? { uri: plant.cloudinaryLeafURL } : require('../../../assets/images/userImages/plants/monstera.jpg')}
+                                            source={
+                                                plant.cloudinaryLeafURL
+                                                    ? {
+                                                          uri: plant.cloudinaryLeafURL,
+                                                      }
+                                                    : require('../../../assets/images/userImages/plants/monstera.jpg')
+                                            }
                                             style={styles.plantThumb}
                                         />
                                         <View style={styles.taskInfo}>
-                                            
-                                        {/* Gießen Zeile */}
-                                        {needsWater && (
-                                            <View style={styles.taskDescRow}>
-                                                <View style={{ marginTop: 2 }}>
-                                                    <Icons.droplet.Lib
-                                                        name={Icons.droplet.name}
-                                                        size={16}
-                                                        color={colors.blue.blue}
-                                                    />
+                                            {/* Gießen Zeile */}
+                                            {needsWater && (
+                                                <View
+                                                    style={styles.taskDescRow}
+                                                >
+                                                    <View
+                                                        style={{ marginTop: 2 }}
+                                                    >
+                                                        <Icons.droplet.Lib
+                                                            name={
+                                                                Icons.droplet
+                                                                    .name
+                                                            }
+                                                            size={16}
+                                                            color={
+                                                                colors.blue.blue
+                                                            }
+                                                        />
+                                                    </View>
+                                                    <View
+                                                        style={
+                                                            styles.textWrapper
+                                                        }
+                                                    >
+                                                        <Text>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDesc
+                                                                }
+                                                            >
+                                                                Gießen •{' '}
+                                                            </ThemedText>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDescRed
+                                                                }
+                                                            >
+                                                                {getOverdueText(
+                                                                    waterOverdue,
+                                                                )}
+                                                            </ThemedText>
+                                                        </Text>
+                                                    </View>
                                                 </View>
-                                                <View style={styles.textWrapper}>
-                                                    <Text>
-                                                        <ThemedText style={styles.taskDesc}>Gießen • </ThemedText>
-                                                        <ThemedText style={styles.taskDescRed}>
-                                                            {getOverdueText(waterOverdue)}
-                                                        </ThemedText>
-                                                    </Text>
-                                                </View>
-                                            </View>
-                                        )}
+                                            )}
 
-                                        {/* Düngen Zeile */}
-                                        {needsFertilizer && (
-                                            <View style={styles.taskDescRow}>
-                                                <View style={{ marginTop: 2 }}>
-                                                    <Icons.apple.Lib
-                                                        name={Icons.apple.name}
-                                                        size={16}
-                                                        color={colors.green.success300}
-                                                    />
+                                            {/* Düngen Zeile */}
+                                            {needsFertilizer && (
+                                                <View
+                                                    style={styles.taskDescRow}
+                                                >
+                                                    <View
+                                                        style={{ marginTop: 2 }}
+                                                    >
+                                                        <Icons.apple.Lib
+                                                            name={
+                                                                Icons.apple.name
+                                                            }
+                                                            size={16}
+                                                            color={
+                                                                colors.green
+                                                                    .success300
+                                                            }
+                                                        />
+                                                    </View>
+                                                    <View
+                                                        style={
+                                                            styles.textWrapper
+                                                        }
+                                                    >
+                                                        <Text>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDesc
+                                                                }
+                                                            >
+                                                                Düngen •{' '}
+                                                            </ThemedText>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDescRed
+                                                                }
+                                                            >
+                                                                {getOverdueText(
+                                                                    fertOverdue,
+                                                                )}
+                                                            </ThemedText>
+                                                        </Text>
+                                                    </View>
                                                 </View>
-                                                <View style={styles.textWrapper}>
-                                                    <Text>
-                                                        <ThemedText style={styles.taskDesc}>Düngen • </ThemedText>
-                                                        <ThemedText style={styles.taskDescRed}>
-                                                            {getOverdueText(fertOverdue)}
-                                                        </ThemedText>
-                                                    </Text>
-                                                </View>
-                                            </View>
-                                        )}
+                                            )}
 
-                                        {/* Umtopfen Zeile */}
-                                        {needsRepotting && (
-                                            <View style={styles.taskDescRow}>
-                                                <View style={{ marginTop: 2 }}>
-                                                    <Icons.pot.Lib
-                                                        name={Icons.pot.name}
-                                                        size={18}
-                                                        color={colors.error.brown}
-                                                    />
+                                            {/* Umtopfen Zeile */}
+                                            {needsRepotting && (
+                                                <View
+                                                    style={styles.taskDescRow}
+                                                >
+                                                    <View
+                                                        style={{ marginTop: 2 }}
+                                                    >
+                                                        <Icons.pot.Lib
+                                                            name={
+                                                                Icons.pot.name
+                                                            }
+                                                            size={18}
+                                                            color={
+                                                                colors.error
+                                                                    .brown
+                                                            }
+                                                        />
+                                                    </View>
+                                                    <View
+                                                        style={
+                                                            styles.textWrapper
+                                                        }
+                                                    >
+                                                        <Text>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDesc
+                                                                }
+                                                            >
+                                                                Umtopfen •{' '}
+                                                            </ThemedText>
+                                                            <ThemedText
+                                                                style={
+                                                                    styles.taskDescRed
+                                                                }
+                                                            >
+                                                                {getOverdueText(
+                                                                    repotOverdue,
+                                                                )}
+                                                            </ThemedText>
+                                                        </Text>
+                                                    </View>
                                                 </View>
-                                                <View style={styles.textWrapper}>
-                                                    <Text>
-                                                        <ThemedText style={styles.taskDesc}>Umtopfen • </ThemedText>
-                                                        <ThemedText style={styles.taskDescRed}>
-                                                            {getOverdueText(repotOverdue)}
-                                                        </ThemedText>
-                                                    </Text>
-                                                </View>
-                                            </View>
-                                        )}
+                                            )}
                                         </View>
 
                                         {/* Check Button */}
-                                        <Pressable style={styles.singleBtn} onPress={(e) => {
-                                        handleMultipleTasks(plant, needsWater, needsFertilizer, needsRepotting);
-                                        }}>
+                                        <Pressable
+                                            style={styles.singleBtn}
+                                            onPress={(e) => {
+                                                handleMultipleTasks(
+                                                    plant,
+                                                    needsWater,
+                                                    needsFertilizer,
+                                                    needsRepotting,
+                                                );
+                                            }}
+                                        >
                                             <Icons.check.Lib
-                                            name={Icons.check.name}
-                                            size={30}
-                                            color={colors.green.success300}
+                                                name={Icons.check.name}
+                                                size={30}
+                                                color={colors.green.success300}
                                             />
                                         </Pressable>
-                                        
                                     </Pressable>
                                 </Link>
                             );
-                                                
                         })
                     ) : (
-                        <ThemedText style={{ color: colors.text.secondary, marginTop: 10 }}>
-                            Alles im grünen Bereich! Deine Pflanzen sind versorgt.
+                        <ThemedText
+                            style={{
+                                color: colors.text.secondary,
+                                marginTop: 10,
+                            }}
+                        >
+                            Alles im grünen Bereich! Deine Pflanzen sind
+                            versorgt.
                         </ThemedText>
                     )}
                 </View>
-
             </ScrollView>
-
 
             {/* Haushalts Dialog Pop up */}
             {showHouseholdModal && (
@@ -440,7 +571,7 @@ export default function HausScreen() {
 }
 
 const styles = StyleSheet.create({
-   container: {
+    container: {
         flex: 1,
         backgroundColor: colors.background.background,
     },
@@ -519,7 +650,7 @@ const styles = StyleSheet.create({
     waterAllBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.blue.pastelBlue, 
+        backgroundColor: colors.blue.pastelBlue,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 20,
@@ -538,7 +669,7 @@ const styles = StyleSheet.create({
         borderRadius: 15,
         marginBottom: 10,
         borderWidth: 1,
-        borderColor: colors.error.error100, 
+        borderColor: colors.error.error100,
     },
     plantThumb: {
         width: 50,
@@ -558,7 +689,6 @@ const styles = StyleSheet.create({
     textWrapper: {
         flex: 1,
         marginLeft: 6,
-      
     },
     taskDesc: {
         fontSize: 13,

@@ -1,15 +1,13 @@
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useRef, useState } from "react";
+import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 
-
 export default function DiagnosisCameraScreen() {
-
     const [permission, requestPermission] = useCameraPermissions();
     const ref = useRef<CameraView>(null);
     const [showPicture, setShowPictures] = useState<boolean>(false);
@@ -77,13 +75,13 @@ export default function DiagnosisCameraScreen() {
     const takePicture = async () => {
         const photo = await ref.current?.takePictureAsync();
 
-        if(photo && photo.uri)
-        router.push({
-            pathname: '/camera/diagnosisScreen',
-            params: {
-                uriLeaf: photo.uri,
-            },
-        });
+        if (photo && photo.uri)
+            router.push({
+                pathname: '/camera/diagnosisScreen',
+                params: {
+                    uriLeaf: photo.uri,
+                },
+            });
     };
 
     const renderCamera = () => {
@@ -99,9 +97,7 @@ export default function DiagnosisCameraScreen() {
                     responsiveOrientationWhenOrientationLocked
                 />
                 <View style={styles.instructionOverlay}>
-                    <View
-                        style={[styles.instructionBadge, styles.badgeLeaf]}
-                    >
+                    <View style={[styles.instructionBadge, styles.badgeLeaf]}>
                         <Icons.camera.Lib
                             name={Icons.camera.name}
                             size={22}
@@ -169,13 +165,8 @@ export default function DiagnosisCameraScreen() {
         );
     };
 
-    return (
-        <View style={styles.container}>
-            {renderCamera()}
-        </View>
-    );
+    return <View style={styles.container}>{renderCamera()}</View>;
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -204,7 +195,6 @@ const styles = StyleSheet.create({
     previewSection: {
         alignItems: 'center',
         marginTop: 20,
-
     },
     imageCardShadow: {
         backgroundColor: colors.background.white,
@@ -260,7 +250,6 @@ const styles = StyleSheet.create({
         maxWidth: 340,
         alignSelf: 'center',
     },
-
 
     primaryButton: {
         backgroundColor: colors.green.success300,
@@ -381,5 +370,4 @@ const styles = StyleSheet.create({
         height: 140,
         marginTop: 5,
     },
-
 });

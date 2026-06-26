@@ -35,7 +35,8 @@ export function RevivePlantDialog({ onClose }: ReviveDialogProps) {
                 </AlertDialogHeader>
                 <AlertDialogBody className="mb-4 mt-3">
                     <ThemedText>
-                        Möchtest du diese Pflanze wirklich wiederbeleben? Sie bekommt 5 Leben!
+                        Möchtest du diese Pflanze wirklich wiederbeleben? Sie
+                        bekommt 5 Leben!
                     </ThemedText>
                 </AlertDialogBody>
                 <AlertDialogFooter className="">
