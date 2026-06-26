@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -6,6 +5,7 @@ import {
     FlatList,
     Modal,
     Pressable,
+    ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
@@ -18,9 +18,10 @@ import { Icons } from '../../constants/icons';
 import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
+import { HouseholdService } from '../../services/households/householdService';
 import { PlantService } from '../../services/plants/plantService';
 import { identifyDisease } from "../../utils/identify-disease";
-import { HouseholdService } from '../../services/households/householdService';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 
@@ -28,6 +29,7 @@ import { HouseholdService } from '../../services/households/householdService';
 export default function DiagnosisScreen() {
 
     const params = useLocalSearchParams<{ uriLeaf: string; selectedPlantId?: string }>();
+    const instets = useSafeAreaInsets();
 
     const [diseaseName, setDiseaseName] = useState<string>('');
     const [knownDisease, setknownDisease] = useState<KnownDisease | null>(null);
@@ -40,6 +42,7 @@ export default function DiagnosisScreen() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
+    const [toggleSaveButton, setToggleSaveButton] = useState<boolean>(false);
 
     useEffect(() => {
         const loadData = async () => {
@@ -54,7 +57,7 @@ export default function DiagnosisScreen() {
 
                 // Setzt selectedPlant auf die Pflanze, von der man aus PlantDetails kommt
                 result.forEach(plant => {
-                    if(plant.id === params.selectedPlantId) {
+                    if (plant.id === params.selectedPlantId) {
                         setSelectedPlant(plant);
                     }
                 });
@@ -118,7 +121,7 @@ export default function DiagnosisScreen() {
     }
 
     return (
-        <View style={styles.mainContainer}>
+        <View style={[styles.mainContainer, {paddingBottom: instets.bottom}]}>
             {/* Loading-Indicator */}
             <Modal
                 transparent={true}
@@ -128,22 +131,32 @@ export default function DiagnosisScreen() {
                 <APILoadingIndicator text={loadingIndicatorText} />
             </Modal>
 
-            <Text>Diagnose: </Text>
-            <Image
-                source={params.uriLeaf}
-                contentFit="cover"
-                style={styles.imageContainer}
-            />
+            <View style={styles.imageHeader}>
+
+                <Image
+                    source={params.uriLeaf}
+                    contentFit="cover"
+                    style={styles.imageContainer}
+                />
+            </View>
+
             <Pressable
                 onPress={identifyDiseaseWithAPI}
                 style={styles.identifyBtn}
             >
-                <Text>Identify Disease</Text>
+
+                <Icons.sparkles.Lib
+                    name={Icons.sparkles.name}
+                    size={22}
+                    color={colors.background.white}
+                />
+                <Text style={styles.identifyBtnText}>Identify Disease</Text>
+
             </Pressable>
 
             {/* Liste an Pflanzen im Haushalt */}
             <FlatList
-                style={{ flex: 1, gap: 20 }}
+                style={{ flex: 1, gap: 20, paddingVertical: 10}}
                 //contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={allPlants}
                 keyExtractor={(plant) => plant.id}
@@ -219,7 +232,7 @@ export default function DiagnosisScreen() {
                             style={[
                                 styles.listEntry,
                                 selectedPlant?.id === item.id &&
-                                    styles.selectedPlantCard,
+                                styles.selectedPlantCard,
                             ]}
                         >
                             <View style={styles.plantRow}>
@@ -235,8 +248,11 @@ export default function DiagnosisScreen() {
             />
 
             {/* Speichern-Button */}
-            <View style={styles.bottomButtons}>
-                <Pressable style={styles.saveBtn} onPress={() => updatePlant()}>
+                <Pressable
+                    style={[styles.saveBtn, (!selectedPlant || !diseaseName) && { backgroundColor: colors.text.blueGray }]}
+                    onPress={() => updatePlant()}
+                    disabled={!selectedPlant || !diseaseName}
+                >
                     <Icons.save.Lib
                         name="save"
                         size={22}
@@ -246,13 +262,12 @@ export default function DiagnosisScreen() {
                     <Text style={styles.saveBtnText}>
                         {selectedPlant
                             ? selectedPlant.nickName ||
-                              selectedPlant.Name ||
-                              'Pflanze'
+                            selectedPlant.Name ||
+                            'Pflanze'
                             : 'Pflanze'}{' '}
                         speichern
                     </Text>
                 </Pressable>
-            </View>
         </View>
     );
 }
@@ -261,6 +276,34 @@ const styles = StyleSheet.create({
     mainContainer: {
         flex: 1,
         backgroundColor: colors.background.white,
+    },
+
+    // Success Toast
+    toastContainer: {
+        position: 'absolute',
+        top: '50%',
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        elevation: 10,
+    },
+    toastContent: {
+        flexDirection: 'row',
+        backgroundColor: colors.green.success300,
+        paddingVertical: 18,
+        paddingHorizontal: 35,
+        borderRadius: 20,
+        alignItems: 'center',
+        gap: 12,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
+    },
+    toastText: {
+        color: colors.background.white,
+        fontWeight: 'bold',
+        fontSize: 18,
     },
     identifyBtn: {
         flexDirection: 'row',
@@ -274,16 +317,31 @@ const styles = StyleSheet.create({
         gap: 10,
         elevation: 5,
     },
+
     identifyBtnText: {
         color: colors.background.white,
         fontWeight: 'bold',
         fontSize: 16,
     },
 
+    imageHeader: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: 15,
+        padding: 20,
+        backgroundColor: colors.background.white,
+        borderBottomLeftRadius: 30,
+        borderBottomRightRadius: 30,
+        elevation: 4,
+        shadowColor: colors.black.black,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+    },
+
     imageContainer: {
-        width: 140,
-        height: 180,
-        borderRadius: 20,
+        width: 160,
+        height: 160,
+        borderRadius: 10,
         backgroundColor: colors.background.background,
     },
 
@@ -366,18 +424,16 @@ const styles = StyleSheet.create({
     },
 
     // Speichern Button
-    bottomButtons: {
-        gap: 10,
-        marginTop: 10,
-    },
     saveBtn: {
+        flexDirection: 'row',
         backgroundColor: colors.green.success700,
+        marginHorizontal: 25,
+        marginTop: 10,
         padding: 18,
         borderRadius: 15,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
         gap: 10,
+        alignItems: 'center',
+        justifyContent: 'center'
     },
     saveBtnText: {
         color: colors.background.white,
