@@ -955,7 +955,7 @@ export default function PlantScreen() {
                         <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
                     </View>
                 </View>
-            ) : (
+            ) : ( detailTab === 'disease' &&
                 <View>
                     <Heading>Pflanze ist Gesund</Heading>
                     <Link
