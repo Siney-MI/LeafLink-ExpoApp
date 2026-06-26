@@ -55,7 +55,7 @@ export default function ChooseScreen() {
 
                     <Link
                         href={{
-                            pathname: '../../camera/baustelle',
+                            pathname: '/camera/diagnosisCameraScreen',
                             params: {},
                         }}
                         push

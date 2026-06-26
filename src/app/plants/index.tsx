@@ -42,7 +42,10 @@ import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
 import { Plant } from '../../database/types/Plants';
+import { updateHealth } from '../../utils/health';
+
 import { HouseholdService } from '../../services/households/householdService';
+import { NotificationService } from '../../services/notifications/notificationService';
 
 export default function PlantsScreen() {
     // const params = useLocalSearchParams<{ plantId: string }>();
@@ -61,8 +64,9 @@ export default function PlantsScreen() {
         number | null
     >(null);
 
-    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] =
-        useState<number | null>(null);
+    const [filterDaysUntilFertilizing, setFilterDaysUntilFertilizing] = useState<
+        number | null
+    >(null);
 
     const [currentHousehold, setCurrentHousehold] = useState<{
         householdId: string;
@@ -72,6 +76,8 @@ export default function PlantsScreen() {
         { householdId: string; name: string }[]
     >([]);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
+
+    const [plantsUpdated, setPlantsUpdated] = useState<boolean>(false);
 
     const db = getFirestore();
     const { user } = useAuth();
@@ -132,6 +138,7 @@ export default function PlantsScreen() {
                 })) as Plant[];
 
                 setAllPlants(docs);
+                NotificationService.syncPlantNotifications(docs);
                 setLoading(false);
             },
             (error) => {
@@ -192,7 +199,7 @@ export default function PlantsScreen() {
                 setUserHouseholds(validHouseholds);
                 setCurrentHousehold(
                     validHouseholds.find((h) => h.householdId === currentId) ||
-                        null,
+                    null,
                 );
             },
             (error) => {
@@ -204,6 +211,13 @@ export default function PlantsScreen() {
 
         return () => unsubscribe();
     }, [user?.uid, db]);
+
+    useEffect(() => {
+        if (!plantsUpdated && allPlants.length > 1) {
+            updatePlants();
+        }
+
+    }, [allPlants])
 
     const filteredPlants = useMemo(() => {
         let result = allPlants;
@@ -239,13 +253,25 @@ export default function PlantsScreen() {
         // hier weitere filter einfügen :)
 
         return result;
-    }, [
-        allPlants,
-        searchText,
-        filterAlive,
-        filterDaysUntilWatering,
-        filterDaysUntilFertilizing,
-    ]);
+    }, [allPlants, searchText, filterAlive, filterDaysUntilWatering, filterDaysUntilFertilizing]);
+
+
+    // update Plants (z.B. Health)
+    async function updatePlants() {
+        if (allPlants) {
+
+
+            for (const plant of allPlants) {
+                try {
+                    await updateHealth(plant);
+                } catch (error) {
+                    console.error(`Error while updating Health for Plant ${plant.nickName} (${plant.id})`)
+                }
+            }
+
+            setPlantsUpdated(true);
+        }
+    }
 
     if (loading) {
         return <Spinner size="large" color="grey" />;

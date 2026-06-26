@@ -430,6 +430,53 @@ export default function AddEditPlantDialog({
                         />
                     </View>
 
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Gießen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="7"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilWatering)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilWatering(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Düngen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="14"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilFertilising)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilFertilising(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
+
+                    <View style={styles.inputWrapper}>
+                        <Text style={styles.label}>
+                            Tage bis zum nächsten Umtopfen
+                        </Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="728"
+                            keyboardType="numeric"
+                            value={String(inputDaysUntilRepotting)}
+                            onChangeText={(text) =>
+                                setInputDaysUntilRepotting(Number(text) || 0)
+                            }
+                        />
+                    </View>
+
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
                         <TextInput
@@ -478,93 +525,49 @@ export default function AddEditPlantDialog({
                                                 <SelectDragIndicator />
                                             </SelectDragIndicatorWrapper>
                                             {userHouseholdIdAndNames &&
-                                            userHouseholdIDs
+                                                userHouseholdIDs
                                                 ? userHouseholdIdAndNames?.map(
-                                                      (idAndName) => (
-                                                          <SelectItem
-                                                              key={idAndName.id}
-                                                              label={
-                                                                  idAndName.name
-                                                              }
-                                                              value={
-                                                                  idAndName.id
-                                                              }
-                                                              style={
-                                                                  styles.selectItem
-                                                              }
-                                                          />
-                                                      ),
-                                                  )
+                                                    (idAndName) => (
+                                                        <SelectItem
+                                                            key={idAndName.id}
+                                                            label={
+                                                                idAndName.name
+                                                            }
+                                                            value={
+                                                                idAndName.id
+                                                            }
+                                                            style={
+                                                                styles.selectItem
+                                                            }
+                                                        />
+                                                    ),
+                                                )
                                                 : userHouseholdIDs?.map(
-                                                      (userHouseholdID) => (
-                                                          <>
-                                                              <SelectItem
-                                                                  key={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  label={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  value={
-                                                                      userHouseholdID
-                                                                  }
-                                                                  style={
-                                                                      styles.selectItem
-                                                                  }
-                                                              />
-                                                          </>
-                                                      ),
-                                                  )}
+                                                    (userHouseholdID) => (
+                                                        <>
+                                                            <SelectItem
+                                                                key={
+                                                                    userHouseholdID
+                                                                }
+                                                                label={
+                                                                    userHouseholdID
+                                                                }
+                                                                value={
+                                                                    userHouseholdID
+                                                                }
+                                                                style={
+                                                                    styles.selectItem
+                                                                }
+                                                            />
+                                                        </>
+                                                    ),
+                                                )}
                                         </SelectContent>
                                     </SelectPortal>
                                 </Select>
                             )}
                     </View>
 
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Gießen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="7"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilWatering)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilWatering(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Düngen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="14"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilFertilising)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilFertilising(Number(text) || 0)
-                            }
-                        />
-                    </View>
-
-                    <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>
-                            Tage bis zum nächsten Umtopfen
-                        </Text>
-                        <TextInput
-                            style={styles.textInput}
-                            placeholder="728"
-                            keyboardType="numeric"
-                            value={String(inputDaysUntilRepotting)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilRepotting(Number(text) || 0)
-                            }
-                        />
-                    </View>
                 </View>
 
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
@@ -771,23 +774,21 @@ const styles = StyleSheet.create({
         elevation: 10,
     },
     toastContent: {
-        flexDirection: 'column',
+        flexDirection: 'row',
         backgroundColor: colors.green.success300,
-        borderColor: colors.green.detailA,
-        borderWidth: 2,
-        paddingVertical: 25,
+        paddingVertical: 18,
         paddingHorizontal: 35,
         borderRadius: 20,
         alignItems: 'center',
         gap: 12,
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
-        shadowRadius: 6,
+        shadowOpacity: 0.3,
+        shadowRadius: 5,
     },
     toastText: {
         color: colors.background.white,
-        fontWeight: '500',
-        fontSize: 16,
+        fontWeight: 'bold',
+        fontSize: 18,
     },
 });

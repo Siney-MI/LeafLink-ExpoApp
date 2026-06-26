@@ -152,14 +152,14 @@ export const HouseholdService = {
         try {
             const parsed = JSON.parse(data);
             if (typeof parsed === 'string') {
-                return { id: parsed, name: 'Unbenannter Haushalt' };
+                return { id: parsed, name: 'Service: Unbenannter Haushalt' };
             }
             if (parsed && typeof parsed === 'object' && 'id' in parsed) {
                 return parsed;
             }
             return null;
         } catch {
-            return { id: data, name: 'Unbenannter Haushalt' };
+            return { id: data, name: 'Service: Unbenannter Haushalt' };
         }
     },
 

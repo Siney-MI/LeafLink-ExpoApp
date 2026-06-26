@@ -8,6 +8,7 @@ import {
     onSnapshot,
     query,
     serverTimestamp,
+    Timestamp,
     updateDoc,
     where,
 } from '@react-native-firebase/firestore';
@@ -18,7 +19,9 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
+import { CurePlantDialog } from '../../components/ownComponents/plants/curePlantDialog';
 import { DeletePlantDialog } from '../../components/ownComponents/plants/deletePlantDialog';
+import { RevivePlantDialog } from '../../components/ownComponents/plants/revivePlantDialog';
 import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { Heading } from '../../components/ui/heading';
@@ -28,19 +31,23 @@ import { Switch } from '../../components/ui/switch';
 import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
+import { KnownDisease } from '../../database/types/KnownDisease';
 import { Plant } from '../../database/types/Plants';
-import calculatePlantAge, {
-    calculateLastFertilised,
-    calculateLastRepotted,
-    calculateLastWatered,
-} from '../../utils/calculatePlantInfos';
+import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
+import { PlantService } from '../../services/plants/plantService';
+import calculatePlantAge, { calculateLastFertilised, calculateLastRepotted, calculateLastWatered } from '../../utils/calculatePlantInfos';
 import { getKnownPlantBySpecies } from '../../utils/known-plants';
+import { waterPlantById } from '../../utils/waterPlant';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
+    const insets = useSafeAreaInsets();
 
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
+    const [knownDisease, setKnownDisease] = useState<KnownDisease | ''>();
+
     const [loading, setLoading] = useState(true);
 
     // Attribute der Pflanze
@@ -57,6 +64,10 @@ export default function PlantScreen() {
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
+    const [showReviveDialog, setShowReviveDialog] = useState<boolean>(false);
+    const [showCureDialog, setShowCureDialog] = useState<boolean>(false);
+
+
 
     // Detail-Tabs
     const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>(
@@ -121,9 +132,28 @@ export default function PlantScreen() {
             updateDaysSinceFertilising();
             updateDaysSinceRepotting();
             loadKnownPlant();
+            loadKnownDisease();
             //loadImageUrls();
         }
     }, [plant]);
+
+    useEffect(() => {
+        const updateDisease = async () => {
+            if(!plant) {
+                return;
+            }
+            const tempPlant = await PlantService.getPlantById(plant.id)
+            console.log(tempPlant?.disease)
+            if(!tempPlant) {
+                return;
+            }
+            setPlant(tempPlant);
+            loadKnownDisease();
+        }
+
+        updateDisease();
+    }, [showCureDialog])
+
 
     // watering
     function updateDaysSinceWatering() {
@@ -183,14 +213,29 @@ export default function PlantScreen() {
     }
 
     async function loadKnownPlant() {
-        if (!plant) {
+        if (!plant || !plant.Species) {
             return;
         }
-        const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
-        if (!knownPlantDoc) {
+        try {
+            const knownPlantDoc = await getKnownPlantBySpecies(plant.Species);
+            if (knownPlantDoc) {
+                setKnownPlant(knownPlantDoc);
+            }
+        } catch (error) {
+            console.log('Konnte knownPlant nicht laden:', error);
+        }
+    }
+
+    async function loadKnownDisease() {
+        if (!plant || plant.disease === '') {
+            setKnownDisease('');
             return;
         }
-        setKnownPlant(knownPlantDoc);
+        const knownDiseaseDoc = await KnownDiseaseService.getKnownDiseaseByName(plant.disease);
+        if (!knownDiseaseDoc) {
+            return;
+        }
+        setKnownDisease(knownDiseaseDoc)
     }
 
     // update field "Watered_last" in firestore
@@ -200,10 +245,9 @@ export default function PlantScreen() {
         if (!plant) {
             return;
         }
-        const plantRef = doc(db, 'Plants', plant?.id);
-        await updateDoc(plantRef, {
-            Last_watered: serverTimestamp(),
-        });
+
+        await waterPlantById(plant);
+
         setTimeout(() => {
             setShowLoadingIndicator(false);
         }, 1000);
@@ -283,6 +327,40 @@ export default function PlantScreen() {
         }
     }
 
+    // Pflanze wiederbeleben
+    async function revivePlant(reviveItem: boolean) {
+        if (reviveItem) {
+            try {
+                if (plant) {
+                    await PlantService.updatePlant(plant.id, { Health: 5, Alive: true, Last_watered: Timestamp.now() });
+                    setShowReviveDialog(false);
+
+                }
+            } catch (error) {
+                console.error('Failed to revive plant:', error);
+            }
+        } else {
+            setShowReviveDialog(false);
+        }
+    }
+
+    // Krankheit aus Pflanze löschen
+    async function curePlant(cureItem: boolean) {
+        if (cureItem) {
+            try {
+                if (plant) {
+                    await PlantService.updatePlant(plant.id, { Health: plant.Health + 2, disease: '' });
+                    setShowCureDialog(false);
+
+                }
+            } catch (error) {
+                console.error('Failed to cure plant:', error);
+            }
+        } else {
+            setShowCureDialog(false);
+        }
+    }
+
     // loading
     if (loading) {
         return <Spinner size="large" color="grey" />;
@@ -306,6 +384,12 @@ export default function PlantScreen() {
 
             {/* Delete-Dialog */}
             {showDeleteDialog && <DeletePlantDialog onClose={deletePlant} />}
+
+            {/* Revive-Dialog */}
+            {showReviveDialog && <RevivePlantDialog onClose={revivePlant} />}
+
+            {/* cure-Dialog */}
+            {showCureDialog && <CurePlantDialog onClose={curePlant} />}
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
@@ -574,6 +658,20 @@ export default function PlantScreen() {
                         <Text>Streicheln</Text>
                     </Pressable>
                 </View>
+
+                {/* Wiederbeleben */}
+                {!plant.Alive && (
+                    <View>
+                        <Pressable style={styles.interactButton} onPress={() => setShowReviveDialog(true)}>
+                            <Icons.heartbeat.Lib
+                                name={Icons.heartbeat.name}
+                                size={20}
+                                color={colors.green.success700}
+                            />
+                            <Text>Wiederbeleben</Text>
+                        </Pressable>
+                    </View>
+                )}
 
                 {/* Zum Games Screen */}
                 <View>
@@ -868,16 +966,79 @@ export default function PlantScreen() {
             )}
 
             {/* Krankheiten-Tab */}
-            {detailTab === 'disease' && (
-                <View>
-                    <View style={styles.actionCard}>
-                        <Text>Alles Gesund</Text>
+            {detailTab === 'disease' && knownDisease ? (
+                <View style={styles.speciesInfoContainer}>
+                    <Heading style={styles.speciesHeading}>
+                        {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                    </Heading>
+                    <Text style={styles.speciesDescription}>
+                        {knownDisease.common_disease_information}
+                    </Text>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Symptome</Text>
+                        <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Grund / Entstehung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Chemische Behandlung</Text>
+                        <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
+                        <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                    </View>
+                    <View style={styles.infoRow}>
+                        <Text style={styles.infoLabel}>Prävention</Text>
+                        <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
+                    </View>
+
+                    {/* Pflanze wieder auf gesund setzen */}
+
+                    <View style={styles.bottomButtons}>
+                        <Pressable style={styles.saveBtn} onPress={() => setShowCureDialog(true)}>
+                            <Icons.heartbeat.Lib
+                                name={Icons.heartbeat.name}
+                                size={22}
+                                color={colors.background.white}
+                            />
+
+                            <Text style={styles.saveBtnText}>{plant.nickName} ist wieder gesund</Text>
+                        </Pressable>
                     </View>
                 </View>
-            )}
+            ) : (detailTab === 'disease' &&
+                <View>
+                    <Heading>Pflanze ist Gesund</Heading>
+                    <Link
+                        href={{
+                            pathname: '/camera/diagnosisCameraScreen',
+                            params: {},
+                        }}
+                        push
+                        asChild>
+                        <Pressable style={styles.interactButton}>
+
+                            <Icons.stethoscope.Lib
+                                name={Icons.stethoscope.name}
+                                size={20}
+                                color={colors.error.brown}
+                            />
+                            <Text>Krankheit scannen</Text>
+                        </Pressable>
+                    </Link>
+                </View>
+            )
+            }
 
             {/* Allgemeine Infos */}
-            <View style={styles.infoContainer}>
+            <View style={[styles.infoContainer, {paddingBottom: insets.bottom + 20}]}>
                 <View style={styles.infoCard}>
                     <Icons.calendarMonthOutline.Lib
                         name={Icons.calendarMonthOutline.name}
@@ -1177,6 +1338,26 @@ const styles = StyleSheet.create({
 
     repottBtn: {
         backgroundColor: colors.orange.orange,
+    },
+
+    // Speichern Button
+    bottomButtons: {
+        gap: 10,
+        marginTop: 10,
+    },
+    saveBtn: {
+        backgroundColor: colors.green.success700,
+        padding: 18,
+        borderRadius: 15,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+    },
+    saveBtnText: {
+        color: colors.background.white,
+        fontWeight: 'bold',
+        fontSize: 16,
     },
 
     // Progressbars & Countdown

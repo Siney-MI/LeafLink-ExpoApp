@@ -259,3 +259,66 @@ export async function rerunGeminiPlantCareInfo(
 
     return response.text;
 }
+
+///////////////
+/// Disease ///
+///////////////
+
+export interface DiseaseInfo {
+    colloquial_german_name: string;
+    common_disease_information: string;
+    symptoms: string;
+    cause: string;
+    organic_treatment: string;
+    chemical_treatment: string;
+    prevention: string;
+    spread_risk: number;
+}
+
+export async function generateDiseaseInfo(diseaseName: string): Promise<DiseaseInfo> {
+    const keys: string[] = [
+        "'colloquial_german_name' (string)",
+        "'common_species_information' (string)",
+        "'symptoms' (string)",
+        "'cause' (string)",
+        "'organic_treatment' (string)",
+        "'chemical_treatment' (string)",
+        "'prevention' (string)",
+        "'spread_risk' 1-5 (number)",
+    ];
+    const config = {
+        responseMimeType: 'application/json',
+    };
+    const model = 'gemini-3.1-flash-lite';
+    const contents = [
+        {
+            role: 'user',
+            parts: [
+                {
+                    text: `Nur JSON-Format. Erstelle Pflanzen-Krankheits-Hinweise für ${diseaseName}. 
+                    Keys: ${keys}. 
+                    Ändere die keys nicht. 
+                    String Antworten müssen auf Deutsch sein!`,
+                },
+            ],
+        },
+    ];
+
+    try {
+        const response = await ai.models.generateContent({
+            model,
+            config,
+            contents,
+        });
+        if (!response.text) {
+            throw new Error(`Gemini overcooked: no text in the response :/`);
+        }
+        // console.log(response.text);
+
+        var diseaseInfo: DiseaseInfo = JSON.parse(response.text) as DiseaseInfo;
+        console.log(`DiseaseInfo: ${diseaseInfo}`)
+        return diseaseInfo;
+    } catch (error) {
+        throw new Error(`Error while Gemini was cooking: ${error}`);
+    }
+}
