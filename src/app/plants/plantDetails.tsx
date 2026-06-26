@@ -46,7 +46,7 @@ export default function PlantScreen() {
 
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
-    const [knownDisease, setKnownDisease] = useState<KnownDisease>();
+    const [knownDisease, setKnownDisease] = useState<KnownDisease | ''>();
 
     const [loading, setLoading] = useState(true);
 
@@ -137,6 +137,23 @@ export default function PlantScreen() {
         }
     }, [plant]);
 
+    useEffect(() => {
+        const updateDisease = async () => {
+            if(!plant) {
+                return;
+            }
+            const tempPlant = await PlantService.getPlantById(plant.id)
+            console.log(tempPlant?.disease)
+            if(!tempPlant) {
+                return;
+            }
+            setPlant(tempPlant);
+            loadKnownDisease();
+        }
+
+        updateDisease();
+    }, [showCureDialog])
+
 
     // watering
     function updateDaysSinceWatering() {
@@ -211,6 +228,7 @@ export default function PlantScreen() {
 
     async function loadKnownDisease() {
         if (!plant || plant.disease === '') {
+            setKnownDisease('');
             return;
         }
         const knownDiseaseDoc = await KnownDiseaseService.getKnownDiseaseByName(plant.disease);
