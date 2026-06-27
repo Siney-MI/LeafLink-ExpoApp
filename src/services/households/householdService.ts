@@ -172,4 +172,18 @@ export const HouseholdService = {
         const household = await this.getCurrentHousehold();
         return household?.name ?? null;
     },
+
+    async getHouseholdsByUserId(userId: string): Promise<Household[]> {
+        const querySnapshot = await getDocs(
+            query(
+                collection(db, 'houses'),
+                where('members', 'array-contains', userId),
+            ),
+        );
+
+        return querySnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+        })) as Household[];
+    },
 };

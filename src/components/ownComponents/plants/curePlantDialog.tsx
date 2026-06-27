@@ -54,5 +54,4 @@ export function CurePlantDialog({ onClose }: CureDialogProps) {
             </AlertDialogContent>
         </AlertDialog>
     );
-
 }

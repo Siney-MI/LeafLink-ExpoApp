@@ -4,12 +4,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '../../../constants/colors';
 import { Icons } from '../../../constants/icons';
 import { Plant } from '../../../database/types/Plants';
-import { calculateLastFertilised, calculateLastWatered } from '../../../utils/calculatePlantInfos';
+import {
+    calculateLastFertilised,
+    calculateLastWatered,
+} from '../../../utils/calculatePlantInfos';
 import { Card } from '../../ui/card';
 import { Heading } from '../../ui/heading';
 import { Text } from '../../ui/text';
 import { Tamagotchi } from '../tamagotchi';
-
 
 interface PlantListEntryProp {
     plant: Plant;
@@ -19,7 +21,8 @@ interface PlantListEntryProp {
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isDead = plant.Alive === false;
     const isThirsty = calculateLastWatered(plant) > plant.Days_until_watering;
-    const isHungry = calculateLastFertilised(plant) > plant.Days_until_fertilising;
+    const isHungry =
+        calculateLastFertilised(plant) > plant.Days_until_fertilising;
 
     const getTamagotchiHealth = (health: number) => {
         if (health === 0) {
@@ -107,7 +110,6 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
 
                     <View style={styles.infoContainer}>
                         <View>
-
                             <Heading size="md" className="mb-1">
                                 {plant.nickName}
                             </Heading>
@@ -161,7 +163,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: colors.green.lightGreen,
         justifyContent: 'center',
-        borderRadius: 16
+        borderRadius: 16,
     },
 
     graveyardImageSection: {
@@ -173,10 +175,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         height: 150,
         width: '100%',
-
     },
-
-
 
     plantImage: {
         width: '100%',
@@ -206,7 +205,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         transform: [{ scale: 0.4 }],
-
     },
 
     tamagotchiBackground: {
@@ -224,7 +222,7 @@ const styles = StyleSheet.create({
         shadowRadius: 3,
         marginTop: -10,
         borderWidth: 8,
-        borderColor: colors.green.success300
+        borderColor: colors.green.success300,
     },
 
     tamagotchiImage: {
@@ -261,9 +259,9 @@ const styles = StyleSheet.create({
     // Text Section
     infoContainer: {
         paddingInline: 5,
-        flexDirection: 'row', 
-        justifyContent: 'space-between', 
-        paddingTop: 10 
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingTop: 10,
     },
 
     italicText: {
