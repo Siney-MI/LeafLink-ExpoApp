@@ -108,38 +108,50 @@ export default function CustomizeTamagotchi({
     );
 
     const [vaseIndex, setVaseIndex] = useState<number>(
-        TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl) || 0,
+        TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl) != -1
+            ? TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl)
+            : 0,
     );
-    const [vaseHasChanged, setVaseHasChanged] = useState<boolean>(false);
 
     const [plantIndex, setPlantIndex] = useState<number>(
-        TAMAGOTCHI_ASSETS.plants.findIndex((plant) => plant.uri === bodyUrl) ||
-            0,
+        TAMAGOTCHI_ASSETS.plants.findIndex((plant) => plant.uri === bodyUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.plants.findIndex(
+                  (plant) => plant.uri === bodyUrl,
+              )
+            : 0,
     );
-    const [plantHasChanged, setPlantHasChanged] = useState<boolean>(false);
 
     const [eyesIndex, setEyesIndex] = useState<number>(
-        TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl) || 0,
+        TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl) != -1
+            ? TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl)
+            : 0,
     );
-    const [eyessHasChnaged, setEyesHasChanged] = useState<boolean>(false);
 
     const [mouthIndex, setMouthIndex] = useState<number>(
-        TAMAGOTCHI_ASSETS.mouths.findIndex((mouth) => mouth.uri === mouthUrl) ||
-            0,
+        TAMAGOTCHI_ASSETS.mouths.findIndex((mouth) => mouth.uri === mouthUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.mouths.findIndex(
+                  (mouth) => mouth.uri === mouthUrl,
+              )
+            : 0,
     );
-    const [mouthHasChanged, setMouthHasChanged] = useState<boolean>(false);
 
     const [hatIndex, setHatIndex] = useState<number>(
-        TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl) || 0,
+        TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl) != -1
+            ? TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl)
+            : 0,
     );
-    const [hatHasChanged, setHatHasChanged] = useState<boolean>(false);
 
     const [glassesIndex, setGlassesIndex] = useState<number>(
         TAMAGOTCHI_ASSETS.glasses.findIndex(
             (glasses) => glasses.uri === glassesUrl,
-        ) || 0,
+        ) != -1
+            ? TAMAGOTCHI_ASSETS.glasses.findIndex(
+                  (glasses) => glasses.uri === glassesUrl,
+              )
+            : 0,
     );
-    const [glassesHasChanged, setGlassesHasChanged] = useState<boolean>(false);
 
     //hsl String ist z.B. so hsl(180, 100%, 50%), wir brauchen aber nur die erste zahl daher der regex quatsch
 
@@ -161,42 +173,36 @@ export default function CustomizeTamagotchi({
     function handleChangeVase(index: number) {
         //console.log('Vase wechseln');
         setVaseIndex(index);
-        setVaseHasChanged(true);
         //console.log('Neuer Vase Index: ' + newIndex);
     }
 
     function handleChangePlant(index: number) {
         //console.log('Pflanze wechseln');
         setPlantIndex(index);
-        setPlantHasChanged(true);
         //console.log('Neuer Pflanzen Index: ' + newIndex);
     }
 
     function handleChangeEyes(index: number) {
         //console.log('Augen wechseln');
         setEyesIndex(index);
-        setEyesHasChanged(true);
         //console.log('Neuer Augen Index: ' + newIndex);
     }
 
     function handleChangeMouth(index: number) {
         //console.log('Mund wechseln');
         setMouthIndex(index);
-        setMouthHasChanged(true);
         //console.log('Neuer Mund Index: ' + newIndex);
     }
 
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
         setHatIndex(index);
-        setHatHasChanged(true);
         //console.log('Neuer Hut Index: ' + newIndex);
     }
 
     function handleChangeGlasses(index: number) {
         //console.log('Brille wechseln');
         setGlassesIndex(index);
-        setGlassesHasChanged(true);
         //console.log('Neuer Brillen Index: ' + newIndex);
     }
 
@@ -301,24 +307,12 @@ export default function CustomizeTamagotchi({
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
             const tamagotchiUpdates = {
-                vaseUrl: vaseHasChanged
-                    ? TAMAGOTCHI_ASSETS.vases[vaseIndex].uri
-                    : vaseUrl,
-                bodyUrl: plantHasChanged
-                    ? TAMAGOTCHI_ASSETS.plants[plantIndex].uri
-                    : bodyUrl,
-                eyesUrl: eyessHasChnaged
-                    ? TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri
-                    : eyesUrl,
-                mouthUrl: mouthHasChanged
-                    ? TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri
-                    : mouthUrl,
-                hatUrl: hatHasChanged
-                    ? TAMAGOTCHI_ASSETS.hats[hatIndex].uri
-                    : hatUrl,
-                glassesUrl: glassesHasChanged
-                    ? TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
-                    : glassesUrl,
+                vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
+                bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
+                eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
+                mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
+                hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
+                glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
                 hueAngle: hueAngle,
             };
 
@@ -866,13 +860,9 @@ export default function CustomizeTamagotchi({
                                 height: '100%',
                             }}
                         >
-                            {!vaseHasChanged ? (
-                                <CloudinaryRenderer uri={vaseUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={TAMAGOTCHI_ASSETS.vases[vaseIndex].uri}
+                            />
                         </View>
                         <ColorMatrix
                             matrix={universalMatrice}
@@ -882,15 +872,9 @@ export default function CustomizeTamagotchi({
                                 height: '100%',
                             }}
                         >
-                            {!plantHasChanged ? (
-                                <CloudinaryRenderer uri={bodyUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={
-                                        TAMAGOTCHI_ASSETS.plants[plantIndex].uri
-                                    }
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={TAMAGOTCHI_ASSETS.plants[plantIndex].uri}
+                            />
                         </ColorMatrix>
 
                         <View
@@ -900,42 +884,23 @@ export default function CustomizeTamagotchi({
                                 height: '100%',
                             }}
                         >
-                            {!eyessHasChnaged ? (
-                                <CloudinaryRenderer uri={eyesUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri}
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri}
+                            />
 
-                            {!mouthHasChanged ? (
-                                <CloudinaryRenderer uri={mouthUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={
-                                        TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri
-                                    }
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri}
+                            />
 
-                            {!hatHasChanged ? (
-                                <CloudinaryRenderer uri={hatUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri}
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri}
+                            />
 
-                            {!glassesHasChanged ? (
-                                <CloudinaryRenderer uri={glassesUrl} />
-                            ) : (
-                                <CloudinaryRenderer
-                                    uri={
-                                        TAMAGOTCHI_ASSETS.glasses[glassesIndex]
-                                            .uri
-                                    }
-                                />
-                            )}
+                            <CloudinaryRenderer
+                                uri={
+                                    TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
+                                }
+                            />
                         </View>
                     </View>
 

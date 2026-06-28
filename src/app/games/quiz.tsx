@@ -4,7 +4,7 @@ import {
     getDocs,
     getFirestore,
 } from '@react-native-firebase/firestore';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
     Modal,
@@ -14,11 +14,12 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { Plant } from '../../database/types/Plants';
 import { Amber } from '../../utils/renderTamagotchi';
 import saveAmber from './saveAmber';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type QuestionItem = DocumentData & {
     question?: string;
@@ -31,10 +32,7 @@ type AnswerOption = {
     isCorrect: boolean;
 };
 
-export default function MillionaireScreen(
-    tamagotchi: React.JSX.Element | null,
-) {
-    const insets = useSafeAreaInsets();
+export default function MillionaireScreen() {
     const [questions, setQuestions] = useState<QuestionItem[]>([]);
     const [questionsTier2, setQuestionsTier2] = useState<QuestionItem[]>([]);
     const [questionsTier3, setQuestionsTier3] = useState<QuestionItem[]>([]);
@@ -47,6 +45,9 @@ export default function MillionaireScreen(
 
     const [answers, setAnswers] = useState<AnswerOption[]>([]);
     const [gameOver, setGameOver] = useState(false);
+
+    const { plant: plantString } = useLocalSearchParams<{ plant: string }>();
+    const plant: Plant = plantString ? JSON.parse(plantString) : null;
 
     const router = useRouter();
 
@@ -99,7 +100,11 @@ export default function MillionaireScreen(
         }, []),
     );
 
-    const allQuestions = [...questions, ...questionsTier2, ...questionsTier3];
+    const allQuestions = [
+        ...questions.slice(0, 3),
+        ...questionsTier2.slice(0, 3),
+        ...questionsTier3.slice(0, 4),
+    ];
     const currentQuestion = allQuestions[currentIndex];
 
     useEffect(() => {
@@ -141,18 +146,17 @@ export default function MillionaireScreen(
         if (answer === correct) {
             setCorrectCount((prev) => prev + 1);
 
-            if (currentIndex < questions.length) {
+            if (currentIndex < 3) {
                 setBaerenstein((prev) => prev + 1);
-            } else if (
-                currentIndex >= questions.length &&
-                currentIndex < questions.length + questionsTier2.length
-            ) {
+            } else if (currentIndex >= 3 && currentIndex < 6) {
                 setBaerenstein((prev) => prev + 2);
             } else if (
-                currentIndex >= questions.length + questionsTier2.length &&
+                currentIndex >= 6 &&
                 currentIndex < allQuestions.length
             ) {
-                setBaerenstein((prev) => prev + 4);
+                setBaerenstein((prev) => prev + 5);
+            } else if (currentIndex == 10) {
+                setBaerenstein((prev) => prev + 6);
             }
         } else {
             setGameOver(true);
@@ -175,9 +179,7 @@ export default function MillionaireScreen(
     };
 
     return (
-        <ThemedView
-            style={[styles.container, { marginBottom: insets.bottom + 10 }]}
-        >
+        <ThemedView style={styles.container}>
             <Text style={styles.title}>Wer wird Millionär</Text>
 
             <View style={styles.imageContainer}>
@@ -195,6 +197,9 @@ export default function MillionaireScreen(
                     currentIndex < allQuestions.length && (
                         <Text style={styles.questionCounter}>Runde 3</Text>
                     )}
+            </View>
+            <View style={styles.tamagotchi}>
+                <Tamagotchi plant={plant}></Tamagotchi>
             </View>
             {!allQuestions.length ? (
                 <Text style={styles.loadingText}>Fragen werden geladen...</Text>
@@ -279,7 +284,7 @@ export default function MillionaireScreen(
 
                         {!gameOver && (
                             <Text style={styles.modalText}>
-                                Du hast {baerenstein} Bärenstein gesammelt!
+                                Du hast {baerenstein} Bernstein gesammelt!
                             </Text>
                         )}
                         <Pressable
@@ -330,6 +335,11 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.08,
         shadowRadius: 12,
         elevation: 4,
+        position: 'absolute',
+        bottom: 20,
+        left: 20,
+        right: 20,
+        zIndex: 2,
     },
     questionCounter: {
         color: colors.text.secondary,
@@ -406,11 +416,26 @@ const styles = StyleSheet.create({
         fontSize: 15,
     },
     imageContainer: {
-        width: 250,
-        height: 250,
-        marginBottom: 20,
-        borderRadius: 0,
-        overflow: 'hidden',
+        alignItems: 'center',
+        marginVertical: 10,
+    },
+
+    tamagotchiWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginVertical: 20,
+        width: '100%',
+    },
+
+    tamagotchi: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'absolute',
+        top: '25%', // Setzt Tamagotchi ins obere Viertel
+        left: 0,
+        right: 0,
+        zIndex: 1,
     },
 
     roundBadge: {
@@ -467,7 +492,7 @@ const styles = StyleSheet.create({
 
     amberContainer: {
         position: 'absolute',
-        bottom: 20,
+        top: 20,
         right: -60,
         width: 150,
         height: 150,
