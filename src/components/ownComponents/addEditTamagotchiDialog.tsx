@@ -5,7 +5,7 @@ import {
     serverTimestamp,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
-import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useState } from 'react';
 import {
     Alert,
@@ -97,7 +97,7 @@ export default function CustomizeTamagotchi({
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
-    const [hueAngle, setHueAngle] = useState<number>(0);
+    const [hueAngle, setHueAngle] = useState<number>(propHueAngle || 0);
     const [saturation, setSaturation] = useState<number>(1);
     const [currentContrast, setContrast] = useState<number>(1);
 
@@ -107,22 +107,38 @@ export default function CustomizeTamagotchi({
         contrast(currentContrast),
     );
 
-    const [vaseIndex, setVaseIndex] = useState<number>(0);
+    const [vaseIndex, setVaseIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl) || 0,
+    );
     const [vaseHasChanged, setVaseHasChanged] = useState<boolean>(false);
 
-    const [plantIndex, setPlantIndex] = useState<number>(0);
+    const [plantIndex, setPlantIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.plants.findIndex((plant) => plant.uri === bodyUrl) ||
+            0,
+    );
     const [plantHasChanged, setPlantHasChanged] = useState<boolean>(false);
 
-    const [eyesIndex, setEyesIndex] = useState<number>(0);
+    const [eyesIndex, setEyesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl) || 0,
+    );
     const [eyessHasChnaged, setEyesHasChanged] = useState<boolean>(false);
 
-    const [mouthIndex, setMouthIndex] = useState<number>(0);
+    const [mouthIndex, setMouthIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.mouths.findIndex((mouth) => mouth.uri === mouthUrl) ||
+            0,
+    );
     const [mouthHasChanged, setMouthHasChanged] = useState<boolean>(false);
 
-    const [hatIndex, setHatIndex] = useState<number>(0);
+    const [hatIndex, setHatIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl) || 0,
+    );
     const [hatHasChanged, setHatHasChanged] = useState<boolean>(false);
 
-    const [glassesIndex, setGlassesIndex] = useState<number>(0);
+    const [glassesIndex, setGlassesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.glasses.findIndex(
+            (glasses) => glasses.uri === glassesUrl,
+        ) || 0,
+    );
     const [glassesHasChanged, setGlassesHasChanged] = useState<boolean>(false);
 
     //hsl String ist z.B. so hsl(180, 100%, 50%), wir brauchen aber nur die erste zahl daher der regex quatsch
@@ -133,12 +149,12 @@ export default function CustomizeTamagotchi({
         setHueAngle((hueNumber / 360) * (2 * Math.PI)); //hueNumber liegt zwischen 0 und 360 Grad, hueRotate versteht aber nur 0 bis 2 pi, daher müssen wir es umwandeln damit man überhaupt was von der pflanzi sieht
     };
 
-    useFocusEffect(() => {
-        const hueInit = async () => {
-            setHueAngle(propHueAngle);
-        };
-        hueInit();
-    });
+    // useEffect(() => {
+    //     const hueInit = async () => {
+    //         updateHueAngleJS(`${propHueAngle}`);
+    //     };
+    //     hueInit();
+    // });
 
     //updateHueAngleJS(propHueAngle.toString());
 
