@@ -1033,9 +1033,7 @@ export default function PlantScreen() {
                         </Text>
                     </View>
 
-
                     {/* Pflanze wieder auf gesund setzen */}
-
                     <View style={styles.bottomButtons}>
                         <Pressable style={styles.saveBtn} onPress={() => setShowCureDialog(true)}>
                             <Icons.heartbeat.Lib
@@ -1049,23 +1047,32 @@ export default function PlantScreen() {
                     </View>
                 </View>
             ) : (detailTab === 'disease' &&
-                <View>
-                    <Heading>Pflanze ist Gesund</Heading>
+                <View style={styles.speciesInfoContainer}>
+                    <Heading>{plant.nickName} ist Gesund</Heading>
+
+                    <Image
+                        source={require('@/assets/images/ani/Flocke.gif')}
+                        alt="Tamagotchi"
+                        style={styles.tamagotchiImage}
+                        contentFit="contain"
+                    ></Image>
+
                     <Link
                         href={{
                             pathname: '/camera/diagnosisCameraScreen',
-                            params: {selectedPlantId: plant.id},
+                            params: { selectedPlantId: plant.id },
                         }}
                         push
                         asChild
                     >
-                        <Pressable style={styles.interactButton}>
+                        <Pressable style={styles.scanBtn}>
                             <Icons.stethoscope.Lib
                                 name={Icons.stethoscope.name}
-                                size={20}
-                                color={colors.error.brown}
+                                size={22}
+                                color={colors.text.secondary}
                             />
-                            <Text>Krankheit scannen</Text>
+
+                            <Text style={styles.scanBtnText}>Krankheit scannen</Text>
                         </Pressable>
                     </Link>
                 </View>
@@ -1282,6 +1289,13 @@ const styles = StyleSheet.create({
         lineHeight: 19,
     },
 
+    tamagotchiImage: {
+        width: 150,
+        height: 150,
+        borderWidth: 2,
+
+    },
+
     // Sektion Karten Gießen, Düngen, Umtopfen
     actionCard: {
         backgroundColor: colors.green.lightGreen,
@@ -1379,6 +1393,20 @@ const styles = StyleSheet.create({
         gap: 10,
         marginTop: 10,
     },
+    scanBtn: {
+        backgroundColor: colors.error.error100,
+        padding: 18,
+        borderRadius: 15,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+    },
+    scanBtnText: {
+        color: colors.text.secondary,
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
     saveBtn: {
         backgroundColor: colors.green.success700,
         padding: 18,
@@ -1389,7 +1417,6 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     saveBtnText: {
-
         color: colors.background.white,
         fontWeight: 'bold',
         fontSize: 16,
