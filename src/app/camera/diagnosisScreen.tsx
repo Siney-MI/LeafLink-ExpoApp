@@ -22,6 +22,7 @@ import { HouseholdService } from '../../services/households/householdService';
 import { PlantService } from '../../services/plants/plantService';
 import { identifyDisease } from "../../utils/identify-disease";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { updateHealth } from '../../utils/health';
 
 
 
@@ -112,9 +113,14 @@ export default function DiagnosisScreen() {
             return;
         }
 
+        // Krankheit in Firestore eintragen + Health auf 5 setzen
         await PlantService.updatePlant(selectedPlant?.id, {
             disease: diseaseName,
+            Health: 5,
         });
+
+        // Health updaten
+        await updateHealth(selectedPlant);
 
         setShowLoadingIndicator(false);
         router.dismissAll();

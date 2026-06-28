@@ -361,7 +361,7 @@ export default function PlantScreen() {
         if (cureItem) {
             try {
                 if (plant) {
-                    await PlantService.updatePlant(plant.id, { Health: plant.Health + 2, disease: '' });
+                    await PlantService.updatePlant(plant.id, { Health: plant.Health <= 8 ? plant.Health + 2 : plant.Health, disease: '' });
                     setShowCureDialog(false);
 
                 }

@@ -6,7 +6,9 @@ import { calculateLastWatered } from './calculatePlantInfos';
 
 export async function updateHealth(plant: Plant): Promise<void> {
     console.log(`updating Plant (${plant.nickName} / ${plant.Name})`);
-    const maxHealth = 10;
+
+    // Gesund: max. Health = 10 | Krank: max.Health = 5
+    const maxHealth = plant.disease === '' ? 10 : 5 ;
     const currentPlantHealt = plant.Health;
 
     // E.g.: Days_until_watering = 10 --> firstLost  = 15
