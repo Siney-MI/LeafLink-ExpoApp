@@ -46,11 +46,12 @@ export default function HausScreen() {
 
     const [plants, setPlants] = useState<Plant[]>([]);
     const [urgentPlants, setUrgentPlants] = useState<Plant[]>([]);
+    const [sickPlants, setSickPlants] = useState<Plant[]>([]);
 
     const stats = {
         total: plants.length,
         needsAttention: urgentPlants.length,
-        sick: 0,
+        sick: sickPlants.length,
     };
 
     useEffect(() => {
@@ -138,7 +139,7 @@ export default function HausScreen() {
                                 p.Days_until_watering - daysSinceWatered <= 0;
                             const needsFertilizer =
                                 p.Days_until_fertilising -
-                                    daysSinceFertilised <=
+                                daysSinceFertilised <=
                                 0;
                             const needsRepotting =
                                 p.Days_until_repotting - daysSinceRepotted <= 0;
@@ -148,7 +149,12 @@ export default function HausScreen() {
                             );
                         });
 
+                        const sickPlants = fetchedPlants.filter((p) => {
+                            return p.disease
+                        })
+
                         setUrgentPlants(urgent);
+                        setSickPlants(sickPlants)
                     },
                 );
             }
@@ -376,8 +382,8 @@ export default function HausScreen() {
                                             source={
                                                 plant.cloudinaryLeafURL
                                                     ? {
-                                                          uri: plant.cloudinaryLeafURL,
-                                                      }
+                                                        uri: plant.cloudinaryLeafURL,
+                                                    }
                                                     : require('../../../assets/images/userImages/plants/monstera.jpg')
                                             }
                                             style={styles.plantThumb}
