@@ -53,6 +53,7 @@
     "expo-system-ui": "~55.0.16",
     "expo-updates": "~55.0.24",
     "expo-web-browser": "~55.0.14",
+    "firebase-admin": "^14.1.0",
     "form-data": "^4.0.5",
     "nativewind": "^4.2.3",
     "react": "19.2.0",
