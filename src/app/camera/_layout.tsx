@@ -30,7 +30,7 @@ export default function CameraLayout() {
                         headerTitleAlign: 'center',
                         headerBackButtonDisplayMode: 'minimal',
                     }}
-                    
+
                     //für jeden screen seperaten titel
                 >
                     <Stack.Screen
