@@ -49,7 +49,6 @@ export default function PlantScreen() {
     const params = useLocalSearchParams<{ plantId: string }>();
     const insets = useSafeAreaInsets();
 
-
     const [plant, setPlant] = useState<Plant>();
     const [knownPlant, setKnownPlant] = useState<KnownPlant>();
     const [knownDisease, setKnownDisease] = useState<KnownDisease | ''>();
@@ -72,8 +71,6 @@ export default function PlantScreen() {
     const [showDeleteDialog, setShowDeleteDialog] = useState<boolean>(false);
     const [showReviveDialog, setShowReviveDialog] = useState<boolean>(false);
     const [showCureDialog, setShowCureDialog] = useState<boolean>(false);
-
-
 
     // Detail-Tabs
     const [detailTab, setDetailTab] = useState<'care' | 'infos' | 'disease'>(
@@ -143,25 +140,23 @@ export default function PlantScreen() {
         }
     }, [plant]);
 
-
     useEffect(() => {
-        console.log("Update Disease")
+        console.log('Update Disease');
         const updateDisease = async () => {
             if (!plant) {
                 return;
             }
-            const tempPlant = await PlantService.getPlantById(plant.id)
-            console.log(tempPlant?.disease)
+            const tempPlant = await PlantService.getPlantById(plant.id);
+            console.log(tempPlant?.disease);
             if (!tempPlant) {
                 return;
             }
             setPlant(tempPlant);
             loadKnownDisease();
-        }
+        };
 
         updateDisease();
-    }, [showCureDialog])
-
+    }, [showCureDialog]);
 
     // watering
     function updateDaysSinceWatering() {
@@ -362,13 +357,14 @@ export default function PlantScreen() {
         if (cureItem) {
             try {
                 if (plant) {
-                    await PlantService.updatePlant(plant.id, { Health: plant.Health + 2, disease: '' });
+                    await PlantService.updatePlant(plant.id, {
+                        Health: plant.Health + 2,
+                        disease: '',
+                    });
                     setShowCureDialog(false);
-
                 }
             } catch (error) {
                 console.error('Failed to cure plant:', error);
-
             }
         } else {
             setShowCureDialog(false);
@@ -404,7 +400,6 @@ export default function PlantScreen() {
 
             {/* cure-Dialog */}
             {showCureDialog && <CurePlantDialog onClose={curePlant} />}
-
 
             {/* Header Pflanzentitel etc*/}
             <View style={styles.headerContainer}>
@@ -620,9 +615,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceWatering !== undefined
                                     ? ((plant.Days_until_watering -
-                                        daysSinceWatering) /
-                                        plant.Days_until_watering) *
-                                    100
+                                          daysSinceWatering) /
+                                          plant.Days_until_watering) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-blue-100"
@@ -651,9 +646,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceFertilising !== undefined
                                     ? ((plant.Days_until_fertilising -
-                                        daysSinceFertilising) /
-                                        plant.Days_until_fertilising) *
-                                    100
+                                          daysSinceFertilising) /
+                                          plant.Days_until_fertilising) *
+                                      100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-green-100"
@@ -789,9 +784,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceWatering !== undefined
                                         ? ((plant.Days_until_watering -
-                                            daysSinceWatering) /
-                                            plant.Days_until_watering) *
-                                        100
+                                              daysSinceWatering) /
+                                              plant.Days_until_watering) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -802,13 +797,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceWatering !== undefined &&
-                                plant.Days_until_watering - daysSinceWatering >
+                            plant.Days_until_watering - daysSinceWatering >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceWatering !== undefined
                                         ? plant.Days_until_watering -
-                                        daysSinceWatering
+                                          daysSinceWatering
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -817,7 +812,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceWatering !== undefined
                                         ? daysSinceWatering -
-                                        plant.Days_until_watering
+                                          plant.Days_until_watering
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -852,9 +847,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceFertilising !== undefined
                                         ? ((plant.Days_until_fertilising -
-                                            daysSinceFertilising) /
-                                            plant.Days_until_fertilising) *
-                                        100
+                                              daysSinceFertilising) /
+                                              plant.Days_until_fertilising) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -865,14 +860,14 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceFertilising !== undefined &&
-                                plant.Days_until_fertilising -
+                            plant.Days_until_fertilising -
                                 daysSinceFertilising >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceFertilising !== undefined
                                         ? plant.Days_until_fertilising -
-                                        daysSinceFertilising
+                                          daysSinceFertilising
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -881,7 +876,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceFertilising !== undefined
                                         ? daysSinceFertilising -
-                                        plant.Days_until_fertilising
+                                          plant.Days_until_fertilising
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -916,9 +911,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceRepotting !== undefined
                                         ? ((plant.Days_until_repotting -
-                                            daysSinceRepotting) /
-                                            plant.Days_until_repotting) *
-                                        100
+                                              daysSinceRepotting) /
+                                              plant.Days_until_repotting) *
+                                          100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -929,13 +924,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceRepotting !== undefined &&
-                                plant.Days_until_repotting - daysSinceRepotting >
+                            plant.Days_until_repotting - daysSinceRepotting >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceRepotting !== undefined
                                         ? plant.Days_until_repotting -
-                                        daysSinceRepotting
+                                          daysSinceRepotting
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -944,7 +939,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceRepotting !== undefined
                                         ? daysSinceRepotting -
-                                        plant.Days_until_repotting
+                                          plant.Days_until_repotting
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -1042,46 +1037,57 @@ export default function PlantScreen() {
                         </Text>
                     </View>
 
-
                     {/* Pflanze wieder auf gesund setzen */}
 
                     <View style={styles.bottomButtons}>
-                        <Pressable style={styles.saveBtn} onPress={() => setShowCureDialog(true)}>
+                        <Pressable
+                            style={styles.saveBtn}
+                            onPress={() => setShowCureDialog(true)}
+                        >
                             <Icons.heartbeat.Lib
                                 name={Icons.heartbeat.name}
                                 size={22}
                                 color={colors.background.white}
                             />
 
-                            <Text style={styles.saveBtnText}>{plant.nickName} ist wieder gesund</Text>
+                            <Text style={styles.saveBtnText}>
+                                {plant.nickName} ist wieder gesund
+                            </Text>
                         </Pressable>
                     </View>
                 </View>
-            ) : (detailTab === 'disease' &&
-                <View>
-                    <Heading>Pflanze ist Gesund</Heading>
-                    <Link
-                        href={{
-                            pathname: '/camera/diagnosisCameraScreen',
-                            params: {selectedPlantId: plant.id},
-                        }}
-                        push
-                        asChild
-                    >
-                        <Pressable style={styles.interactButton}>
-                            <Icons.stethoscope.Lib
-                                name={Icons.stethoscope.name}
-                                size={20}
-                                color={colors.error.brown}
-                            />
-                            <Text>Krankheit scannen</Text>
-                        </Pressable>
-                    </Link>
-                </View>
+            ) : (
+                detailTab === 'disease' && (
+                    <View>
+                        <Heading>Pflanze ist Gesund</Heading>
+                        <Link
+                            href={{
+                                pathname: '/camera/diagnosisCameraScreen',
+                                params: { selectedPlantId: plant.id },
+                            }}
+                            push
+                            asChild
+                        >
+                            <Pressable style={styles.interactButton}>
+                                <Icons.stethoscope.Lib
+                                    name={Icons.stethoscope.name}
+                                    size={20}
+                                    color={colors.error.brown}
+                                />
+                                <Text>Krankheit scannen</Text>
+                            </Pressable>
+                        </Link>
+                    </View>
+                )
             )}
 
             {/* Allgemeine Infos */}
-            <View style={[styles.infoContainer, { paddingBottom: insets.bottom + 20 }]}>
+            <View
+                style={[
+                    styles.infoContainer,
+                    { paddingBottom: insets.bottom + 20 },
+                ]}
+            >
                 <View style={styles.infoCard}>
                     <Icons.calendarMonthOutline.Lib
                         name={Icons.calendarMonthOutline.name}
@@ -1398,7 +1404,6 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     saveBtnText: {
-
         color: colors.background.white,
         fontWeight: 'bold',
         fontSize: 16,

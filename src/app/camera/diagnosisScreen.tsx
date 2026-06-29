@@ -20,15 +20,14 @@ import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { HouseholdService } from '../../services/households/householdService';
 import { PlantService } from '../../services/plants/plantService';
-import { identifyDisease } from "../../utils/identify-disease";
+import { identifyDisease } from '../../utils/identify-disease';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
-
-
 export default function DiagnosisScreen() {
-
-    const params = useLocalSearchParams<{ uriLeaf: string; selectedPlantId?: string }>();
+    const params = useLocalSearchParams<{
+        uriLeaf: string;
+        selectedPlantId?: string;
+    }>();
     const instets = useSafeAreaInsets();
 
     const [diseaseName, setDiseaseName] = useState<string>('');
@@ -46,7 +45,8 @@ export default function DiagnosisScreen() {
 
     useEffect(() => {
         const loadData = async () => {
-            const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
+            const currentHouseholdId =
+                await HouseholdService.getCurrentHouseholdId();
             //const currentHouseholdId = await AsyncStorage.getItem('@currentHousehold'); // muss durch Zeile darüber ausgetauscht werden
             if (currentHouseholdId) {
                 const result =
@@ -56,7 +56,7 @@ export default function DiagnosisScreen() {
                 setAllPlants(result);
 
                 // Setzt selectedPlant auf die Pflanze, von der man aus PlantDetails kommt
-                result.forEach(plant => {
+                result.forEach((plant) => {
                     if (plant.id === params.selectedPlantId) {
                         setSelectedPlant(plant);
                     }
@@ -126,7 +126,7 @@ export default function DiagnosisScreen() {
     }
 
     return (
-        <View style={[styles.mainContainer, {paddingBottom: instets.bottom}]}>
+        <View style={[styles.mainContainer, { paddingBottom: instets.bottom }]}>
             {/* Loading-Indicator */}
             <Modal
                 transparent={true}
@@ -137,7 +137,6 @@ export default function DiagnosisScreen() {
             </Modal>
 
             <View style={styles.imageHeader}>
-
                 <Image
                     source={params.uriLeaf}
                     contentFit="cover"
@@ -149,19 +148,17 @@ export default function DiagnosisScreen() {
                 onPress={identifyDiseaseWithAPI}
                 style={styles.identifyBtn}
             >
-
                 <Icons.sparkles.Lib
                     name={Icons.sparkles.name}
                     size={22}
                     color={colors.background.white}
                 />
                 <Text style={styles.identifyBtnText}>Identify Disease</Text>
-
             </Pressable>
 
             {/* Liste an Pflanzen im Haushalt */}
             <FlatList
-                style={{ flex: 1, gap: 20, paddingVertical: 10}}
+                style={{ flex: 1, gap: 20, paddingVertical: 10 }}
                 //contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
                 data={allPlants}
                 keyExtractor={(plant) => plant.id}
@@ -253,27 +250,32 @@ export default function DiagnosisScreen() {
             />
 
             {/* Speichern-Button */}
-                <Pressable
-                    style={[styles.saveBtn, (!selectedPlant || !diseaseName) && { backgroundColor: colors.text.blueGray }]}
-                    onPress={() => updatePlant()}
-                    disabled={!selectedPlant || !diseaseName}
-                >
-                    <Icons.save.Lib
-                        name="save"
-                        size={22}
-                        color={colors.background.white}
-                    />
+            <Pressable
+                style={[
+                    styles.saveBtn,
+                    (!selectedPlant || !diseaseName) && {
+                        backgroundColor: colors.text.blueGray,
+                    },
+                ]}
+                onPress={() => updatePlant()}
+                disabled={!selectedPlant || !diseaseName}
+            >
+                <Icons.save.Lib
+                    name="save"
+                    size={22}
+                    color={colors.background.white}
+                />
 
-                    <Text style={styles.saveBtnText}>
-                        {selectedPlant
-                            ? selectedPlant.nickName ||
-                            selectedPlant.Name ||
-                            'Pflanze'
-                            : 'Pflanze'}{' '}
-                        speichern
-                    </Text>
-                </Pressable>
-            </View>
+                <Text style={styles.saveBtnText}>
+                    {selectedPlant
+                        ? selectedPlant.nickName ||
+                          selectedPlant.Name ||
+                          'Pflanze'
+                        : 'Pflanze'}{' '}
+                    speichern
+                </Text>
+            </Pressable>
+        </View>
     );
 }
 
@@ -438,7 +440,7 @@ const styles = StyleSheet.create({
         borderRadius: 15,
         gap: 10,
         alignItems: 'center',
-        justifyContent: 'center'
+        justifyContent: 'center',
     },
     saveBtnText: {
         color: colors.background.white,

@@ -10,7 +10,7 @@ import { Icons } from '../../constants/icons';
 export default function DiagnosisCameraScreen() {
     const [permission, requestPermission] = useCameraPermissions();
     const params = useLocalSearchParams<{
-        selectedPlantId?: string,
+        selectedPlantId?: string;
     }>();
     const ref = useRef<CameraView>(null);
     const [showPicture, setShowPictures] = useState<boolean>(false);
@@ -43,7 +43,7 @@ export default function DiagnosisCameraScreen() {
                 pathname: '/camera/diagnosisScreen',
                 params: {
                     uriLeaf: result.assets[0].uri,
-                    selectedPlantId: params.selectedPlantId
+                    selectedPlantId: params.selectedPlantId,
                 },
             });
         }
@@ -84,7 +84,7 @@ export default function DiagnosisCameraScreen() {
                 pathname: '/camera/diagnosisScreen',
                 params: {
                     uriLeaf: photo.uri,
-                    selectedPlantId: params.selectedPlantId
+                    selectedPlantId: params.selectedPlantId,
                 },
             });
     };
