@@ -30,13 +30,13 @@ export const UserService = {
 
     async getUserProfile(uid: string) {
         try {
-            const docSnap = await getDoc(doc(db, 'users', uid));
-            if (docSnap.exists()) {
-                return docSnap.data();
+            const userDoc = await getDoc(doc(db, 'users', uid));
+            if (userDoc.exists()) {
+                return userDoc.data();
             }
             return null;
         } catch (error) {
-            console.error('Fehler beim Abrufen des User-Profils:', error);
+            console.error('Fehler beim Laden des User-Profils:', error);
             throw error;
         }
     },

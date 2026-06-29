@@ -14,17 +14,26 @@ Notifications.setNotificationHandler({
 export const NotificationService = {
     async requestPermissionsAndRegister(): Promise<boolean> {
         try {
-            const { status: existingStatus } =
+            const { status: existingStatus, canAskAgain } =
                 await Notifications.getPermissionsAsync();
             let finalStatus = existingStatus;
 
-            if (existingStatus !== 'granted') {
+            // 1. wenn bereits erlaubt -> durchwinken
+            if (existingStatus === 'granted') {
+                return true;
+            }
+
+            // 2. wenn wir nochmal fragen dürfen, machen wir das auch!
+            if (canAskAgain) {
                 const { status } =
                     await Notifications.requestPermissionsAsync();
                 finalStatus = status;
             }
 
-            if (finalStatus !== 'granted') return false;
+            // 3. wenn es jetzt immer noch nicht erlaubt ist oder canAskAgain == false -> abbrechen
+            if (finalStatus !== 'granted') {
+                return false;
+            }
 
             // Android-Kanäle
             if (Platform.OS === 'android') {

@@ -305,6 +305,7 @@ export default function AddEditPlantDialog({
 
                         console.log(`Hier! Info: ${plantCareInfo}`);
 
+                        setInputName(plantCareInfo.colloquial_german_name);
                         setInputDaysUntilWatering(plantCareInfo.water_d);
                         setInputDaysUntilFertilising(plantCareInfo.fert_d);
                         setInputDaysUntilRepotting(plantCareInfo.repot_d);

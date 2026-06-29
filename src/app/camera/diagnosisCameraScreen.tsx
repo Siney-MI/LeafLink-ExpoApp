@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,9 @@ import { Icons } from '../../constants/icons';
 
 export default function DiagnosisCameraScreen() {
     const [permission, requestPermission] = useCameraPermissions();
+    const params = useLocalSearchParams<{
+        selectedPlantId?: string,
+    }>();
     const ref = useRef<CameraView>(null);
     const [showPicture, setShowPictures] = useState<boolean>(false);
     const [uriLeaf, setUriLeaf] = useState<string | null>(null);
@@ -40,6 +43,7 @@ export default function DiagnosisCameraScreen() {
                 pathname: '/camera/diagnosisScreen',
                 params: {
                     uriLeaf: result.assets[0].uri,
+                    selectedPlantId: params.selectedPlantId
                 },
             });
         }
@@ -80,6 +84,7 @@ export default function DiagnosisCameraScreen() {
                 pathname: '/camera/diagnosisScreen',
                 params: {
                     uriLeaf: photo.uri,
+                    selectedPlantId: params.selectedPlantId
                 },
             });
     };
@@ -165,6 +170,7 @@ export default function DiagnosisCameraScreen() {
         );
     };
 
+    return <View style={styles.container}>{renderCamera()}</View>;
     return <View style={styles.container}>{renderCamera()}</View>;
 }
 

@@ -4,9 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { colors } from '../../../constants/colors';
 import { Icons } from '../../../constants/icons';
 import { Plant } from '../../../database/types/Plants';
+import { calculateLastFertilised, calculateLastWatered } from '../../../utils/calculatePlantInfos';
 import { Card } from '../../ui/card';
 import { Heading } from '../../ui/heading';
 import { Text } from '../../ui/text';
+import { Tamagotchi } from '../tamagotchi';
+
 
 interface PlantListEntryProp {
     plant: Plant;
@@ -15,8 +18,8 @@ interface PlantListEntryProp {
 
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isDead = plant.Alive === false;
-    const isThirsty = plant.Days_until_watering <= 0;
-    const isHungry = plant.Days_until_fertilising <= 0;
+    const isThirsty = calculateLastWatered(plant) > plant.Days_until_watering;
+    const isHungry = calculateLastFertilised(plant) > plant.Days_until_fertilising;
 
     const getTamagotchiHealth = (health: number) => {
         if (health === 0) {
@@ -56,23 +59,29 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                         ]}
                     >
                         <View style={styles.centerAnchor}>
+                            <View style={styles.tamagotchiContainer}>
+                                <View style={styles.tamagotchiBackground} />
+
+                                <Tamagotchi plant={plant} />
+                            </View>
+
                             <Image
-                                source={require('../../../../assets/images/userImages/plants/testImage1.png')}
+                                source={plant.cloudinaryLeafURL}
                                 alt={plant.Name}
                                 style={[
                                     styles.plantImage,
                                     isDead && { opacity: 0.6 },
                                 ]}
                             />
-                            <View style={styles.tamagotchiWrapper}>
-                                <View style={styles.tamagotchiBackground} />
+
+                            {/* <View style={styles.tamagotchiWrapper}>
                                 <Image
                                     source={getTamagotchiHealth(plant.Health)}
                                     alt="Tamagotchi"
                                     style={styles.tamagotchiImage}
                                     contentFit="contain"
                                 ></Image>
-                            </View>
+                            </View> */}
                         </View>
 
                         {isHungry && !isDead && (
@@ -96,26 +105,33 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                         )}
                     </View>
 
-                    <Heading size="md" className="mb-1">
-                        {plant.nickName}
-                    </Heading>
-                    <Text style={styles.italicText} size="sm">
-                        {plant.Name}
-                    </Text>
-                    <Text
-                        style={[
-                            styles.rightText,
-                            isDead && styles.graveyardText,
-                        ]}
-                        size="sm"
-                    >
-                        {isDead
-                            ? 'Rest in Peace'
-                            : `In ${plant.Days_until_watering} Tagen gießen`}
-                    </Text>
-                    <Text style={styles.rightText} size="sm">
-                        Level: {plant.Level}
-                    </Text>
+                    <View style={styles.infoContainer}>
+                        <View>
+
+                            <Heading size="md" className="mb-1">
+                                {plant.nickName}
+                            </Heading>
+                            <Text style={styles.italicText} size="sm">
+                                {plant.Name}
+                            </Text>
+                        </View>
+                        <View>
+                            <Text
+                                style={[
+                                    styles.rightText,
+                                    isDead && styles.graveyardText,
+                                ]}
+                                size="sm"
+                            >
+                                {isDead
+                                    ? 'Rest in Peace'
+                                    : `In ${plant.Days_until_watering} Tagen gießen`}
+                            </Text>
+                            <Text style={styles.rightText} size="sm">
+                                {plant.Health}/10 Hp
+                            </Text>
+                        </View>
+                    </View>
                 </Card>
             </Pressable>
         </Link>
@@ -144,9 +160,8 @@ const styles = StyleSheet.create({
     imagesSection: {
         alignItems: 'center',
         backgroundColor: colors.green.lightGreen,
-        padding: 16,
-        height: 140,
         justifyContent: 'center',
+        borderRadius: 16
     },
 
     graveyardImageSection: {
@@ -154,36 +169,53 @@ const styles = StyleSheet.create({
     },
 
     centerAnchor: {
-        alignItems: 'center',
         justifyContent: 'center',
-        position: 'relative',
-        width: 90,
-        height: 90,
+        alignItems: 'flex-start',
+        height: 150,
+        width: '100%',
+
     },
+
+
 
     plantImage: {
-        width: 90,
-        height: 90,
-        borderRadius: 45,
-        backgroundColor: colors.background.white,
+        width: '100%',
+        height: 150,
+        borderRadius: 18,
+        backgroundColor: colors.background.background,
     },
 
-    tamagotchiWrapper: {
+    // tamagotchiWrapper: {
+    //     position: 'absolute',
+    //     left: -50,
+    //     top: -30,
+    //     width: 150,
+    //     height: 150,
+    //     zIndex: 10,
+    //     justifyContent: 'center',
+    //     alignItems: 'center',
+    // },
+
+    tamagotchiContainer: {
         position: 'absolute',
-        left: 65,
+        left: -25,
         top: -30,
         width: 150,
         height: 150,
         zIndex: 10,
         justifyContent: 'center',
         alignItems: 'center',
+        transform: [{ scale: 0.4 }],
+
     },
 
     tamagotchiBackground: {
         position: 'absolute',
-        width: 70,
-        height: 80,
-        borderRadius: 34,
+        left: -40,
+        top: -20,
+        width: 220,
+        height: 220,
+        borderRadius: 150,
         backgroundColor: '#ffffff',
         elevation: 2,
         shadowColor: colors.black.black,
@@ -191,8 +223,8 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.1,
         shadowRadius: 3,
         marginTop: -10,
-        top: 58,
-        left: 31,
+        borderWidth: 8,
+        borderColor: colors.green.success300
     },
 
     tamagotchiImage: {
@@ -224,6 +256,14 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
         shadowRadius: 1.5,
+    },
+
+    // Text Section
+    infoContainer: {
+        paddingInline: 5,
+        flexDirection: 'row', 
+        justifyContent: 'space-between', 
+        paddingTop: 10 
     },
 
     italicText: {

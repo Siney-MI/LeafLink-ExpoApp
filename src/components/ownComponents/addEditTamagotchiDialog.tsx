@@ -161,15 +161,6 @@ export default function CustomizeTamagotchi({
         setHueAngle((hueNumber / 360) * (2 * Math.PI)); //hueNumber liegt zwischen 0 und 360 Grad, hueRotate versteht aber nur 0 bis 2 pi, daher müssen wir es umwandeln damit man überhaupt was von der pflanzi sieht
     };
 
-    // useEffect(() => {
-    //     const hueInit = async () => {
-    //         updateHueAngleJS(`${propHueAngle}`);
-    //     };
-    //     hueInit();
-    // });
-
-    //updateHueAngleJS(propHueAngle.toString());
-
     function handleChangeVase(index: number) {
         //console.log('Vase wechseln');
         setVaseIndex(index);
