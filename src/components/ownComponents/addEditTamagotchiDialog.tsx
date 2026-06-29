@@ -1,12 +1,16 @@
 import {
     addDoc,
     collection,
+    getDocs,
     getFirestore,
+    onSnapshot,
+    query,
     serverTimestamp,
+    where,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
 import { router, useNavigation } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Alert,
     Modal,
@@ -38,6 +42,8 @@ import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/Tamago
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 
 import { runOnJS } from 'react-native-reanimated';
+import { purchaseCosmetic } from '../../app/games/saveAmber';
+import { HouseholdService } from '../../services/households/householdService';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
@@ -105,6 +111,54 @@ export default function CustomizeTamagotchi({
 
     const [glassesIndex, setGlassesIndex] = useState<number>(0);
 
+    /// useeffect für logik der locked cosmetics in fb
+
+    const [lockedCosmetics, setLockedCosmetics] = useState<
+        Record<string, boolean>
+    >({});
+    const [loadingCosmetics, setLoadingCosmetics] = useState(true);
+
+    useEffect(() => {
+        const setupCosmeticsListener = async () => {
+            const currentHousehold =
+                await HouseholdService.getCurrentHouseholdId();
+
+            if (!currentHousehold) {
+                throw new Error('Kein aktueller Haushalt gefunden');
+            }
+
+            const q = query(
+                collection(db, 'houses'),
+                where('household_id', '==', currentHousehold),
+            );
+            const querySnapshot = await getDocs(q);
+
+            if (querySnapshot.empty) {
+                throw new Error('Haushaltsdokument nicht gefunden');
+            }
+
+            const houseDocRef = querySnapshot.docs[0].ref;
+
+            const unsubscribe = onSnapshot(
+                houseDocRef,
+                (snapshot) => {
+                    if (snapshot.exists()) {
+                        const data = snapshot.data();
+                        setLockedCosmetics(data.lockedCosmetics || {});
+                    }
+                    setLoadingCosmetics(false);
+                },
+                (error) => {
+                    console.error('Fehler beim Laden der Cosmetics:', error);
+                    setLoadingCosmetics(false);
+                },
+            );
+            setupCosmeticsListener();
+
+            return () => unsubscribe();
+        };
+    }, []);
+
     //hsl String ist z.B. so hsl(180, 100%, 50%), wir brauchen aber nur die erste zahl daher der regex quatsch
 
     const updateHueAngleJS = (hslString: string) => {
@@ -139,6 +193,15 @@ export default function CustomizeTamagotchi({
 
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
+        if (loadingCosmetics) return;
+
+        const targetHat = TAMAGOTCHI_ASSETS.hats[index];
+        const hatUrlParts = targetHat.uri.split('/');
+        const fireBaseHatUrl = hatUrlParts[hatUrlParts.length - 1];
+        const isLocked = lockedCosmetics[fireBaseHatUrl] === true;
+        if (isLocked) {
+            return;
+        }
         setHatIndex(index);
         //console.log('Neuer Hut Index: ' + newIndex);
     }
@@ -147,6 +210,16 @@ export default function CustomizeTamagotchi({
         //console.log('Brille wechseln');
         setGlassesIndex(index);
         //console.log('Neuer Brillen Index: ' + newIndex);
+    }
+
+    async function buyCosmetic(url: string) {
+        const price = 50; // erst mal hard coded Preis
+        const result = await purchaseCosmetic(url, price);
+        if (result) {
+            return;
+        }
+        Alert.alert('schiefgelaufe');
+        return;
     }
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
@@ -617,6 +690,13 @@ export default function CustomizeTamagotchi({
                                     style={styles.previewImage}
                                     contentFit="contain"
                                 />
+                                <Pressable
+                                    onPress={() =>
+                                        buyCosmetic(
+                                            TAMAGOTCHI_ASSETS.hats[1].uri,
+                                        )
+                                    }
+                                ></Pressable>
                             </Pressable>
 
                             <View style={styles.itemWrapper}>
