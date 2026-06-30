@@ -119,43 +119,60 @@ export default function CustomizeTamagotchi({
     const [loadingCosmetics, setLoadingCosmetics] = useState(true);
 
     useEffect(() => {
+        let unsubscribe: (() => void) | undefined;
+
         const setupCosmeticsListener = async () => {
-            const currentHousehold =
-                await HouseholdService.getCurrentHouseholdId();
+            try {
+                const currentHousehold =
+                    await HouseholdService.getCurrentHouseholdId();
 
-            if (!currentHousehold) {
-                throw new Error('Kein aktueller Haushalt gefunden');
-            }
-
-            const q = query(
-                collection(db, 'houses'),
-                where('household_id', '==', currentHousehold),
-            );
-            const querySnapshot = await getDocs(q);
-
-            if (querySnapshot.empty) {
-                throw new Error('Haushaltsdokument nicht gefunden');
-            }
-
-            const houseDocRef = querySnapshot.docs[0].ref;
-
-            const unsubscribe = onSnapshot(
-                houseDocRef,
-                (snapshot) => {
-                    if (snapshot.exists()) {
-                        const data = snapshot.data();
-                        setLockedCosmetics(data.lockedCosmetics || {});
-                    }
+                if (!currentHousehold) {
+                    console.error('Kein aktueller Haushalt gefunden');
                     setLoadingCosmetics(false);
-                },
-                (error) => {
-                    console.error('Fehler beim Laden der Cosmetics:', error);
-                    setLoadingCosmetics(false);
-                },
-            );
-            setupCosmeticsListener();
+                    return;
+                }
 
-            return () => unsubscribe();
+                const q = query(
+                    collection(db, 'houses'),
+                    where('household_id', '==', currentHousehold),
+                );
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    console.error('Haushaltsdokument nicht gefunden');
+                    setLoadingCosmetics(false);
+                    return;
+                }
+
+                const houseDocRef = querySnapshot.docs[0].ref;
+
+                unsubscribe = onSnapshot(
+                    houseDocRef,
+                    (snapshot) => {
+                        if (snapshot.exists()) {
+                            const data = snapshot.data();
+                            setLockedCosmetics(data.lockedCosmetics || {});
+                        }
+                        setLoadingCosmetics(false);
+                    },
+                    (error) => {
+                        console.error(
+                            'Fehler beim Laden der Cosmetics:',
+                            error,
+                        );
+                        setLoadingCosmetics(false);
+                    },
+                );
+            } catch (err) {
+                console.error('Fehler im Cosmetics-Setup:', err);
+                setLoadingCosmetics(false);
+            }
+        };
+
+        setupCosmeticsListener();
+
+        return () => {
+            if (unsubscribe) unsubscribe();
         };
     }, []);
 
@@ -216,9 +233,14 @@ export default function CustomizeTamagotchi({
         const price = 50; // erst mal hard coded Preis
         const result = await purchaseCosmetic(url, price);
         if (result) {
+            Alert.alert('Erfolg', 'Gegenstand erfolgreich freigeschaltet!');
             return;
+        } else {
+            Alert.alert(
+                'Fehler',
+                'Der Kauf konnte nicht abgeschlossen werden.',
+            );
         }
-        Alert.alert('schiefgelaufe');
         return;
     }
 
@@ -676,28 +698,69 @@ export default function CustomizeTamagotchi({
                                 />
                             </Pressable>
                             {/* Hut 1 */}
-                            <Pressable
-                                onPress={() => handleChangeHat(1)}
-                                style={[
-                                    styles.optionCard,
-                                    hatIndex === 1 && styles.optionCardActive,
-                                ]}
-                            >
-                                <Image
-                                    source={{
-                                        uri: TAMAGOTCHI_ASSETS.hats[1].uri,
-                                    }}
-                                    style={styles.previewImage}
-                                    contentFit="contain"
-                                />
-                                <Pressable
-                                    onPress={() =>
-                                        buyCosmetic(
-                                            TAMAGOTCHI_ASSETS.hats[1].uri,
-                                        )
-                                    }
-                                ></Pressable>
-                            </Pressable>
+                            {(() => {
+                                const hatUri = TAMAGOTCHI_ASSETS.hats[1].uri;
+                                const hatKey = hatUri.split('/').pop() || '';
+                                const isLocked =
+                                    lockedCosmetics[hatKey] === true;
+
+                                return (
+                                    <Pressable
+                                        // Wenn gelockt, macht das Auswählen des Huts keinen Sinn
+                                        onPress={() =>
+                                            !isLocked && handleChangeHat(1)
+                                        }
+                                        style={[
+                                            styles.optionCard,
+                                            hatIndex === 1 &&
+                                                styles.optionCardActive,
+                                            isLocked && styles.optionCardLocked,
+                                        ]}
+                                    >
+                                        {/* Das Hut-Vorschau-Bild */}
+                                        <Image
+                                            source={{ uri: hatUri }}
+                                            style={styles.previewImage}
+                                            contentFit="contain"
+                                        />
+
+                                        {/* WENN GESPERRT: Cloudinary-Schloss-Overlay UND Kauf-Button anzeigen */}
+                                        {isLocked && (
+                                            <>
+                                                {/* Dein Cloudinary-Schloss, exakt über das Hutbild gelegt */}
+                                                <Image
+                                                    source={{
+                                                        uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782760198/locked_nb8l8u.png',
+                                                    }}
+                                                    style={
+                                                        styles.lockImageOverlay
+                                                    }
+                                                    contentFit="contain"
+                                                />
+
+                                                {/* Kleiner, umrandeter Kauf-Button */}
+                                                <Pressable
+                                                    style={
+                                                        styles.buyButtonSmall
+                                                    }
+                                                    onPress={(e) => {
+                                                        e.stopPropagation(); // Verhindert das Auslösen der äußeren OptionCard!
+                                                        buyCosmetic(hatUri);
+                                                    }}
+                                                >
+                                                    <Text
+                                                        style={
+                                                            styles.buyButtonTextSmall
+                                                        }
+                                                    >
+                                                        50
+                                                    </Text>
+                                                </Pressable>
+                                            </>
+                                        )}
+                                    </Pressable>
+                                );
+                            })()}
 
                             <View style={styles.itemWrapper}>
                                 <View
@@ -1071,6 +1134,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 2,
         borderColor: 'transparent',
+        position: 'relative',
     },
     optionCardActive: {
         borderColor: colors.green.success700,
@@ -1133,5 +1197,40 @@ const styles = StyleSheet.create({
         color: colors.text.secondary,
         fontWeight: '600',
         fontSize: 15,
+    },
+    lockOverlay: {
+        position: 'absolute',
+        width: 24,
+        height: 24,
+        top: 6,
+        right: 6,
+        opacity: 0.8,
+    },
+    buyButtonSmall: {
+        position: 'absolute',
+        bottom: -8, // Lässt den Button leicht über den unteren Rand der Karte hinausragen (sieht modern aus)
+        backgroundColor: colors.background.white,
+        paddingVertical: 2,
+        paddingHorizontal: 6,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.green.success700, // Schöne, grüne Umrandung
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.41,
+        elevation: 2, // Schatten für Android, damit er sich abhebt
+    },
+    buyButtonTextSmall: {
+        fontSize: 10,
+        fontWeight: '700',
+        color: colors.green.success700,
+        textAlign: 'center',
+    },
+    lockImageOverlay: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+        opacity: 0.9, // Leicht transparent, damit man den Hut noch durchschimmern sieht
     },
 });
