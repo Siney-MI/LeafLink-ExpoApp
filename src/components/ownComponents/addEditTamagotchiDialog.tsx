@@ -44,6 +44,7 @@ import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 import { runOnJS } from 'react-native-reanimated';
 import { purchaseCosmetic } from '../../app/games/saveAmber';
 import { HouseholdService } from '../../services/households/householdService';
+import { Amber } from '../../utils/renderTamagotchi';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
@@ -748,13 +749,22 @@ export default function CustomizeTamagotchi({
                                                         buyCosmetic(hatUri);
                                                     }}
                                                 >
-                                                    <Text
-                                                        style={
-                                                            styles.buyButtonTextSmall
-                                                        }
-                                                    >
-                                                        50
-                                                    </Text>
+                                                    <View>
+                                                        <Text
+                                                            style={
+                                                                styles.buyButtonTextSmall
+                                                            }
+                                                        >
+                                                            50
+                                                        </Text>
+                                                        <View
+                                                            style={
+                                                                styles.amberContainer
+                                                            }
+                                                        >
+                                                            <Amber />
+                                                        </View>
+                                                    </View>
                                                 </Pressable>
                                             </>
                                         )}
@@ -1143,7 +1153,7 @@ const styles = StyleSheet.create({
     optionCardLocked: {
         backgroundColor: colors.blue.pastelBlue,
         borderColor: colors.blue.greyBlue,
-        borderStyle: 'dashed', // Gestrichelter Rand
+        borderStyle: 'dashed',
     },
     priceText: {
         fontSize: 10,
@@ -1208,29 +1218,41 @@ const styles = StyleSheet.create({
     },
     buyButtonSmall: {
         position: 'absolute',
-        bottom: -8, // Lässt den Button leicht über den unteren Rand der Karte hinausragen (sieht modern aus)
+        bottom: -8,
         backgroundColor: colors.background.white,
         paddingVertical: 2,
         paddingHorizontal: 6,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: colors.green.success700, // Schöne, grüne Umrandung
+        borderColor: colors.green.success700,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
         shadowRadius: 1.41,
-        elevation: 2, // Schatten für Android, damit er sich abhebt
+        elevation: 2,
+        width: 50,
     },
     buyButtonTextSmall: {
         fontSize: 10,
         fontWeight: '700',
         color: colors.green.success700,
-        textAlign: 'center',
+        textAlign: 'left',
     },
     lockImageOverlay: {
         position: 'absolute',
         width: '100%',
         height: '100%',
         opacity: 0.9, // Leicht transparent, damit man den Hut noch durchschimmern sieht
+    },
+
+    amberContainer: {
+        position: 'absolute',
+        bottom: -68,
+        right: -30,
+        width: 150,
+        height: 150,
+        flexDirection: 'row',
+        alignItems: 'center',
+        transform: [{ translateX: 60 }, { scale: 0.48 }],
     },
 });

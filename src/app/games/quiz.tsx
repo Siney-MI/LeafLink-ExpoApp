@@ -279,7 +279,7 @@ export default function MillionaireScreen(
 
                         {!gameOver && (
                             <Text style={styles.modalText}>
-                                Du hast {baerenstein} Bärenstein gesammelt!
+                                Du hast {baerenstein} Bernstein gesammelt!
                             </Text>
                         )}
                         <Pressable
