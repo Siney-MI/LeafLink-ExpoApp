@@ -223,7 +223,7 @@ export default function SettingScreen() {
                                 <Icons.penToSquare.Lib
                                     name="pen-to-square"
                                     size={16}
-                                    color={colors.background.white}
+                                    color={colors.green.success700}
                                 />
                                 <ThemedText style={styles.editButtonText}>
                                     Editieren
@@ -349,13 +349,11 @@ export default function SettingScreen() {
                                         </ThemedText>
                                     </View>
                                     <View style={styles.householdActions}>
-                                        <ThemedText
-                                            style={styles.householdMembersText}
-                                        >
-                                            {household.members?.length || 0}{' '}
-                                            Mitglieder
-                                        </ThemedText>
-                                        <Icons.droplet.Lib
+                                 <ThemedText style={styles.householdMembersText}>
+                                {household.members?.length || 0}{' '}
+                                {(household.members?.length || 0) === 1 ? 'Mitglied' : 'Mitglieder'}
+                                </ThemedText>
+                                    <Icons.droplet.Lib
                                             name={
                                                 expandedHouseholdId ===
                                                 household.household_id
@@ -511,27 +509,35 @@ const styles = StyleSheet.create({
     profileInfo: {
         marginLeft: 20,
         flex: 1,
-        flexDirection: 'column',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 65,
     },
     userName: {
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.text.main,
+        textAlign: 'left',
     },
     editButton: {
-        backgroundColor: colors.green.success700,
+        backgroundColor: colors.background.background,
         paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingVertical: 10,
         borderRadius: 15,
+        borderColor: colors.green.detailA,
+        borderWidth: 1,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        justifyContent: 'center',
         marginTop: 8,
         alignSelf: 'flex-start',
+        elevation: 2,
+        shadowColor: colors.green.success300,
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
     },
     editButtonText: {
-        color: colors.background.white,
+        color: colors.green.success700,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -684,6 +690,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         paddingBottom: 15,
         backgroundColor: colors.background.background,
+        alignItems: 'flex-start',
     },
     memberItem: {
         paddingVertical: 5,
