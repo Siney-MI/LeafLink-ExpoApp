@@ -6,4 +6,6 @@ export type Household = {
     members: string[];
     owner: string;
     rooms: string[];
+    lockedCosmetics: Record<string, boolean>;
+    amber: number;
 };

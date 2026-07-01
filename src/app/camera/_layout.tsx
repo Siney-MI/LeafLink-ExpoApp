@@ -6,8 +6,8 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '../../components/animated-icon';
 
 import { GluestackUIProvider } from '../../components/ui/gluestack-ui-provider';
-import '../../global.css';
 import { colors } from '../../constants/colors';
+import '../../global.css';
 
 export default function CameraLayout() {
     const colorScheme = useColorScheme();
@@ -19,7 +19,6 @@ export default function CameraLayout() {
                 <AnimatedSplashOverlay />
                 <Stack
                     screenOptions={{
-                        headerTitle: 'Pflanze erkennen',
                         headerStyle: {
                             backgroundColor: colors.background.background,
                         },
@@ -31,7 +30,26 @@ export default function CameraLayout() {
                         headerTitleAlign: 'center',
                         headerBackButtonDisplayMode: 'minimal',
                     }}
-                />
+
+                    //für jeden screen seperaten titel
+                >
+                    <Stack.Screen
+                        name="index"
+                        options={{ headerTitle: 'Pflanze erkennen' }}
+                    />
+                    <Stack.Screen
+                        name="cameraScreen"
+                        options={{ headerTitle: 'Pflanze scannen' }}
+                    />
+                    <Stack.Screen
+                        name="diagnosisCameraScreen"
+                        options={{ headerTitle: 'Krankheit diagnostizieren' }}
+                    />
+                    <Stack.Screen
+                        name="addPlant"
+                        options={{ headerTitle: 'Daten manuell einpflegen' }}
+                    />
+                </Stack>
             </ThemeProvider>
         </GluestackUIProvider>
     );

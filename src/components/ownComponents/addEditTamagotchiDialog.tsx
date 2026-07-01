@@ -1,12 +1,16 @@
 import {
     addDoc,
     collection,
+    getDocs,
     getFirestore,
+    onSnapshot,
+    query,
     serverTimestamp,
+    where,
 } from '@react-native-firebase/firestore';
 import { Image } from 'expo-image';
 import { router, useNavigation } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Alert,
     Modal,
@@ -38,6 +42,9 @@ import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/Tamago
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
 
 import { runOnJS } from 'react-native-reanimated';
+import { purchaseCosmetic } from '../../app/games/saveAmber';
+import { HouseholdService } from '../../services/households/householdService';
+import { Amber } from '../../utils/renderTamagotchi';
 
 interface CustomizeTamagotchiProps {
     plantId?: string;
@@ -53,6 +60,13 @@ interface CustomizeTamagotchiProps {
     fertDays: number;
     repotDays: number;
     lightReq: number;
+    vaseUrl: string;
+    bodyUrl: string;
+    eyesUrl: string;
+    mouthUrl: string;
+    glassesUrl: string;
+    hatUrl: string;
+    propHueAngle: number;
 }
 
 export default function CustomizeTamagotchi({
@@ -69,6 +83,13 @@ export default function CustomizeTamagotchi({
     fertDays,
     repotDays,
     lightReq,
+    vaseUrl,
+    bodyUrl,
+    eyesUrl,
+    mouthUrl,
+    glassesUrl,
+    hatUrl,
+    propHueAngle,
 }: CustomizeTamagotchiProps) {
     const insets = useSafeAreaInsets();
 
@@ -83,7 +104,7 @@ export default function CustomizeTamagotchi({
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
-    const [hueAngle, setHueAngle] = useState<number>(0);
+    const [hueAngle, setHueAngle] = useState<number>(propHueAngle || 0);
     const [saturation, setSaturation] = useState<number>(1);
     const [currentContrast, setContrast] = useState<number>(1);
 
@@ -93,17 +114,116 @@ export default function CustomizeTamagotchi({
         contrast(currentContrast),
     );
 
-    const [vaseIndex, setVaseIndex] = useState<number>(0);
+    const [vaseIndex, setVaseIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl) != -1
+            ? TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl)
+            : 0,
+    );
 
-    const [plantIndex, setPlantIndex] = useState<number>(0);
+    const [plantIndex, setPlantIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.plants.findIndex((plant) => plant.uri === bodyUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.plants.findIndex(
+                  (plant) => plant.uri === bodyUrl,
+              )
+            : 0,
+    );
 
-    const [eyesIndex, setEyesIndex] = useState<number>(0);
+    const [eyesIndex, setEyesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl) != -1
+            ? TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl)
+            : 0,
+    );
 
-    const [mouthIndex, setMouthIndex] = useState<number>(0);
+    const [mouthIndex, setMouthIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.mouths.findIndex((mouth) => mouth.uri === mouthUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.mouths.findIndex(
+                  (mouth) => mouth.uri === mouthUrl,
+              )
+            : 0,
+    );
 
-    const [hatIndex, setHatIndex] = useState<number>(0);
+    const [hatIndex, setHatIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl) != -1
+            ? TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl)
+            : 0,
+    );
 
-    const [glassesIndex, setGlassesIndex] = useState<number>(0);
+    const [glassesIndex, setGlassesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.glasses.findIndex(
+            (glasses) => glasses.uri === glassesUrl,
+        ) != -1
+            ? TAMAGOTCHI_ASSETS.glasses.findIndex(
+                  (glasses) => glasses.uri === glassesUrl,
+              )
+            : 0,
+    );
+
+    /// useeffect für logik der locked cosmetics in fb
+
+    const [lockedCosmetics, setLockedCosmetics] = useState<
+        Record<string, boolean>
+    >({});
+    const [loadingCosmetics, setLoadingCosmetics] = useState(true);
+
+    useEffect(() => {
+        let unsubscribe: (() => void) | undefined;
+
+        const setupCosmeticsListener = async () => {
+            try {
+                const currentHousehold =
+                    await HouseholdService.getCurrentHouseholdId();
+
+                if (!currentHousehold) {
+                    console.error('Kein aktueller Haushalt gefunden');
+                    setLoadingCosmetics(false);
+                    return;
+                }
+
+                const q = query(
+                    collection(db, 'houses'),
+                    where('household_id', '==', currentHousehold),
+                );
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    console.error('Haushaltsdokument nicht gefunden');
+                    setLoadingCosmetics(false);
+                    return;
+                }
+
+                const houseDocRef = querySnapshot.docs[0].ref;
+
+                unsubscribe = onSnapshot(
+                    houseDocRef,
+                    (snapshot) => {
+                        if (snapshot.exists()) {
+                            const data = snapshot.data();
+                            setLockedCosmetics(data.lockedCosmetics || {});
+                        }
+                        setLoadingCosmetics(false);
+                    },
+                    (error) => {
+                        console.error(
+                            'Fehler beim Laden der Cosmetics:',
+                            error,
+                        );
+                        setLoadingCosmetics(false);
+                    },
+                );
+            } catch (err) {
+                console.error('Fehler im Cosmetics-Setup:', err);
+                setLoadingCosmetics(false);
+            }
+        };
+
+        setupCosmeticsListener();
+
+        return () => {
+            if (unsubscribe) unsubscribe();
+        };
+    }, []);
 
     //hsl String ist z.B. so hsl(180, 100%, 50%), wir brauchen aber nur die erste zahl daher der regex quatsch
 
@@ -139,6 +259,15 @@ export default function CustomizeTamagotchi({
 
     function handleChangeHat(index: number) {
         //console.log('Hut wechseln');
+        if (loadingCosmetics) return;
+
+        const targetHat = TAMAGOTCHI_ASSETS.hats[index];
+        const hatUrlParts = targetHat.uri.split('/');
+        const fireBaseHatUrl = hatUrlParts[hatUrlParts.length - 1];
+        const isLocked = lockedCosmetics[fireBaseHatUrl] === true;
+        if (isLocked) {
+            return;
+        }
         setHatIndex(index);
         //console.log('Neuer Hut Index: ' + newIndex);
     }
@@ -147,6 +276,21 @@ export default function CustomizeTamagotchi({
         //console.log('Brille wechseln');
         setGlassesIndex(index);
         //console.log('Neuer Brillen Index: ' + newIndex);
+    }
+
+    async function buyCosmetic(url: string) {
+        const price = 50; // erst mal hard coded Preis
+        const result = await purchaseCosmetic(url, price);
+        if (result) {
+            Alert.alert('Erfolg', 'Gegenstand erfolgreich freigeschaltet!');
+            return;
+        } else {
+            Alert.alert(
+                'Oh Nein! :(',
+                'Du hast nicht genug Bernsteine!',
+            );
+        }
+        return;
     }
 
     // Funktion kümmert sich um den Upload der Fotos (wenn vorhanden) und gibt die beiden URLs zurück, damit diese in Firestore gespeichert werden können
@@ -249,6 +393,16 @@ export default function CustomizeTamagotchi({
 
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
+            const tamagotchiUpdates = {
+                vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
+                bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
+                eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
+                mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
+                hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
+                glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
+                hueAngle: hueAngle,
+            };
+
             const updates = {
                 // cloudinaryLeafURL: uriLeaf,
                 // cloudinaryFlowerURL: uriFlower ? uriFlower : '',
@@ -262,15 +416,7 @@ export default function CustomizeTamagotchi({
                 Days_until_fertilising: fertDays,
                 Days_until_repotting: repotDays,
                 Light_required: lightReq,
-                tamagotchi: {
-                    vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
-                    bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
-                    eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
-                    mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
-                    hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
-                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
-                    hueAngle: hueAngle,
-                },
+                tamagotchi: tamagotchiUpdates,
             };
             if (plantId) {
                 await PlantService.updatePlant(plantId, updates);
@@ -603,21 +749,78 @@ export default function CustomizeTamagotchi({
                                 />
                             </Pressable>
                             {/* Hut 1 */}
-                            <Pressable
-                                onPress={() => handleChangeHat(1)}
-                                style={[
-                                    styles.optionCard,
-                                    hatIndex === 1 && styles.optionCardActive,
-                                ]}
-                            >
-                                <Image
-                                    source={{
-                                        uri: TAMAGOTCHI_ASSETS.hats[1].uri,
-                                    }}
-                                    style={styles.previewImage}
-                                    contentFit="contain"
-                                />
-                            </Pressable>
+                            {(() => {
+                                const hatUri = TAMAGOTCHI_ASSETS.hats[1].uri;
+                                const hatKey = hatUri.split('/').pop() || '';
+                                const isLocked =
+                                    lockedCosmetics[hatKey] === true;
+
+                                return (
+                                    <Pressable
+                                        // Wenn gelockt, macht das Auswählen des Huts keinen Sinn
+                                        onPress={() =>
+                                            !isLocked && handleChangeHat(1)
+                                        }
+                                        style={[
+                                            styles.optionCard,
+                                            hatIndex === 1 &&
+                                                styles.optionCardActive,
+                                            isLocked && styles.optionCardLocked,
+                                        ]}
+                                    >
+                                        {/* Das Hut-Vorschau-Bild */}
+                                        <Image
+                                            source={{ uri: hatUri }}
+                                            style={styles.previewImage}
+                                            contentFit="contain"
+                                        />
+
+                                        {/* WENN GESPERRT: Cloudinary-Schloss-Overlay UND Kauf-Button anzeigen */}
+                                        {isLocked && (
+                                            <>
+                                                {/* Dein Cloudinary-Schloss, exakt über das Hutbild gelegt */}
+                                                <Image
+                                                    source={{
+                                                        uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1782760198/locked_nb8l8u.png',
+                                                    }}
+                                                    style={
+                                                        styles.lockImageOverlay
+                                                    }
+                                                    contentFit="contain"
+                                                />
+
+                                                {/* Kleiner, umrandeter Kauf-Button */}
+                                                <Pressable
+                                                    style={
+                                                        styles.buyButtonSmall
+                                                    }
+                                                    onPress={(e) => {
+                                                        e.stopPropagation(); // Verhindert das Auslösen der äußeren OptionCard!
+                                                        buyCosmetic(hatUri);
+                                                    }}
+                                                >
+                                                    <View>
+                                                        <Text
+                                                            style={
+                                                                styles.buyButtonTextSmall
+                                                            }
+                                                        >
+                                                            50
+                                                        </Text>
+                                                        <View
+                                                            style={
+                                                                styles.amberContainer
+                                                            }
+                                                        >
+                                                            <Amber />
+                                                        </View>
+                                                    </View>
+                                                </Pressable>
+                                            </>
+                                        )}
+                                    </Pressable>
+                                );
+                            })()}
 
                             <View style={styles.itemWrapper}>
                                 <View
@@ -828,12 +1031,15 @@ export default function CustomizeTamagotchi({
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={
                                     TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri
@@ -991,6 +1197,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 2,
         borderColor: 'transparent',
+        position: 'relative',
     },
     optionCardActive: {
         borderColor: colors.green.success700,
@@ -999,7 +1206,7 @@ const styles = StyleSheet.create({
     optionCardLocked: {
         backgroundColor: colors.blue.pastelBlue,
         borderColor: colors.blue.greyBlue,
-        borderStyle: 'dashed', // Gestrichelter Rand
+        borderStyle: 'dashed',
     },
     priceText: {
         fontSize: 10,
@@ -1053,5 +1260,52 @@ const styles = StyleSheet.create({
         color: colors.text.secondary,
         fontWeight: '600',
         fontSize: 15,
+    },
+    lockOverlay: {
+        position: 'absolute',
+        width: 24,
+        height: 24,
+        top: 6,
+        right: 6,
+        opacity: 0.8,
+    },
+    buyButtonSmall: {
+        position: 'absolute',
+        bottom: -8,
+        backgroundColor: colors.background.white,
+        paddingVertical: 2,
+        paddingHorizontal: 6,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.green.success700,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.41,
+        elevation: 2,
+        width: 50,
+    },
+    buyButtonTextSmall: {
+        fontSize: 10,
+        fontWeight: '700',
+        color: colors.green.success700,
+        textAlign: 'left',
+    },
+    lockImageOverlay: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+        opacity: 0.9, // Leicht transparent, damit man den Hut noch durchschimmern sieht
+    },
+
+    amberContainer: {
+        position: 'absolute',
+        bottom: -68,
+        right: -30,
+        width: 150,
+        height: 150,
+        flexDirection: 'row',
+        alignItems: 'center',
+        transform: [{ translateX: 60 }, { scale: 0.48 }],
     },
 });

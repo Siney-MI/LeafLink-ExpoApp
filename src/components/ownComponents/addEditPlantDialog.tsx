@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
     Alert,
@@ -50,6 +50,13 @@ interface AddEditPlantDialogProps {
     uriLeaf?: string;
     uriFlower?: string;
     plantId?: string;
+    vaseUrl: string;
+    bodyUrl: string;
+    eyesUrl: string;
+    mouthUrl: string;
+    glassesUrl: string;
+    hatUrl: string;
+    hueAngle: string;
 }
 
 type HouseholdIdName = {
@@ -61,6 +68,13 @@ export default function AddEditPlantDialog({
     uriLeaf,
     uriFlower,
     plantId,
+    vaseUrl,
+    bodyUrl,
+    eyesUrl,
+    mouthUrl,
+    glassesUrl,
+    hatUrl,
+    hueAngle,
 }: AddEditPlantDialogProps) {
     const insets = useSafeAreaInsets();
 
@@ -87,6 +101,13 @@ export default function AddEditPlantDialog({
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
     const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
+    const [validationErrors, setValidationErrors] = useState<{
+        nickName?: boolean;
+        watering?: boolean;
+        fertilising?: boolean;
+        repotting?: boolean;
+        householdId?: boolean;
+    }>({});
 
     // Array / List states
     const [userHouseholdIDs, setUserHouseHoldIDs] = useState<string[]>();
@@ -122,17 +143,18 @@ export default function AddEditPlantDialog({
         const docSnap = await getDoc(docRef);
 
         if (docSnap.exists()) {
-            setInputNickName(docSnap.data().NickName);
-            setInputName(docSnap.data().Name);
-            setInputDescription(docSnap.data().Description);
-            setInputSpecies(docSnap.data().Species);
-            setInputRoomPosition(docSnap.data().Room_position);
+            const data = docSnap.data();
+            setInputNickName(data.NickName ?? data.nickName ?? '');
+            setInputName(data.Name ?? data.name ?? '');
+            setInputDescription(data.Description ?? data.description ?? '');
+            setInputSpecies(data.Species ?? data.species ?? '');
+            setInputRoomPosition(data.Room_position ?? data.roomPosition ?? '');
 
-            setInputHouseholdId(docSnap.data().householdId);
+            setInputHouseholdId(data.householdId ?? '');
 
-            setInputDaysUntilWatering(docSnap.data().Days_until_watering);
-            setInputDaysUntilFertilising(docSnap.data().Days_until_fertilising);
-            setInputDaysUntilRepotting(docSnap.data().Days_until_repotting);
+            setInputDaysUntilWatering(data.Days_until_watering ?? 0);
+            setInputDaysUntilFertilising(data.Days_until_fertilising ?? 0);
+            setInputDaysUntilRepotting(data.Days_until_repotting ?? 0);
         } else {
             // docSnap.data() will be undefined in this case
             console.log('No such document!');
@@ -198,7 +220,77 @@ export default function AddEditPlantDialog({
 
     function handleHouseholdChange(value: string) {
         setInputHouseholdId(value);
+        if (validationErrors.householdId) {
+            setValidationErrors((prev) => ({ ...prev, householdId: false }));
+        }
     }
+
+    const handleSave = () => {
+        const isIntervalsAllZero =
+            inputDaysUntilWatering === 0 &&
+            inputDaysUntilFertilising === 0 &&
+            inputDaysUntilRepotting === 0;
+
+        const errors = {
+            nickName: !inputNickName.trim(),
+            watering: isIntervalsAllZero,
+            fertilising: isIntervalsAllZero,
+            repotting: isIntervalsAllZero,
+            householdId: !inputHouseholdId.trim(),
+        };
+
+        setValidationErrors(errors);
+
+        const hasErrors = Object.values(errors).some((err) => err);
+        if (hasErrors) {
+            Alert.alert('Fehler', 'Bitte fülle alle Pflichtfelder aus.');
+            return;
+        }
+
+        if (plantId) {
+            router.push({
+                pathname: '/plants/editTamagotchi',
+                params: {
+                    nickName: inputNickName,
+                    name: inputName,
+                    description: inputDescription,
+                    species: inputSpecies,
+                    roomPosition: inputRoomPosition,
+                    householdId: inputHouseholdId,
+                    waterDays: inputDaysUntilWatering,
+                    fertDays: inputDaysUntilFertilising,
+                    repotDays: inputDaysUntilRepotting,
+                    lightReq: inputLightRequired,
+                    plantId: plantId ? plantId : undefined,
+                    vaseUrl: vaseUrl,
+                    bodyUrl: bodyUrl,
+                    eyesUrl: eyesUrl,
+                    mouthUrl: mouthUrl,
+                    glassesUrl: glassesUrl,
+                    hatUrl: hatUrl,
+                    hueAngle: hueAngle,
+                },
+            });
+        } else {
+            router.push({
+                pathname: '/camera/customizeTamagotchi',
+                params: {
+                    uriLeaf: uriLeaf || '',
+                    uriFlower: uriFlower || '',
+                    nickName: inputNickName,
+                    name: inputName,
+                    description: inputDescription,
+                    species: inputSpecies,
+                    roomPosition: inputRoomPosition,
+                    householdId: inputHouseholdId,
+                    waterDays: inputDaysUntilWatering,
+                    fertDays: inputDaysUntilFertilising,
+                    repotDays: inputDaysUntilRepotting,
+                    lightReq: inputLightRequired,
+                },
+            });
+        }
+    };
 
     function triggerSuccessToast() {
         setShowSuccessToast(true);
@@ -241,7 +333,7 @@ export default function AddEditPlantDialog({
             setShowLoadingIndicator(false);
             Alert.alert(
                 'Fehler',
-                'Deine Pflanze konnte leider nicht hinzugefügt werden',
+                'Deine Pflanze konnte leider nicht bestimmt werden',
                 [
                     {
                         text: 'ok',
@@ -283,6 +375,8 @@ export default function AddEditPlantDialog({
                     setInputDaysUntilWatering(
                         Number(daysUntilWateringPerenual),
                     );
+                    setShowLoadingIndicator(false);
+                    triggerSuccessToast();
                 } else {
                     // Intervall fürs gießen mit Gemini bestimmen
                     try {
@@ -327,6 +421,18 @@ export default function AddEditPlantDialog({
                 );
             }
         }
+    }
+
+    function inputStyle(value: string | number | undefined) {
+        const isEmpty =
+            typeof value === 'number'
+                ? value === 0
+                : (value ?? '').trim() === '';
+        return {
+            fontStyle: isEmpty ? 'italic' : ('normal' as 'italic' | 'normal'),
+            color: isEmpty ? colors.text.secondary : colors.text.main,
+            fontSize: isEmpty ? 15 : 16,
+        };
     }
 
     return (
@@ -390,21 +496,42 @@ export default function AddEditPlantDialog({
 
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
+                    <Text style={styles.labelItalic}>
+                        Alle Felder mit einem "*" sind Pflichtfelder.
+                    </Text>
 
                     <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Spitzname</Text>
+                        <Text style={styles.label}>Spitzname *</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputNickName),
+                                validationErrors.nickName &&
+                                    styles.textInputError,
+                            ]}
                             placeholder="z.B. Pflanzi"
+                            placeholderTextColor={
+                                validationErrors.nickName
+                                    ? colors.error.red
+                                    : '#9ca3af'
+                            }
                             value={inputNickName}
-                            onChangeText={setInputNickName}
+                            onChangeText={(text) => {
+                                setInputNickName(text);
+                                if (validationErrors.nickName) {
+                                    setValidationErrors((prev) => ({
+                                        ...prev,
+                                        nickName: false,
+                                    }));
+                                }
+                            }}
                         />
                     </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Name</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[styles.textInput, inputStyle(inputName)]}
                             placeholder="z.B. Fensterblatt"
                             value={inputName}
                             onChangeText={setInputName}
@@ -414,7 +541,7 @@ export default function AddEditPlantDialog({
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spezies</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[styles.textInput, inputStyle(inputSpecies)]}
                             placeholder="z.B. Monstera Deliciosa"
                             value={inputSpecies}
                             onChangeText={setInputSpecies}
@@ -424,7 +551,10 @@ export default function AddEditPlantDialog({
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Beschreibung</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputDescription),
+                            ]}
                             placeholder="z.B. braucht indirektes Licht"
                             value={inputDescription}
                             onChangeText={setInputDescription}
@@ -433,53 +563,125 @@ export default function AddEditPlantDialog({
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>
-                            Tage bis zum nächsten Gießen
+                            Tage bis zum nächsten Gießen *
                         </Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputDaysUntilWatering),
+                                validationErrors.watering &&
+                                    styles.textInputError,
+                            ]}
                             placeholder="7"
+                            placeholderTextColor={
+                                validationErrors.watering
+                                    ? colors.error.red
+                                    : '#9ca3af'
+                            }
                             keyboardType="numeric"
                             value={String(inputDaysUntilWatering)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilWatering(Number(text) || 0)
-                            }
+                            onChangeText={(text) => {
+                                const val = Number(text) || 0;
+                                setInputDaysUntilWatering(val);
+                                if (
+                                    validationErrors.watering ||
+                                    validationErrors.fertilising ||
+                                    validationErrors.repotting
+                                ) {
+                                    setValidationErrors((prev) => ({
+                                        ...prev,
+                                        watering: false,
+                                        fertilising: false,
+                                        repotting: false,
+                                    }));
+                                }
+                            }}
                         />
                     </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>
-                            Tage bis zum nächsten Düngen
+                            Tage bis zum nächsten Düngen *
                         </Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputDaysUntilFertilising),
+                                validationErrors.fertilising &&
+                                    styles.textInputError,
+                            ]}
                             placeholder="14"
+                            placeholderTextColor={
+                                validationErrors.fertilising
+                                    ? colors.error.red
+                                    : '#9ca3af'
+                            }
                             keyboardType="numeric"
                             value={String(inputDaysUntilFertilising)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilFertilising(Number(text) || 0)
-                            }
+                            onChangeText={(text) => {
+                                const val = Number(text) || 0;
+                                setInputDaysUntilFertilising(val);
+                                if (
+                                    validationErrors.watering ||
+                                    validationErrors.fertilising ||
+                                    validationErrors.repotting
+                                ) {
+                                    setValidationErrors((prev) => ({
+                                        ...prev,
+                                        watering: false,
+                                        fertilising: false,
+                                        repotting: false,
+                                    }));
+                                }
+                            }}
                         />
                     </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>
-                            Tage bis zum nächsten Umtopfen
+                            Tage bis zum nächsten Umtopfen *
                         </Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputDaysUntilRepotting),
+                                validationErrors.repotting &&
+                                    styles.textInputError,
+                            ]}
                             placeholder="728"
+                            placeholderTextColor={
+                                validationErrors.repotting
+                                    ? colors.error.red
+                                    : '#9ca3af'
+                            }
                             keyboardType="numeric"
                             value={String(inputDaysUntilRepotting)}
-                            onChangeText={(text) =>
-                                setInputDaysUntilRepotting(Number(text) || 0)
-                            }
+                            onChangeText={(text) => {
+                                const val = Number(text) || 0;
+                                setInputDaysUntilRepotting(val);
+                                if (
+                                    validationErrors.watering ||
+                                    validationErrors.fertilising ||
+                                    validationErrors.repotting
+                                ) {
+                                    setValidationErrors((prev) => ({
+                                        ...prev,
+                                        watering: false,
+                                        fertilising: false,
+                                        repotting: false,
+                                    }));
+                                }
+                            }}
                         />
                     </View>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
                         <TextInput
-                            style={styles.textInput}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputRoomPosition),
+                            ]}
                             placeholder="z.B. Wohnzimmer"
                             value={inputRoomPosition}
                             onChangeText={setInputRoomPosition}
@@ -487,7 +689,7 @@ export default function AddEditPlantDialog({
                     </View>
 
                     <View style={styles.inputWrapper}>
-                        <Text style={styles.label}>Haushalt ID</Text>
+                        <Text style={styles.label}>Haushalt ID *</Text>
                         {/* <TextInput
                             style={styles.textInput}
                             placeholder="Gib die Haushalts ID ein"
@@ -498,12 +700,17 @@ export default function AddEditPlantDialog({
                             userHouseholdIdAndNames?.length > 0 && (
                                 <Select
                                     selectedLabel={
+                                        userHouseholdIdAndNames.find(
+                                            (h) => h.id === inputHouseholdId,
+                                        )?.name ??
                                         userHouseholdIdAndNames[0].name
                                     }
                                     selectedValue={
+                                        inputHouseholdId ||
                                         userHouseholdIdAndNames[0].id
                                     }
                                     onValueChange={handleHouseholdChange}
+                                    isInvalid={validationErrors.householdId}
                                 >
                                     <SelectTrigger>
                                         <SelectInput />
@@ -569,7 +776,7 @@ export default function AddEditPlantDialog({
                 </View>
 
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
-                <View>
+                <View style={styles.bottomButtons}>
                     {plantId ? (
                         <Link
                             href={{
@@ -590,14 +797,22 @@ export default function AddEditPlantDialog({
                                     repotDays: inputDaysUntilRepotting,
                                     lightReq: inputLightRequired,
                                     plantId: plantId ? plantId : undefined,
+                                    vaseUrl: vaseUrl,
+                                    bodyUrl: bodyUrl,
+                                    eyesUrl: eyesUrl,
+                                    mouthUrl: mouthUrl,
+                                    glassesUrl: glassesUrl,
+                                    hatUrl: hatUrl,
+                                    hueAngle: hueAngle,
                                 },
                             }}
-                            push
-                            asChild
                         >
-                            <Pressable style={styles.saveBtn}>
+                            <Pressable
+                                style={styles.saveBtn}
+                                onPress={handleSave}
+                            >
                                 <Text style={styles.saveBtnText}>
-                                    Tamagotchi bearbeitet ➔
+                                    Tamagotchi bearbeiten ➔
                                 </Text>
                             </Pressable>
                         </Link>
@@ -621,12 +836,15 @@ export default function AddEditPlantDialog({
                                     // plantId: plantId ? plantId : undefined,  // brauchen wir, wenn wir das Bearbeiten von Pflanzen implementieren
                                 },
                             }}
-                            push
-                            asChild
                         >
-                            <Pressable style={styles.saveBtn}>
+                            <Pressable
+                                style={styles.saveBtn}
+                                onPress={handleSave}
+                            >
                                 <Text style={styles.saveBtnText}>
-                                    Weiter zur Gestaltung ➔
+                                    {plantId
+                                        ? 'Tamagotchi bearbeiten ➔'
+                                        : 'Weiter zur Gestaltung ➔'}
                                 </Text>
                             </Pressable>
                         </Link>
@@ -725,9 +943,17 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#666',
+        color: colors.text.main,
         marginBottom: 6,
         marginLeft: 4,
+    },
+    labelItalic: {
+        fontSize: 13,
+        color: colors.error.red,
+        marginTop: 4,
+        marginBottom: 15,
+        fontStyle: 'italic',
+        lineHeight: 25,
     },
     textInput: {
         backgroundColor: colors.background.white,
@@ -735,8 +961,9 @@ const styles = StyleSheet.create({
         borderColor: colors.green.detailA,
         borderRadius: 12,
         padding: 12,
-        fontSize: 15,
-        color: colors.text.secondary,
+    },
+    textInputError: {
+        borderColor: colors.error.red,
     },
     selectContent: {
         width: '100%',
@@ -750,19 +977,26 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 15,
     },
+    bottomButtons: {
+        gap: 10,
+        marginTop: 10,
+        paddingHorizontal: 25,
+    },
     saveBtn: {
         backgroundColor: colors.green.success700,
-        marginHorizontal: 25,
         padding: 18,
         borderRadius: 15,
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+        width: '100%',
     },
     saveBtnText: {
         color: colors.background.white,
-        fontSize: 18,
         fontWeight: 'bold',
+        fontSize: 16,
     },
-
     toastContainer: {
         position: 'absolute',
         top: '50%',
