@@ -13,7 +13,6 @@ import {
     where,
 } from '@react-native-firebase/firestore';
 
-import { KnownPlant } from '@/database/types/KnownPlants';
 import { Image } from 'expo-image';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -33,9 +32,11 @@ import { Text } from '../../components/ui/text';
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { KnownDisease } from '../../database/types/KnownDisease';
+import { KnownPlant } from '../../database/types/KnownPlants';
 import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { PlantService } from '../../services/plants/plantService';
+
 import calculatePlantAge, {
     calculateLastFertilised,
     calculateLastRepotted,
@@ -418,6 +419,14 @@ export default function PlantScreen() {
                                 pathname: '/plants/editPlant',
                                 params: {
                                     plantId: params.plantId,
+                                    vaseUrl: plant.tamagotchi.vaseUrl,
+                                    bodyUrl: plant.tamagotchi.bodyUrl,
+                                    eyesUrl: plant.tamagotchi.eyesUrl,
+                                    mouthUrl: plant.tamagotchi.mouthUrl,
+                                    glassesUrl: plant.tamagotchi.glassesUrl,
+                                    hatUrl: plant.tamagotchi.hatUrl,
+                                    hueAngle: plant.tamagotchi.hueAngle,
+
                                     // uriLeaf: plant.cloudinaryLeafURL,
                                     // uriFlower: plant.cloudinaryFlowerURL
                                 },

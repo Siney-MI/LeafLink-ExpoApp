@@ -263,7 +263,14 @@ export default function GamesScreen() {
                                         return;
                                     }
 
-                                    router.push(`./games/${game.id}`);
+                                    router.push({
+                                        pathname: `./games/${game.id}`,
+                                        params: {
+                                            plant: JSON.stringify(
+                                                selectedPlant,
+                                            ),
+                                        },
+                                    });
                                 }}
                                 disabled={!selectedPlant || game.disabled}
                                 style={[

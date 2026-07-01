@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
     Alert,
@@ -50,6 +50,13 @@ interface AddEditPlantDialogProps {
     uriLeaf?: string;
     uriFlower?: string;
     plantId?: string;
+    vaseUrl: string;
+    bodyUrl: string;
+    eyesUrl: string;
+    mouthUrl: string;
+    glassesUrl: string;
+    hatUrl: string;
+    hueAngle: string;
 }
 
 type HouseholdIdName = {
@@ -61,6 +68,13 @@ export default function AddEditPlantDialog({
     uriLeaf,
     uriFlower,
     plantId,
+    vaseUrl,
+    bodyUrl,
+    eyesUrl,
+    mouthUrl,
+    glassesUrl,
+    hatUrl,
+    hueAngle,
 }: AddEditPlantDialogProps) {
     const insets = useSafeAreaInsets();
 
@@ -247,7 +261,14 @@ export default function AddEditPlantDialog({
                     fertDays: inputDaysUntilFertilising,
                     repotDays: inputDaysUntilRepotting,
                     lightReq: inputLightRequired,
-                    plantId: plantId,
+                    plantId: plantId ? plantId : undefined,
+                    vaseUrl: vaseUrl,
+                    bodyUrl: bodyUrl,
+                    eyesUrl: eyesUrl,
+                    mouthUrl: mouthUrl,
+                    glassesUrl: glassesUrl,
+                    hatUrl: hatUrl,
+                    hueAngle: hueAngle,
                 },
             });
         } else {
@@ -403,13 +424,16 @@ export default function AddEditPlantDialog({
     }
 
     function inputStyle(value: string | number | undefined) {
-    const isEmpty = typeof value === 'number' ? value === 0 : (value ?? '').trim() === '';
-    return {
-        fontStyle: isEmpty ? 'italic' : 'normal' as 'italic' | 'normal',
-        color: isEmpty ? colors.text.secondary : colors.text.main,
-        fontSize: isEmpty ? 15 : 16,
-    };
-}
+        const isEmpty =
+            typeof value === 'number'
+                ? value === 0
+                : (value ?? '').trim() === '';
+        return {
+            fontStyle: isEmpty ? 'italic' : ('normal' as 'italic' | 'normal'),
+            color: isEmpty ? colors.text.secondary : colors.text.main,
+            fontSize: isEmpty ? 15 : 16,
+        };
+    }
 
     return (
         <View style={styles.mainContainer}>
@@ -472,7 +496,9 @@ export default function AddEditPlantDialog({
 
                 <View style={styles.formContainer}>
                     <Text style={styles.sectionTitle}>Pflanzen Details</Text>
-                    <Text style={styles.labelItalic}>Alle Felder mit einem "*" sind Pflichtfelder.</Text>
+                    <Text style={styles.labelItalic}>
+                        Alle Felder mit einem "*" sind Pflichtfelder.
+                    </Text>
 
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Spitzname *</Text>
@@ -480,7 +506,8 @@ export default function AddEditPlantDialog({
                             style={[
                                 styles.textInput,
                                 inputStyle(inputNickName),
-                                validationErrors.nickName && styles.textInputError,
+                                validationErrors.nickName &&
+                                    styles.textInputError,
                             ]}
                             placeholder="z.B. Pflanzi"
                             placeholderTextColor={
@@ -524,7 +551,10 @@ export default function AddEditPlantDialog({
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Beschreibung</Text>
                         <TextInput
-                            style={[styles.textInput, inputStyle(inputDescription)]}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputDescription),
+                            ]}
                             placeholder="z.B. braucht indirektes Licht"
                             value={inputDescription}
                             onChangeText={setInputDescription}
@@ -539,7 +569,8 @@ export default function AddEditPlantDialog({
                             style={[
                                 styles.textInput,
                                 inputStyle(inputDaysUntilWatering),
-                                validationErrors.watering && styles.textInputError,
+                                validationErrors.watering &&
+                                    styles.textInputError,
                             ]}
                             placeholder="7"
                             placeholderTextColor={
@@ -576,7 +607,8 @@ export default function AddEditPlantDialog({
                             style={[
                                 styles.textInput,
                                 inputStyle(inputDaysUntilFertilising),
-                                validationErrors.fertilising && styles.textInputError,
+                                validationErrors.fertilising &&
+                                    styles.textInputError,
                             ]}
                             placeholder="14"
                             placeholderTextColor={
@@ -613,7 +645,8 @@ export default function AddEditPlantDialog({
                             style={[
                                 styles.textInput,
                                 inputStyle(inputDaysUntilRepotting),
-                                validationErrors.repotting && styles.textInputError,
+                                validationErrors.repotting &&
+                                    styles.textInputError,
                             ]}
                             placeholder="728"
                             placeholderTextColor={
@@ -645,7 +678,10 @@ export default function AddEditPlantDialog({
                     <View style={styles.inputWrapper}>
                         <Text style={styles.label}>Raum Position</Text>
                         <TextInput
-                            style={[styles.textInput, inputStyle(inputRoomPosition)]}
+                            style={[
+                                styles.textInput,
+                                inputStyle(inputRoomPosition),
+                            ]}
                             placeholder="z.B. Wohnzimmer"
                             value={inputRoomPosition}
                             onChangeText={setInputRoomPosition}
@@ -666,7 +702,8 @@ export default function AddEditPlantDialog({
                                     selectedLabel={
                                         userHouseholdIdAndNames.find(
                                             (h) => h.id === inputHouseholdId,
-                                        )?.name ?? userHouseholdIdAndNames[0].name
+                                        )?.name ??
+                                        userHouseholdIdAndNames[0].name
                                     }
                                     selectedValue={
                                         inputHouseholdId ||
@@ -739,12 +776,79 @@ export default function AddEditPlantDialog({
                 </View>
 
                 {/* Wenn es eine PlantId (Edit-Modus) gibt, muss der "weiter-Button" zu plants/editTamagotchi routen */}
-                <View>
-                    <Pressable style={styles.saveBtn} onPress={handleSave}>
-                        <Text style={styles.saveBtnText}>
-                            {plantId ? 'Tamagotchi bearbeiten ➔' : 'Weiter zur Gestaltung ➔'}
-                        </Text>
-                    </Pressable>
+                <View style={styles.bottomButtons}>
+                    {plantId ? (
+                        <Link
+                            href={{
+                                pathname: '/plants/editTamagotchi',
+                                params: {
+                                    // uriLeaf: uriLeaf,
+                                    // uriFlower: uriFlower,
+                                    nickName: inputNickName
+                                        ? inputNickName
+                                        : '',
+                                    name: inputName,
+                                    description: inputDescription,
+                                    species: inputSpecies,
+                                    roomPosition: inputRoomPosition,
+                                    householdId: inputHouseholdId,
+                                    waterDays: inputDaysUntilWatering,
+                                    fertDays: inputDaysUntilFertilising,
+                                    repotDays: inputDaysUntilRepotting,
+                                    lightReq: inputLightRequired,
+                                    plantId: plantId ? plantId : undefined,
+                                    vaseUrl: vaseUrl,
+                                    bodyUrl: bodyUrl,
+                                    eyesUrl: eyesUrl,
+                                    mouthUrl: mouthUrl,
+                                    glassesUrl: glassesUrl,
+                                    hatUrl: hatUrl,
+                                    hueAngle: hueAngle,
+                                },
+                            }}
+                        >
+                            <Pressable
+                                style={styles.saveBtn}
+                                onPress={handleSave}
+                            >
+                                <Text style={styles.saveBtnText}>
+                                    Tamagotchi bearbeiten ➔
+                                </Text>
+                            </Pressable>
+                        </Link>
+                    ) : (
+                        <Link
+                            href={{
+                                pathname: '/camera/customizeTamagotchi',
+                                params: {
+                                    uriLeaf: uriLeaf,
+                                    uriFlower: uriFlower,
+                                    nickName: inputNickName,
+                                    name: inputName,
+                                    description: inputDescription,
+                                    species: inputSpecies,
+                                    roomPosition: inputRoomPosition,
+                                    householdId: inputHouseholdId,
+                                    waterDays: inputDaysUntilWatering,
+                                    fertDays: inputDaysUntilFertilising,
+                                    repotDays: inputDaysUntilRepotting,
+                                    lightReq: inputLightRequired,
+                                    // plantId: plantId ? plantId : undefined,  // brauchen wir, wenn wir das Bearbeiten von Pflanzen implementieren
+                                },
+                            }}
+                        >
+                            <Pressable
+                                style={styles.saveBtn}
+                                onPress={handleSave}
+                            >
+                                <Text style={styles.saveBtnText}>
+                                    {plantId
+                                        ? 'Tamagotchi bearbeiten ➔'
+                                        : 'Weiter zur Gestaltung ➔'}
+                                </Text>
+                            </Pressable>
+                        </Link>
+                    )}
                 </View>
             </ScrollView>
 
@@ -873,19 +977,26 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 15,
     },
+    bottomButtons: {
+        gap: 10,
+        marginTop: 10,
+        paddingHorizontal: 25,
+    },
     saveBtn: {
         backgroundColor: colors.green.success700,
-        marginHorizontal: 25,
         padding: 18,
         borderRadius: 15,
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+        width: '100%',
     },
     saveBtnText: {
         color: colors.background.white,
-        fontSize: 18,
         fontWeight: 'bold',
+        fontSize: 16,
     },
-
     toastContainer: {
         position: 'absolute',
         top: '50%',
