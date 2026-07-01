@@ -15,6 +15,13 @@ export default function EditTamagotchi() {
         fertDays: string; // params kommen immer als String an --> müssen also später in number gecasted werden
         repotDays: string; // params kommen immer als String an --> müssen also später in number gecasted werden
         lightReq: string; // params kommen immer als String an --> müssen also später in number gecasted werden
+        vaseUrl: string;
+        bodyUrl: string;
+        eyesUrl: string;
+        mouthUrl: string;
+        glassesUrl: string;
+        hatUrl: string;
+        hueAngle: string;
     }>();
 
     return (
@@ -31,6 +38,13 @@ export default function EditTamagotchi() {
             fertDays={Number(params.fertDays)}
             repotDays={Number(params.repotDays)}
             lightReq={Number(params.lightReq)}
+            vaseUrl={params.vaseUrl}
+            bodyUrl={params.bodyUrl}
+            eyesUrl={params.eyesUrl}
+            mouthUrl={params.mouthUrl}
+            glassesUrl={params.glassesUrl}
+            hatUrl={params.hatUrl}
+            propHueAngle={Number(params.hueAngle)}
         /> // hier fehlt noch die Übergabe der Argumente an den Dialog
     );
 }

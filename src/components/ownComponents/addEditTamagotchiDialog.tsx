@@ -60,6 +60,13 @@ interface CustomizeTamagotchiProps {
     fertDays: number;
     repotDays: number;
     lightReq: number;
+    vaseUrl: string;
+    bodyUrl: string;
+    eyesUrl: string;
+    mouthUrl: string;
+    glassesUrl: string;
+    hatUrl: string;
+    propHueAngle: number;
 }
 
 export default function CustomizeTamagotchi({
@@ -76,6 +83,13 @@ export default function CustomizeTamagotchi({
     fertDays,
     repotDays,
     lightReq,
+    vaseUrl,
+    bodyUrl,
+    eyesUrl,
+    mouthUrl,
+    glassesUrl,
+    hatUrl,
+    propHueAngle,
 }: CustomizeTamagotchiProps) {
     const insets = useSafeAreaInsets();
 
@@ -90,7 +104,7 @@ export default function CustomizeTamagotchi({
     const [loadingIndicatorText, setloadingIndicatorText] =
         useState<string>('');
 
-    const [hueAngle, setHueAngle] = useState<number>(0);
+    const [hueAngle, setHueAngle] = useState<number>(propHueAngle || 0);
     const [saturation, setSaturation] = useState<number>(1);
     const [currentContrast, setContrast] = useState<number>(1);
 
@@ -100,17 +114,51 @@ export default function CustomizeTamagotchi({
         contrast(currentContrast),
     );
 
-    const [vaseIndex, setVaseIndex] = useState<number>(0);
+    const [vaseIndex, setVaseIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl) != -1
+            ? TAMAGOTCHI_ASSETS.vases.findIndex((vase) => vase.uri === vaseUrl)
+            : 0,
+    );
 
-    const [plantIndex, setPlantIndex] = useState<number>(0);
+    const [plantIndex, setPlantIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.plants.findIndex((plant) => plant.uri === bodyUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.plants.findIndex(
+                  (plant) => plant.uri === bodyUrl,
+              )
+            : 0,
+    );
 
-    const [eyesIndex, setEyesIndex] = useState<number>(0);
+    const [eyesIndex, setEyesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl) != -1
+            ? TAMAGOTCHI_ASSETS.eyes.findIndex((eye) => eye.uri === eyesUrl)
+            : 0,
+    );
 
-    const [mouthIndex, setMouthIndex] = useState<number>(0);
+    const [mouthIndex, setMouthIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.mouths.findIndex((mouth) => mouth.uri === mouthUrl) !=
+            -1
+            ? TAMAGOTCHI_ASSETS.mouths.findIndex(
+                  (mouth) => mouth.uri === mouthUrl,
+              )
+            : 0,
+    );
 
-    const [hatIndex, setHatIndex] = useState<number>(0);
+    const [hatIndex, setHatIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl) != -1
+            ? TAMAGOTCHI_ASSETS.hats.findIndex((hat) => hat.uri === hatUrl)
+            : 0,
+    );
 
-    const [glassesIndex, setGlassesIndex] = useState<number>(0);
+    const [glassesIndex, setGlassesIndex] = useState<number>(
+        TAMAGOTCHI_ASSETS.glasses.findIndex(
+            (glasses) => glasses.uri === glassesUrl,
+        ) != -1
+            ? TAMAGOTCHI_ASSETS.glasses.findIndex(
+                  (glasses) => glasses.uri === glassesUrl,
+              )
+            : 0,
+    );
 
     /// useeffect für logik der locked cosmetics in fb
 
@@ -345,6 +393,16 @@ export default function CustomizeTamagotchi({
 
         // Aufruf auf Firestore, um die Pflanze zu speichern
         try {
+            const tamagotchiUpdates = {
+                vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
+                bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
+                eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
+                mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
+                hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
+                glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
+                hueAngle: hueAngle,
+            };
+
             const updates = {
                 // cloudinaryLeafURL: uriLeaf,
                 // cloudinaryFlowerURL: uriFlower ? uriFlower : '',
@@ -358,15 +416,7 @@ export default function CustomizeTamagotchi({
                 Days_until_fertilising: fertDays,
                 Days_until_repotting: repotDays,
                 Light_required: lightReq,
-                tamagotchi: {
-                    vaseUrl: TAMAGOTCHI_ASSETS.vases[vaseIndex].uri,
-                    bodyUrl: TAMAGOTCHI_ASSETS.plants[plantIndex].uri,
-                    eyesUrl: TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri,
-                    mouthUrl: TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri,
-                    hatUrl: TAMAGOTCHI_ASSETS.hats[hatIndex].uri,
-                    glassesUrl: TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri,
-                    hueAngle: hueAngle,
-                },
+                tamagotchi: tamagotchiUpdates,
             };
             if (plantId) {
                 await PlantService.updatePlant(plantId, updates);
@@ -981,12 +1031,15 @@ export default function CustomizeTamagotchi({
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.eyes[eyesIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.mouths[mouthIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={TAMAGOTCHI_ASSETS.hats[hatIndex].uri}
                             />
+
                             <CloudinaryRenderer
                                 uri={
                                     TAMAGOTCHI_ASSETS.glasses[glassesIndex].uri

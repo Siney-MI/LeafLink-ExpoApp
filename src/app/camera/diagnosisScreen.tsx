@@ -65,6 +65,7 @@ export default function DiagnosisScreen() {
         };
 
         loadData();
+        loadData();
     }, [params]);
 
     async function identifyDiseaseWithAPI() {
@@ -72,6 +73,7 @@ export default function DiagnosisScreen() {
             return;
         }
 
+        setloadingIndicatorText('Die Krankheit der Pflanze wird bestimmt...');
         setloadingIndicatorText('Die Krankheit der Pflanze wird bestimmt...');
         setShowLoadingIndicator(true);
 
@@ -87,6 +89,9 @@ export default function DiagnosisScreen() {
             try {
                 await KnownDiseaseService.createKnownDisease(diseaseResult);
             } catch (error) {
+                console.error(
+                    `${diseaseResult} could not be added to KnwonDisease: ${error}`,
+                );
                 console.error(
                     `${diseaseResult} could not be added to KnwonDisease: ${error}`,
                 );
