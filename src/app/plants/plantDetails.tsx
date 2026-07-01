@@ -656,17 +656,7 @@ export default function PlantScreen() {
 
             {/* Interaktionen */}
             <View style={styles.interactContainer}>
-                {/* Streicheln */}
-                <View>
-                    <Pressable style={styles.interactButton}>
-                        <Icons.heart.Lib
-                            name={Icons.heart.name}
-                            size={20}
-                            color={colors.green.success700}
-                        />
-                        <Text>Streicheln</Text>
-                    </Pressable>
-                </View>
+               
 
                 {/* Wiederbeleben */}
                 {!plant.Alive && (
@@ -685,26 +675,8 @@ export default function PlantScreen() {
                     </View>
                 )}
 
-                {/* Zum Games Screen */}
-                <View>
-                    <Link
-                        href={{
-                            pathname: '/games',
-                            params: {},
-                        }}
-                        push
-                        asChild
-                    >
-                        <Pressable style={styles.interactButton}>
-                            <Icons.game.Lib
-                                name={Icons.game.name}
-                                size={20}
-                                color={colors.green.success700}
-                            />
-                            <Text>Spielen</Text>
-                        </Pressable>
-                    </Link>
-                </View>
+            
+                
             </View>
 
             {/* Tabs */}
@@ -978,94 +950,53 @@ export default function PlantScreen() {
             )}
 
             {/* Krankheiten-Tab */}
-            {detailTab === 'disease' && knownDisease ? (
-                <View style={styles.speciesInfoContainer}>
-                    <Heading style={styles.speciesHeading}>
-                        {knownDisease.diseaseName} (
-                        {knownDisease.colloquial_german_name})
-                    </Heading>
-                    <Text style={styles.speciesDescription}>
-                        {knownDisease.common_disease_information}
-                    </Text>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Symptome</Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.symptoms}
-                        </Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Grund / Entstehung</Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.cause}
-                        </Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>
-                            Natürliche Behandlung
-                        </Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.organic_treatment}
-                        </Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>
-                            Chemische Behandlung
-                        </Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.chemical_treatment}
-                        </Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.spread_risk}
-                        </Text>
-                    </View>
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Prävention</Text>
-                        <Text style={styles.infoValue}>
-                            {knownDisease.prevention}
-                        </Text>
-                    </View>
+           {/* Krankheiten-Tab */}
+            {detailTab === 'disease' && (
+                knownDisease ? (
+                    <View style={styles.speciesInfoContainer}>
+                        <Heading style={styles.speciesHeading}>
+                            {knownDisease.diseaseName} ({knownDisease.colloquial_german_name})
+                        </Heading>
+                        <Text style={styles.speciesDescription}>{knownDisease.common_disease_information}</Text>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Symptome</Text>
+                            <Text style={styles.infoValue}>{knownDisease.symptoms}</Text>
+                        </View>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Grund / Entstehung</Text>
+                            <Text style={styles.infoValue}>{knownDisease.cause}</Text>
+                        </View>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Natürliche Behandlung</Text>
+                            <Text style={styles.infoValue}>{knownDisease.organic_treatment}</Text>
+                        </View>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Chemische Behandlung</Text>
+                            <Text style={styles.infoValue}>{knownDisease.chemical_treatment}</Text>
+                        </View>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Ausbreitungsrisiko</Text>
+                            <Text style={styles.infoValue}>{knownDisease.spread_risk}</Text>
+                        </View>
+                        <View style={styles.infoRow}>
+                            <Text style={styles.infoLabel}>Prävention</Text>
+                            <Text style={styles.infoValue}>{knownDisease.prevention}</Text>
+                        </View>
 
-                    {/* Pflanze wieder auf gesund setzen */}
-
-                    <View style={styles.bottomButtons}>
-                        <Pressable
-                            style={styles.saveBtn}
-                            onPress={() => setShowCureDialog(true)}
-                        >
-                            <Icons.heartbeat.Lib
-                                name={Icons.heartbeat.name}
-                                size={22}
-                                color={colors.background.white}
-                            />
-
-                            <Text style={styles.saveBtnText}>
-                                {plant.nickName} ist wieder gesund
-                            </Text>
-                        </Pressable>
+                        <View style={styles.bottomButtons}>
+                            <Pressable style={styles.saveBtn} onPress={() => setShowCureDialog(true)}>
+                                <Icons.heartbeat.Lib name={Icons.heartbeat.name} size={22} color={colors.background.white} />
+                                <Text style={styles.saveBtnText}>{plant.nickName} ist wieder gesund</Text>
+                            </Pressable>
+                        </View>
                     </View>
-                </View>
-            ) : (
-                detailTab === 'disease' && (
-                    <View>
-                        <Heading>Pflanze ist Gesund</Heading>
-                        <Link
-                            href={{
-                                pathname: '/camera/diagnosisCameraScreen',
-                                params: { selectedPlantId: plant.id },
-                            }}
-                            push
-                            asChild
-                        >
-                            <Pressable style={styles.interactButton}>
-                                <Icons.stethoscope.Lib
-                                    name={Icons.stethoscope.name}
-                                    size={20}
-                                    color={colors.error.brown}
-                                />
-                                <Text>Krankheit scannen</Text>
+                ) : (
+                    <View style={styles.healthyContainer}>
+                        <Heading size="md" style={styles.healthyHeading}>Pflanze ist Gesund</Heading>
+                        <Link href={{ pathname: '/camera/diagnosisCameraScreen', params: { selectedPlantId: plant.id } }} push asChild>
+                            <Pressable style={styles.scanDiseaseBtn}>
+                                <Icons.stethoscope.Lib name={Icons.stethoscope.name} size={20} color={colors.error.brown} />
+                                <Text style={styles.scanDiseaseBtnText}>Krankheit scannen</Text>
                             </Pressable>
                         </Link>
                     </View>
@@ -1321,17 +1252,19 @@ const styles = StyleSheet.create({
     infoContainer: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        alignContent: 'flex-start',
         justifyContent: 'space-between',
-        rowGap: 10,
+        rowGap: 12,
+        marginTop: 10,
     },
-    infoCard: {
-        padding: 10,
+   infoCard: {
+        width: '48%',
+        padding: 14, 
         flexDirection: 'column',
         backgroundColor: colors.background.white,
-        minWidth: 120,
         borderWidth: 1,
-        borderRadius: 20,
+        borderColor: '#E2E8F0',
+        borderRadius: 16,
+        gap: 4,
     },
 
     // Buttons (
@@ -1429,4 +1362,41 @@ const styles = StyleSheet.create({
         backgroundColor: colors.orange.orange400,
         borderRadius: 99,
     },
+
+    healthyContainer: {
+        paddingHorizontal: 4,
+        marginBottom: 20,
+        gap: 12,
+    },
+    healthyHeading: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: colors.text.main,
+    },
+    scanDiseaseBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.background.white,
+        borderWidth: 1,
+        borderColor: '#E2E8F0', // Subtiler Grauton für den Rahmen
+        borderRadius: 16,
+        padding: 16,
+        gap: 10,
+        width: '100%', // Nutzt die volle Breite
+        
+        // Optionaler leichter Schatten für den Card-Look
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.02,
+        shadowRadius: 4,
+        elevation: 1,
+    },
+    scanDiseaseBtnText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: colors.text.main,
+    },
+
+    
 });
