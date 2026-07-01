@@ -288,7 +288,9 @@ export default function PlantsScreen() {
             }}
         >
             {/* Header*/}
-            <View style={[styles.headerWrapper, { paddingTop: insets.top + 10 }]}>
+            <View
+                style={[styles.headerWrapper, { paddingTop: insets.top + 10 }]}
+            >
                 <View style={styles.searchRow}>
                     <View style={styles.searchbar}>
                         <SearchBarPlants onSearchTextChange={setSearchText} />
@@ -377,7 +379,10 @@ export default function PlantsScreen() {
 
             <FlatList
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: insets.bottom + 80, flexGrow: 1 }}
+                contentContainerStyle={{
+                    paddingBottom: insets.bottom + 80,
+                    flexGrow: 1,
+                }}
                 data={filteredPlants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
@@ -387,12 +392,12 @@ export default function PlantsScreen() {
                 )}
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
-                    <ThemedText>Keine Pflanze gefunden </ThemedText>
-                    <Icons.sad.Lib
-                    name={Icons.sad.name}
-                    size={40}
-                    color={colors.green.success300}
-                    />
+                        <ThemedText>Keine Pflanze gefunden </ThemedText>
+                        <Icons.sad.Lib
+                            name={Icons.sad.name}
+                            size={40}
+                            color={colors.green.success300}
+                        />
                     </View>
                 }
             />
