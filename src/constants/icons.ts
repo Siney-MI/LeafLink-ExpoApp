@@ -70,6 +70,7 @@ export const Icons = {
     heart: { Lib: FontAwesome5, name: 'heart' },
     heartbeat: { Lib: FontAwesome5, name: 'heartbeat' },
     wilt: { Lib: FontAwesome6, name: 'plant-wilt' },
+    sad: { Lib: Entypo, name: 'emoji-sad' },
 } as const;
 
 export type IconName = keyof typeof Icons; // durch keyof nimmt sich der bre nur die keys also hier die namen
