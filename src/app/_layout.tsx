@@ -62,8 +62,9 @@ function Root() {
                                 where('household_id', '==', currentHousehold),
                             );
                             const querySnapshot = await getDocs(q);
-                            const householdName =
-                                querySnapshot.docs[0].data().household_name;
+                            const householdName = querySnapshot.empty
+                                ? null
+                                : querySnapshot.docs[0].data().household_name;
                             //console.log('currentName:' + householdName); // klappt!
 
                             const currentHouseholdString = JSON.stringify({
@@ -91,8 +92,10 @@ function Root() {
                                     where('household_id', '==', household),
                                 );
                                 const querySnapshot = await getDocs(q);
-                                const householdName =
-                                    querySnapshot.docs[0].data().household_name;
+                                const householdName = querySnapshot.empty
+                                    ? null
+                                    : querySnapshot.docs[0].data()
+                                          .household_name;
 
                                 userhouseholds.push({
                                     id: household,

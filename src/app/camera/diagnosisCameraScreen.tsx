@@ -171,6 +171,7 @@ export default function DiagnosisCameraScreen() {
     };
 
     return <View style={styles.container}>{renderCamera()}</View>;
+    return <View style={styles.container}>{renderCamera()}</View>;
 }
 
 const styles = StyleSheet.create({

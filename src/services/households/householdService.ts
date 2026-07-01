@@ -68,7 +68,14 @@ export const HouseholdService = {
             owner: userId,
             members: [userId],
             rooms: rooms.filter((r) => r.trim() !== ''),
+            lockedCosmetics: {
+                'brille1_zfmaau.png': true,
+                'brille2_k04ztb.png': true,
+                'hut1_lshtfg.png': true,
+            },
+            amber: 0,
         };
+        console.log('Hier gucken:!!!' + JSON.stringify(householdData));
 
         // household in db anlegen
         await addDoc(collection(db, 'houses'), householdData);
