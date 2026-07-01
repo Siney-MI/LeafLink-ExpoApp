@@ -286,8 +286,8 @@ export default function CustomizeTamagotchi({
             return;
         } else {
             Alert.alert(
-                'Fehler',
-                'Der Kauf konnte nicht abgeschlossen werden.',
+                'Oh Nein! :(',
+                'Du hast nicht genug Bernsteine!',
             );
         }
         return;

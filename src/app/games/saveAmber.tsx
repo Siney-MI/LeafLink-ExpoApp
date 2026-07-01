@@ -78,7 +78,6 @@ export async function purchaseCosmetic(url: string, amount: number) {
     const amber = houseDocData.amber;
 
     if (amber < amount) {
-        console.error('nicht genug Bernstein für den Kauf');
         return;
     }
 
