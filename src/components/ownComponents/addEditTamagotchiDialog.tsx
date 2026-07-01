@@ -285,10 +285,7 @@ export default function CustomizeTamagotchi({
             Alert.alert('Erfolg', 'Gegenstand erfolgreich freigeschaltet!');
             return;
         } else {
-            Alert.alert(
-                'Oh Nein! :(',
-                'Du hast nicht genug Bernsteine!',
-            );
+            Alert.alert('Oh Nein! :(', 'Du hast nicht genug Bernsteine!');
         }
         return;
     }
