@@ -13,6 +13,16 @@ import { UserService } from '../../services/users/userService';
 import HouseholdsScreen from '../households';
 import { HouseholdService } from '../../services/households/householdService';
 import { useFocusEffect } from '@react-navigation/native';
+import { ACHIEVEMENTS } from '../../services/achievements/achievementTypes';
+import {
+    collection,
+    getDocs,
+    query,
+    where,
+    getFirestore,
+} from '@react-native-firebase/firestore';
+
+const db = getFirestore();
 
 export default function SettingScreen() {
     const { user, logout } = useAuth();
@@ -37,6 +47,9 @@ export default function SettingScreen() {
         id: string;
         name: string;
     } | null>(null);
+    const [householdAchievements, setHouseholdAchievements] = useState<any[]>(
+        [],
+    );
 
     const loadHouseholds = async () => {
         if (!user?.uid) return;
@@ -74,6 +87,28 @@ export default function SettingScreen() {
             };
             loadData();
         }, [user?.uid]),
+    );
+
+    useFocusEffect(
+        useCallback(() => {
+            const loadAchievements = async () => {
+                if (!currentHousehold?.id) return;
+
+                const achievementsRef = collection(db, 'householdAchievements');
+                const q = query(
+                    achievementsRef,
+                    where('householdId', '==', currentHousehold.id),
+                );
+                const querySnapshot = await getDocs(q);
+                const achievements = querySnapshot.docs.map((doc) => ({
+                    id: doc.id,
+                    ...doc.data(),
+                }));
+                setHouseholdAchievements(achievements);
+            };
+
+            loadAchievements();
+        }, [currentHousehold?.id]),
     );
 
     // Funktion, um Usernamen für eine Liste von User-IDs zu laden
@@ -129,18 +164,28 @@ export default function SettingScreen() {
         title,
         desc,
         icon,
+        isUnlocked,
     }: {
         title: string;
         desc: string;
         icon: any;
+        isUnlocked: boolean;
     }) => (
-        <View style={styles.achievementCard}>
+        <View
+            style={[
+                styles.achievementCard,
+                !isUnlocked && { opacity: 0.6 }, // Gesperrte Achievements leicht transparent
+            ]}
+        >
             <View style={styles.achievementIconWrapper}>
                 <Icons.leaf.Lib
                     name={icon as any}
                     size={24}
-                    color={colors.green.success700}
-                    style={{ opacity: 0.3 }}
+                    color={
+                        isUnlocked
+                            ? colors.green.success700
+                            : colors.green.detailA
+                    }
                 />
             </View>
             <ThemedText style={styles.achievementTitle}>{title}</ThemedText>
@@ -163,27 +208,27 @@ export default function SettingScreen() {
                         </View>
 
                         <View style={styles.profileInfo}>
-                            <View style={styles.nameRow}>
-                                <ThemedText style={styles.userName}>
-                                    {userName}
-                                </ThemedText>
-                                {/* Edit Button macht das Modal sichtbar */}
-                                <Pressable
-                                    onPress={() =>
-                                        setShowUserManagementModal(true)
-                                    }
-                                    style={styles.editButton}
-                                >
-                                    <Icons.penToSquare.Lib
-                                        name="pen-to-square"
-                                        size={16}
-                                        color={colors.text.secondary}
-                                    />
-                                </Pressable>
-                            </View>
-                            <ThemedText style={styles.memberSince}>
-                                Mitglied seit 14.5.2026
+                            <ThemedText
+                                style={styles.userName}
+                                numberOfLines={1}
+                                ellipsizeMode="tail"
+                            >
+                                {userName}
                             </ThemedText>
+                            {/* Edit Button macht das Modal sichtbar */}
+                            <Pressable
+                                onPress={() => setShowUserManagementModal(true)}
+                                style={styles.editButton}
+                            >
+                                <Icons.penToSquare.Lib
+                                    name="pen-to-square"
+                                    size={16}
+                                    color={colors.background.white}
+                                />
+                                <ThemedText style={styles.editButtonText}>
+                                    Editieren
+                                </ThemedText>
+                            </Pressable>
                         </View>
                     </View>
 
@@ -362,32 +407,27 @@ export default function SettingScreen() {
                         Achievements
                     </ThemedText>
                     <ThemedText style={styles.statsText}>
-                        0/4 freigeschaltet
+                        {householdAchievements.length}/
+                        {Object.keys(ACHIEVEMENTS).length} freigeschaltet
                     </ThemedText>
                 </View>
 
-                {/* Achievements */}
+                {/* Achievements Grid */}
                 <View style={styles.achievementsGrid}>
-                    <AchievementCard
-                        title="Erste Pflanze"
-                        desc="Füge deine erste Pflanze hinzu"
-                        icon="seedling"
-                    />
-                    <AchievementCard
-                        title="Kleines Grün"
-                        desc="5 Pflanzen in der Sammlung"
-                        icon="leaf"
-                    />
-                    <AchievementCard
-                        title="Gartenliebe"
-                        desc="10 Pflanzen gleichzeitig"
-                        icon="leaf"
-                    />
-                    <AchievementCard
-                        title="Aufsteiger"
-                        desc="Eine Pflanze auf Level 5 bringen"
-                        icon="star"
-                    />
+                    {Object.values(ACHIEVEMENTS).map((achievement) => {
+                        const isUnlocked = householdAchievements.some(
+                            (a) => a.type === achievement.id && a.unlocked,
+                        );
+                        return (
+                            <AchievementCard
+                                key={achievement.id}
+                                title={achievement.title}
+                                desc={achievement.desc}
+                                icon={achievement.icon}
+                                isUnlocked={isUnlocked}
+                            />
+                        );
+                    })}
                 </View>
             </ScrollView>
 
@@ -455,7 +495,8 @@ const styles = StyleSheet.create({
     profileHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 10,
+        width: '100%',
     },
     avatarCircle: {
         width: 80,
@@ -469,10 +510,8 @@ const styles = StyleSheet.create({
     },
     profileInfo: {
         marginLeft: 20,
-    },
-    nameRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
+        flex: 1,
+        flexDirection: 'column',
     },
     userName: {
         fontSize: 20,
@@ -480,8 +519,21 @@ const styles = StyleSheet.create({
         color: colors.text.main,
     },
     editButton: {
-        padding: 8,
-        marginLeft: 4,
+        backgroundColor: colors.green.success700,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 15,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        justifyContent: 'center',
+        marginTop: 8,
+        alignSelf: 'flex-start',
+    },
+    editButtonText: {
+        color: colors.background.white,
+        fontWeight: '600',
+        fontSize: 14,
     },
     memberSince: {
         fontSize: 14,

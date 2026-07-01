@@ -36,6 +36,7 @@ import ColorPicker, { HueSlider } from 'reanimated-color-picker';
 import { CloudinaryRenderer } from '../../components/ownComponents/tamagotchi/CloudinaryRenderer';
 import { TamagotchiTabs } from '../../components/ownComponents/tamagotchi/TamagotchiTabs';
 import { TAMAGOTCHI_ASSETS } from '../../constants/tamagotchiAssets';
+import { checkAndUnlockFirstPlant } from '../../services/achievements/achievementService';
 
 import { runOnJS } from 'react-native-reanimated';
 
@@ -207,6 +208,12 @@ export default function CustomizeTamagotchi({
                     hueAngle: hueAngle,
                 },
             });
+
+            if (householdId) {
+                await checkAndUnlockFirstPlant(householdId);
+            } else {
+                console.warn('householdId fehlt!');
+            }
 
             // hide loading-indicator
             setShowLoadingIndicator(false);
