@@ -21,9 +21,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
+import { Icons } from '../../constants/icons';
 import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
-import { Icons } from '../../constants/icons';
 
 // Spiele-Buttons
 const games = [
@@ -186,9 +186,9 @@ export default function GamesScreen() {
 
     return (
         <ThemedView
-            style={[styles.container, { paddingBottom: insets.bottom + 10 }]}
+            style={[styles.container]}
         >
-            <View style={styles.content}>
+          <View style={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) }]}>
                 {/* Header */}
 
                 {/* Haushalts-Anzeige (wie in der Pflanzen-Seite) */}
@@ -277,7 +277,7 @@ export default function GamesScreen() {
                                         },
                                     });
                                 }}
-                                disabled={!selectedPlant || game.disabled}
+                                disabled={ game.disabled}
                                 style={[
                                     styles.gameButton,
                                     (!selectedPlant || game.disabled) &&
@@ -396,7 +396,6 @@ const styles = StyleSheet.create({
     // --- Spiele-Buttons ---
     gamesContainer: {
         marginTop: 'auto',
-        paddingBottom: 20,
     },
     gamesRow: {
         flexDirection: 'row',

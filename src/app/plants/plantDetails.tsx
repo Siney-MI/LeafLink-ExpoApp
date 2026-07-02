@@ -1032,7 +1032,7 @@ export default function PlantScreen() {
                         alt="Tamagotchi"
                         style={styles.tamagotchiImage}
                         contentFit="contain"
-                    ></Image>
+                    />
 
                     <Link
                         href={{
@@ -1233,7 +1233,9 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         padding: 14,
         marginBottom: 14,
+        width: '100%',
         alignItems: 'center',
+        justifyContent: 'center',
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.03,
@@ -1245,7 +1247,7 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: colors.text.main,
         textAlign: 'left',
-        alignSelf: 'flex-start',
+        alignSelf: 'center',
         marginBottom: 2,
     },
     speciesDescription: {
@@ -1279,6 +1281,8 @@ const styles = StyleSheet.create({
         width: 180,
         height: 180,
         marginBottom: 5,
+        alignSelf: 'center',
+    
 
     },
 

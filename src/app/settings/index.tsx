@@ -198,8 +198,11 @@ export default function SettingScreen() {
 
     return (
 
-        <ThemedView style={[styles.container,{ paddingBottom: insets.bottom }]}>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ThemedView style={[styles.container]}>
+            <ScrollView contentContainerStyle={[
+                styles.scrollContent, 
+                { paddingBottom: Math.max(insets.bottom, 20) } // Nutzt iOS Insets oder einen Standard-Abstand
+            ]}>
                 {/* Profil Karte */}
                 <View style={styles.profileCard}>
                     <View style={styles.profileHeader}>
