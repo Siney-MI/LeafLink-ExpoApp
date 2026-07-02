@@ -23,6 +23,7 @@ import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
+import { Icons } from '../../constants/icons';
 
 // Spiele-Buttons
 const games = [
@@ -240,11 +241,15 @@ export default function GamesScreen() {
                             contentContainerStyle={styles.listContent}
                         />
                     ) : (
-                        <View style={styles.warningContainer}>
-                            <ThemedText style={styles.warningText}>
-                                Keine Pflanzen in diesem Haushalt gefunden.
-                            </ThemedText>
-                        </View>
+                        <View style={styles.emptyContainer}>
+                                                <ThemedText>Keine Pflanze in diesem Haushalt gefunden
+                                                     </ThemedText>
+                                                <Icons.sad.Lib
+                                                    name={Icons.sad.name}
+                                                    size={40}
+                                                    color={colors.green.success300}
+                                                />
+                                            </View>
                     )}
                 </View>
 
@@ -417,6 +422,14 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         marginBottom: 16,
         width: '100%',
+    },
+
+     emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 40,
+        gap: 10,
     },
     warningText: {
         color: colors.text.secondary || 'red',

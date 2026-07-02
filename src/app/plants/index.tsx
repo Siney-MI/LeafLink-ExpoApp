@@ -527,5 +527,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 40,
+        gap: 10,
     },
 });

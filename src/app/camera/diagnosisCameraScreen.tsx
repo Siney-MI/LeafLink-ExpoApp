@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.2,
         shadowRadius: 3,
     },
-    badgeLeaf: { backgroundColor: 'rgba(254, 202, 202, 0.5)' },
+    badgeLeaf: { backgroundColor: 'rgba(239, 97, 26, 0.5)' },
     instructionText: {
         color: colors.background.white,
         fontWeight: 'bold',

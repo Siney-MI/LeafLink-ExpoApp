@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         paddingBottom: 15,
         paddingTop: 12,
-        backgroundColor: colors.background.background,
+        backgroundColor: colors.background.white,
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',       
@@ -705,8 +705,6 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background.white,
         paddingHorizontal: 12,
         paddingVertical: 6,
-        borderRadius: 12,
-        borderWidth: 1,
         borderColor: colors.green.detailA,
     },
     memberName: {
