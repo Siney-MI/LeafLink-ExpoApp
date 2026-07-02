@@ -313,14 +313,14 @@ export default function GamesScreen() {
                                     ]}
                                 >
                                     <View style={styles.gameCardBody}>
-                                        <View style={[styles.gameIconContainer, isBtnDisabled && { backgroundColor: '#d1d5db' }]}>
+                                        <View style={[styles.gameIconContainer, isBtnDisabled && { backgroundColor: colors.blue.greyBlue }]}>
                                             <Icons.leaf.Lib name={game.icon as any} size={24} color="white" />
                                         </View>
                                         <View style={styles.gameMeta}>
                                             <Text style={styles.gameButtonText}>{game.name}</Text>
                                             <Text style={styles.gameDescText}>{game.desc}</Text>
                                         </View>
-                                        <Icons.leaf.Lib name="chevron-right" size={16} color={colors.text.secondary || '#9ca3af'} />
+                                        <Icons.leaf.Lib name="chevron-right" size={16} color={colors.text.secondary} />
                                     </View>
                                 </TouchableOpacity>
                             );
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     headerSubTitle: {
         fontSize: 12,
         fontWeight: '600',
-        color: colors.text.secondary || '#888',
+        color: colors.text.secondary ,
         textTransform: 'uppercase',
         letterSpacing: 1,
     },
@@ -378,12 +378,12 @@ const styles = StyleSheet.create({
   amberBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.background.white || '#fff',
+        backgroundColor: colors.background.white,
         paddingVertical: 6,
         paddingHorizontal: 16,
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: colors.green.detailA || '#e0e0e0',
+        borderColor: colors.green.detailA,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.02,
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: 100,
         borderWidth: 1,
-        borderColor: '#f0f0f0',
+        borderColor: colors.background.white,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.03,
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
         borderRadius: 18,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#f0f0f0',
+        borderColor: colors.background.white,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.02,
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     },
     gameDescText: {
         fontSize: 12,
-        color: colors.text.secondary || '#666',
+        color: colors.text.secondary,
         marginTop: 2,
     },
     // Warnungen & Empty State
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        backgroundColor: '#f9f9f9',
+        backgroundColor: colors.background.white,
         padding: 16,
         borderRadius: 14,
     },
