@@ -68,7 +68,14 @@ export const HouseholdService = {
             owner: userId,
             members: [userId],
             rooms: rooms.filter((r) => r.trim() !== ''),
+            lockedCosmetics: {
+                'brille1_zfmaau.png': true,
+                'brille2_k04ztb.png': true,
+                'hut1_lshtfg.png': true,
+            },
+            amber: 0,
         };
+        console.log('Hier gucken:!!!' + JSON.stringify(householdData));
 
         // household in db anlegen
         await addDoc(collection(db, 'houses'), householdData);
@@ -171,5 +178,19 @@ export const HouseholdService = {
     async getCurrentHouseholdName(): Promise<string | null> {
         const household = await this.getCurrentHousehold();
         return household?.name ?? null;
+    },
+
+    async getHouseholdsByUserId(userId: string): Promise<Household[]> {
+        const querySnapshot = await getDocs(
+            query(
+                collection(db, 'houses'),
+                where('members', 'array-contains', userId),
+            ),
+        );
+
+        return querySnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+        })) as Household[];
     },
 };

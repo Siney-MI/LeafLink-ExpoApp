@@ -288,7 +288,9 @@ export default function PlantsScreen() {
             }}
         >
             {/* Header*/}
-            <View style={styles.headerWrapper}>
+            <View
+                style={[styles.headerWrapper, { paddingTop: insets.top + 10 }]}
+            >
                 <View style={styles.searchRow}>
                     <View style={styles.searchbar}>
                         <SearchBarPlants onSearchTextChange={setSearchText} />
@@ -377,7 +379,10 @@ export default function PlantsScreen() {
 
             <FlatList
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: insets.bottom + 80 }}
+                contentContainerStyle={{
+                    paddingBottom: insets.bottom + 80,
+                    flexGrow: 1,
+                }}
                 data={filteredPlants}
                 keyExtractor={(plant) => plant.id}
                 renderItem={({ item }) => (
@@ -386,7 +391,14 @@ export default function PlantsScreen() {
                     </>
                 )}
                 ListEmptyComponent={
-                    <ThemedText>Keine Pflanze gefunden </ThemedText>
+                    <View style={styles.emptyContainer}>
+                        <ThemedText>Keine Pflanze gefunden </ThemedText>
+                        <Icons.sad.Lib
+                            name={Icons.sad.name}
+                            size={40}
+                            color={colors.green.success300}
+                        />
+                    </View>
                 }
             />
 
@@ -416,7 +428,6 @@ export default function PlantsScreen() {
 const styles = StyleSheet.create({
     headerWrapper: {
         backgroundColor: colors.background.background,
-        paddingTop: 10,
         paddingBottom: 8,
     },
 
@@ -507,7 +518,14 @@ const styles = StyleSheet.create({
     },
     emptyText: {
         textAlign: 'center',
-        marginTop: 40,
+        fontSize: 15,
         color: colors.text.secondary,
+        fontWeight: '500',
+    },
+    emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 40,
     },
 });

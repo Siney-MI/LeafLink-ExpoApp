@@ -13,6 +13,8 @@ import {
 import { colors } from '../../constants/colors';
 import { Icons } from '../../constants/icons';
 import { useAuth } from '../../context/auth-context';
+import { TutorialIntroDialog } from '../ownComponents/tutorial/TutorialIntroDialog';
+import { TutorialScreen } from '../ownComponents/tutorial/TutorialScreen';
 
 export default function AuthScreen() {
     const { login, guest, signUp } = useAuth();
@@ -23,25 +25,38 @@ export default function AuthScreen() {
     const [passConfirm, setPassConfirm] = useState('');
     const [toast, setToast] = useState<string | null>(null);
     const [isRegistering, setIsRegistering] = useState(false);
-    const [showTutorialDialog, setShowTutorialDialog] = useState(false); // false für testing
+    const [showTutorialDialog, setShowTutorialDialog] = useState(false);
     const [showTutorialScreen, setShowTutorialScreen] = useState(false);
     // const [showToast, setShowToast] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
     const handleDeclineTutorial = () => {
         setShowTutorialDialog(false);
-        console.log('Tutorial abgelehnt');
+        signUp(email, pass, username)
+            .then(() => {
+                console.log('Registrierung erfolgreich!');
+            })
+            .catch((e: any) => {
+                setToast('Registrierung fehlgeschlagen.');
+                console.error('Signup Error:', e);
+            });
     };
 
     const handleCloseTutorial = () => {
         setShowTutorialScreen(false);
-        console.log('Tutorial geschlossen');
+        signUp(email, pass, username)
+            .then(() => {
+                console.log('Registrierung erfolgreich!');
+            })
+            .catch((e: any) => {
+                setToast('Registrierung fehlgeschlagen.');
+                console.error('Signup Error:', e);
+            });
     };
 
     const handleStartTutorial = () => {
         setShowTutorialDialog(false);
         setShowTutorialScreen(true);
-        console.log('Tutorial gestartet');
     };
 
     useEffect(() => {
@@ -205,14 +220,7 @@ export default function AuthScreen() {
                                     );
                                     return;
                                 }
-                                signUp(email, pass, username).catch(
-                                    (e: any) => {
-                                        setToast(
-                                            'Registrierung fehlgeschlagen.',
-                                        );
-                                        console.error('Signup Error:', e);
-                                    },
-                                );
+                                setShowTutorialDialog(true);
                             } else {
                                 login(email, pass).catch((e: any) => {
                                     setToast(
@@ -282,7 +290,7 @@ export default function AuthScreen() {
                 </View>
             )}
 
-            {/* <TutorialIntroDialog
+            <TutorialIntroDialog
                 visible={showTutorialDialog}
                 onAccept={handleStartTutorial}
                 onDecline={handleDeclineTutorial}
@@ -291,7 +299,7 @@ export default function AuthScreen() {
             <TutorialScreen
                 visible={showTutorialScreen}
                 onClose={handleCloseTutorial}
-            /> */}
+            />
         </KeyboardAvoidingView>
     );
 }
