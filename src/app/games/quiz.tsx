@@ -19,6 +19,7 @@ import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
 import { Plant } from '../../database/types/Plants';
 import { Amber } from '../../utils/renderTamagotchi';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import saveAmber from './saveAmber';
 
 type QuestionItem = DocumentData & {
@@ -50,6 +51,7 @@ export default function MillionaireScreen() {
     const plant: Plant = plantString ? JSON.parse(plantString) : null;
 
     const router = useRouter();
+    const insets = useSafeAreaInsets();
 
     useFocusEffect(
         // damit bei appstart nicht unnötig als default das quiz geladen wird
@@ -179,8 +181,23 @@ export default function MillionaireScreen() {
     };
 
     return (
-        <ThemedView style={styles.container}>
-            <Text style={styles.title}>Wer wird Millionär</Text>
+        <ThemedView style={[
+            styles.container, 
+            { 
+                paddingTop: Math.max(insets.top, 16),
+                paddingBottom: Math.max(insets.bottom + 65, 90) 
+            }
+        ]}>
+            <View style={styles.headerRow}>
+            <Text style={styles.title}>Quiz-Duell</Text>
+
+            <View style={[styles.amberBadge, { gap: 8 }]}>
+                    <Text style={styles.amberCountText}>{baerenstein}</Text>
+                    <View style={styles.amberIconWrapper}>
+                        <Amber />
+                    </View>
+                </View>
+            </View>
 
             <View style={styles.imageContainer}>
                 {/* Platzhalter oder dein Image */}
@@ -204,7 +221,7 @@ export default function MillionaireScreen() {
             {!allQuestions.length ? (
                 <Text style={styles.loadingText}>Fragen werden geladen...</Text>
             ) : (
-                <View style={styles.quizCard}>
+                <View style={[styles.quizCard]}>
                     <Text style={styles.questionCounter}>
                         Frage {currentIndex + 1} von {allQuestions.length}
                     </Text>
@@ -299,10 +316,6 @@ export default function MillionaireScreen() {
                 </View>
             </Modal>
 
-            <View style={styles.amberContainer}>
-                <Text style={styles.amberCountText}>{baerenstein}</Text>
-                <Amber />
-            </View>
         </ThemedView>
     );
 }
@@ -312,12 +325,41 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 20,
         backgroundColor: colors.background.background,
+        paddingBottom: 90,
+    },
+    headerRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 10,
     },
     title: {
         color: colors.text.main,
         fontSize: 24,
         fontWeight: '700',
-        marginBottom: 16,
+        flex: 1,
+    },
+    amberBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.background.white,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.green.lightGreen,
+        gap: 6,
+    },
+    amberCountText: {
+        color: colors.text.main,
+        fontSize: 14,
+        fontWeight: '700',
+    },
+    amberIconWrapper: {
+        width: 20,
+        height: 20,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     loadingText: {
         color: colors.text.secondary,
@@ -335,15 +377,16 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.08,
         shadowRadius: 12,
         elevation: 4,
-        position: 'absolute',
-        bottom: 20,
-        left: 20,
-        right: 20,
+        marginTop: 'auto',
         zIndex: 2,
+        alignItems: 'stretch',
+       
     },
     questionCounter: {
         color: colors.text.secondary,
         fontSize: 14,
+        textAlign: 'left',
+        width: '100%',
     },
     questionText: {
         color: colors.text.main,
@@ -393,6 +436,8 @@ const styles = StyleSheet.create({
     feedbackRow: {
         marginTop: 12,
         gap: 10,
+        flexDirection: 'column',
+        alignItems: 'flex-start',
     },
     feedbackText: {
         color: colors.text.main,
@@ -499,9 +544,5 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
-    amberCountText: {
-        color: colors.text.main,
-        fontSize: 12,
-        fontWeight: '700',
-    },
+  
 });

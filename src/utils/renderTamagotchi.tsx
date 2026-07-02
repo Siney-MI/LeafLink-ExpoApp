@@ -89,9 +89,8 @@ export const Amber = () => (
             uri: 'https://res.cloudinary.com/leaflinkbht/image/upload/v1780693723/amberAlt_jryb1g.png',
         }}
         style={{
-            width: '100%',
-            height: '100%',
-            marginLeft: -40,
+            width: 80, 
+            height: 80,
         }}
         contentFit="contain"
     />

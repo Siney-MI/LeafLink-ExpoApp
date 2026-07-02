@@ -18,6 +18,7 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Tamagotchi } from '../../components/ownComponents/tamagotchi';
 import { ThemedText } from '../../components/themed-text';
 import { ThemedView } from '../../components/themed-view';
 import { colors } from '../../constants/colors';
@@ -25,10 +26,10 @@ import { Icons } from '../../constants/icons';
 import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
 
-// Spiele-Buttons
+// Spiele-Buttons 
 const games = [
-    { id: 'quiz', name: 'Quiz', disabled: false },
-    { id: 'spaceInvaders', name: 'Space Invaders', disabled: false },
+    { id: 'quiz', name: 'Quiz-Duell', desc: 'Teste dein Pflanzenwissen', icon: 'book', disabled: false },
+    { id: 'spaceInvaders', name: 'Ant Invaders', desc: 'Beschütze die Pflanzen', icon: 'gamepad', disabled: false },
 ];
 
 export default function GamesScreen() {
@@ -46,6 +47,7 @@ export default function GamesScreen() {
     const [bernstein, setBernstein] = useState(0);
 
     const insets = useSafeAreaInsets();
+    const router = useRouter();
 
     useEffect(() => {
         setLoading(true);
@@ -101,8 +103,6 @@ export default function GamesScreen() {
         fetchBernstein();
     }, [db, currentHouseholdId]);
 
-    const router = useRouter();
-
     // Aktiven Haushalt und Pflanzen laden
     useFocusEffect(
         useCallback(() => {
@@ -149,12 +149,16 @@ export default function GamesScreen() {
                         where('householdId', '==', currentHouseholdId),
                     );
                     const plantsSnapshot = await getDocs(plantsQuery);
-                    setPlants(
-                        plantsSnapshot.docs.map((doc) => ({
-                            id: doc.id,
-                            ...doc.data(),
-                        })),
-                    );
+                    const loadedPlants = plantsSnapshot.docs.map((doc) => ({
+                        id: doc.id,
+                        ...doc.data(),
+                    }));
+                    setPlants(loadedPlants);
+                    
+                
+                    if (loadedPlants.length > 0 && !selectedPlant) {
+                        setSelectedPlant(loadedPlants[0]);
+                    }
                 } catch (error) {
                     console.error('Fehler:', error);
                     Alert.alert(
@@ -185,32 +189,35 @@ export default function GamesScreen() {
     }
 
     return (
-        <ThemedView
-            style={[styles.container]}
-        >
-          <View style={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-                {/* Header */}
+        <ThemedView style={[styles.container]}>
+            <View style={[styles.content, { paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]}>
 
-                {/* Haushalts-Anzeige (wie in der Pflanzen-Seite) */}
-                {activeHousehold ? (
-                    <View style={styles.householdCard}>
-                        <ThemedText style={styles.householdLabel}>
-                            Haushalt:
-                        </ThemedText>
-                        <View style={styles.householdDropdown}>
-                            <ThemedText style={styles.householdName}>
+                {/* Haushalts-Anzeige*/}
+                <View style={styles.headerDashboard}>
+                    <View>
+                        <Text style={styles.headerSubTitle}>Aktueller Haushalt</Text>
+                        {activeHousehold ? (
+                            <Text style={styles.headerTitle} numberOfLines={1}>
                                 {activeHousehold.name}
-                            </ThemedText>
+                            </Text>
+                        ) : (
+                            <View style={styles.warningContainer}>
+                                <ThemedText style={styles.warningText}>
+                                    Kein Haushalt ausgewählt. Bitte wähle einen Haushalt
+                                    in der Pflanzen-Seite aus!
+                                </ThemedText>
+                            </View>
+                        )}
+                    </View>
+                    
+                    {/* Bernstein-Zähler */}
+                    <View style={[styles.amberBadge, { gap: 8 }]}>
+                        <Text style={styles.amberText}>{bernstein}</Text>
+                        <View style={styles.amberIconWrapper}>
+                            <Amber />
                         </View>
                     </View>
-                ) : (
-                    <View style={styles.warningContainer}>
-                        <ThemedText style={styles.warningText}>
-                            Kein Haushalt ausgewählt. Bitte wähle einen Haushalt
-                            in der Pflanzen-Seite aus!
-                        </ThemedText>
-                    </View>
-                )}
+                </View>
 
                 {/* Pflanzen-Liste */}
                 <View style={styles.section}>
@@ -219,88 +226,112 @@ export default function GamesScreen() {
                     </ThemedText>
                     {plants.length > 0 ? (
                         <FlatList
+                            horizontal
+                            showsHorizontalScrollIndicator={false}
                             data={plants}
-                            renderItem={({ item }) => (
-                                <TouchableOpacity
-                                    onPress={() => setSelectedPlant(item)}
-                                    style={[
-                                        styles.plantCard,
-                                        selectedPlant?.id === item.id &&
-                                            styles.selectedPlantCard,
-                                    ]}
-                                >
-                                    <View style={styles.plantRow}>
-                                        <ThemedText style={styles.plantName}>
-                                            {item.Name || item.name}
-                                        </ThemedText>
-                                        {selectedPlant?.id === item.id}
-                                    </View>
-                                </TouchableOpacity>
-                            )}
                             keyExtractor={(item) => item.id}
-                            contentContainerStyle={styles.listContent}
+                            contentContainerStyle={styles.horizontalListContent}
+                            renderItem={({ item }) => {
+                                const isSelected = selectedPlant?.id === item.id;
+                                return (
+                                    <TouchableOpacity
+                                        onPress={() => setSelectedPlant(item)}
+                                        style={[
+                                            styles.plantCard,
+                                            isSelected && styles.selectedPlantCard,
+                                        ]}
+                                    >
+                                        <View>
+                                            {item.tamagotchi ? (
+                                                <View style={styles.tamagotchiWrapper}>
+                                                    <Tamagotchi plant={item} />
+                                                </View>
+                                            ) : (
+                                                // Fallback
+                                                <View style={styles.fallbackIconContainer}>
+                                                    <Icons.leaf.Lib 
+                                                        name="leaf" 
+                                                        size={22} 
+                                                        color={isSelected ? 'white' : colors.green.success300} 
+                                                    />
+                                                </View>
+                                            )}
+                                        </View>
+                                        <View style={styles.plantRow}>
+                                            <ThemedText style={[styles.plantName, isSelected && styles.selectedPlantName]}>
+                                                {item.nickName || item.Name}
+                                            </ThemedText>
+                                            {selectedPlant?.id === item.id}
+                                        </View>
+                                    </TouchableOpacity>
+                                );
+                            }}
                         />
                     ) : (
                         <View style={styles.emptyContainer}>
-                                                <ThemedText>Keine Pflanze in diesem Haushalt gefunden
-                                                     </ThemedText>
-                                                <Icons.sad.Lib
-                                                    name={Icons.sad.name}
-                                                    size={40}
-                                                    color={colors.green.success300}
-                                                />
-                                            </View>
+                            <ThemedText>Keine Pflanze in diesem Haushalt gefunden</ThemedText>
+                            <Icons.sad.Lib
+                                name={Icons.sad.name}
+                                size={40}
+                                color={colors.green.success300}
+                            />
+                        </View>
                     )}
                 </View>
 
-                {/* Spiele-Buttons (grüner Stil) */}
+                {/* Spiele-Buttons */}
                 <View style={styles.gamesContainer}>
-                    <View style={styles.gamesRow}>
-                        {games.map((game) => (
-                            <TouchableOpacity
-                                key={game.id}
-                                onPress={() => {
-                                    if (!selectedPlant) {
-                                        Alert.alert(
-                                            'Info',
-                                            'Bitte wähle zuerst eine Pflanze aus!',
-                                        );
-                                        return;
-                                    }
+                    <ThemedText style={styles.sectionTitle}>Verfügbare Spiele:</ThemedText>
+                    <View style={styles.gamesColumn}>
+                        {games.map((game) => {
+                            const isBtnDisabled = !selectedPlant || game.disabled;
+                            return (
+                                <TouchableOpacity
+                                    key={game.id}
+                                    onPress={() => {
+                                        if (!selectedPlant) {
+                                            Alert.alert(
+                                                'Info',
+                                                'Bitte wähle zuerst eine Pflanze aus!',
+                                            );
+                                            return;
+                                        }
 
-                                    router.push({
-                                        pathname: `./games/${game.id}`,
-                                        params: {
-                                            plant: JSON.stringify(
-                                                selectedPlant,
-                                            ),
-                                        },
-                                    });
-                                }}
-                                disabled={ game.disabled}
-                                style={[
-                                    styles.gameButton,
-                                    (!selectedPlant || game.disabled) &&
-                                        styles.gameButtonDisabled,
-                                ]}
-                            >
-                                <ThemedText style={styles.gameButtonText}>
-                                    {game.name}
-                                </ThemedText>
-                            </TouchableOpacity>
-                        ))}
+                                        router.push({
+                                            pathname: `./games/${game.id}`,
+                                            params: {
+                                                plant: JSON.stringify(
+                                                    selectedPlant,
+                                                ),
+                                            },
+                                        });
+                                    }}
+                                    disabled={game.disabled}
+                                    style={[
+                                        styles.gameCard,
+                                        isBtnDisabled && styles.gameCardDisabled,
+                                    ]}
+                                >
+                                    <View style={styles.gameCardBody}>
+                                        <View style={[styles.gameIconContainer, isBtnDisabled && { backgroundColor: '#d1d5db' }]}>
+                                            <Icons.leaf.Lib name={game.icon as any} size={24} color="white" />
+                                        </View>
+                                        <View style={styles.gameMeta}>
+                                            <Text style={styles.gameButtonText}>{game.name}</Text>
+                                            <Text style={styles.gameDescText}>{game.desc}</Text>
+                                        </View>
+                                        <Icons.leaf.Lib name="chevron-right" size={16} color={colors.text.secondary || '#9ca3af'} />
+                                    </View>
+                                </TouchableOpacity>
+                            );
+                        })}
                     </View>
                 </View>
-            </View>
-            <View style={styles.amberContainer}>
-                <Text style={styles.amberCountText}>{bernstein}</Text>
-                <Amber />
             </View>
         </ThemedView>
     );
 }
 
-// ========== styles ==========
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -308,7 +339,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        padding: 16,
+        paddingHorizontal: 20,
     },
     loadingContainer: {
         flex: 1,
@@ -323,129 +354,196 @@ const styles = StyleSheet.create({
         color: colors.text.main,
         textAlign: 'center',
     },
-    // --- Haushalts-Anzeige ---
-    householdCard: {
+
+    // Dashboard Header
+    headerDashboard: {
         flexDirection: 'row',
+        justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: colors.background.white,
-        padding: 12,
-        borderRadius: 8,
-        marginBottom: 16,
-        borderWidth: 1,
-        borderColor: '#e0e0e0',
+        marginVertical: 16,
     },
-    householdLabel: {
-        fontSize: 16,
+    headerSubTitle: {
+        fontSize: 12,
         fontWeight: '600',
-        color: colors.text.main,
-        marginRight: 8,
+        color: colors.text.secondary || '#888',
+        textTransform: 'uppercase',
+        letterSpacing: 1,
     },
-    householdDropdown: {
-        flex: 1,
-        padding: 8,
-        backgroundColor: colors.background.white,
-        borderRadius: 6,
-    },
-    householdName: {
+    headerTitle: {
+        fontSize: 24,
         fontWeight: 'bold',
         color: colors.text.main,
+        marginTop: 2,
     },
-    // --- Pflanzen-Liste ---
+  amberBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.background.white || '#fff',
+        paddingVertical: 6,
+        paddingHorizontal: 16,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: colors.green.detailA || '#e0e0e0',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.02,
+        shadowRadius: 2,
+        elevation: 1,
+        minWidth: 70,
+    },
+    amberText: {
+       fontSize: 16,
+        fontWeight: '700',
+        color: colors.text.main,
+        includeFontPadding: false,
+    },
+    amberIconWrapper: {
+        width: 24,      
+        height: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+
+    //Pflanzen-Liste
     section: {
-        flex: 1,
+        marginBottom: 20,
     },
     sectionTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        marginBottom: 8,
+        fontSize: 15,
+        fontWeight: '700',
+        marginBottom: 12,
         color: colors.text.main,
+        letterSpacing: 0.2,
+    },
+    horizontalListContent: {
+        paddingVertical: 4,
+        gap: 12,
     },
     plantCard: {
         backgroundColor: 'white',
-        padding: 16,
-        borderRadius: 8,
-        marginVertical: 4,
+        borderRadius: 16,
+        padding: 14,
+        alignItems: 'center',
+        width: 100,
         borderWidth: 1,
-        borderColor: '#e0e0e0',
+        borderColor: '#f0f0f0',
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.03,
+        shadowRadius: 4,
         elevation: 2,
     },
+    
+
+    tamagotchiWrapper: {
+        width: 140,
+        height: 55, 
+        transform: [
+            { scale: 0.35 },
+            { translateY: -25 } 
+        ],
+        marginBottom: 14, 
+        justifyContent: 'center',
+        alignItems: 'center',
+        alignSelf: 'center',
+    },
+    fallbackIconContainer: {
+        height: 55,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 14,
+    },
     selectedPlantCard: {
-        backgroundColor: colors.background.background,
+        backgroundColor: colors.green.success300,
         borderColor: colors.green.success300,
     },
+  
     plantRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
+        width: '100%',
     },
     plantName: {
-        fontSize: 16,
+        fontSize: 13,
+        fontWeight: '600',
         color: colors.text.main,
+        textAlign: 'center',
     },
-    chevron: {
-        color: colors.green.success300,
-        fontSize: 18,
+    selectedPlantName: {
+        color: 'white',
     },
     listContent: {
         paddingBottom: 20,
     },
-    // --- Spiele-Buttons ---
+    // Spiele-Buttons
     gamesContainer: {
-        marginTop: 'auto',
-    },
-    gamesRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-    },
-    gameButton: {
-        backgroundColor: colors.green.success300,
-        paddingHorizontal: 24,
-        paddingVertical: 12,
-        borderRadius: 8,
-        minWidth: 120,
-    },
-    gameButtonDisabled: {
-        backgroundColor: '#9ca3af',
-    },
-    gameButtonText: {
-        color: 'white',
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    // --- Warnungen ---
-    warningContainer: {
-        alignItems: 'flex-start',
-        marginBottom: 16,
-        width: '100%',
-    },
-
-     emptyContainer: {
         flex: 1,
+        marginTop: 10,
+    },
+    gamesColumn: {
+        flexDirection: 'column',
+        gap: 12,
+    },
+    gameCard: {
+        backgroundColor: 'white',
+        borderRadius: 18,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: '#f0f0f0',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.02,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    gameCardDisabled: {
+        opacity: 0.55,
+    },
+    gameCardBody: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    gameIconContainer: {
+        width: 46,
+        height: 46,
+        borderRadius: 14,
+        backgroundColor: colors.green.success300,
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: 40,
-        gap: 10,
+        marginRight: 14,
     },
-    warningText: {
-        color: colors.text.secondary || 'red',
+    gameMeta: {
+        flex: 1,
+    },
+    gameButtonText: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: colors.text.main,
         textAlign: 'left',
     },
-    amberContainer: {
-        position: 'absolute',
-        bottom: 150,
-        right: -60,
-        width: 150,
-        height: 150,
+    gameDescText: {
+        fontSize: 12,
+        color: colors.text.secondary || '#666',
+        marginTop: 2,
+    },
+    // Warnungen & Empty State
+    warningContainer: {
+        backgroundColor: '#fff3cd',
+        padding: 10,
+        borderRadius: 10,
+        marginTop: 4,
+    },
+    emptyContainer: {
         flexDirection: 'row',
         alignItems: 'center',
+        gap: 10,
+        backgroundColor: '#f9f9f9',
+        padding: 16,
+        borderRadius: 14,
     },
-    amberCountText: {
-        color: colors.text.main,
-        fontSize: 12,
-        fontWeight: '700',
+    warningText: {
+        color: '#856404',
+        fontSize: 13,
     },
 });

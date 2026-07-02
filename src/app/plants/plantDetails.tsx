@@ -1088,7 +1088,7 @@ export default function PlantScreen() {
                     <Icons.apple.Lib
                         name={Icons.apple.name}
                         size={20}
-                        color={colors.error.red}
+                        color={colors.green.success700}
                     />
                     <Text>Gedüngt</Text>
                     <Text style={{ fontSize: 15 }}>
