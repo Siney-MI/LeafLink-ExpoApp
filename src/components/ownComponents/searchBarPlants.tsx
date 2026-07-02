@@ -33,7 +33,7 @@ export default function SearchBarPlants({
                 />
             </InputSlot>
             <InputField
-                placeholder="Find your plant..."
+                placeholder="Finde deine Pflanze..."
                 value={searchInput}
                 onChangeText={handleChange}
             />

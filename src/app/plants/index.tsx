@@ -289,7 +289,7 @@ export default function PlantsScreen() {
         >
             {/* Header*/}
             <View
-                style={[styles.headerWrapper, { paddingTop: insets.top + 10 }]}
+                style={[styles.headerWrapper, { paddingTop: 8 }]}
             >
                 <View style={styles.searchRow}>
                     <View style={styles.searchbar}>
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 16,
-        marginTop: 12,
+        marginTop: 0,
         marginBottom: 8,
     },
     searchbar: {

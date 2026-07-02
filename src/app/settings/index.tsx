@@ -21,10 +21,13 @@ import {
     where,
     getFirestore,
 } from '@react-native-firebase/firestore';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const db = getFirestore();
 
 export default function SettingScreen() {
+
+    const insets = useSafeAreaInsets();
     const { user, logout } = useAuth();
     const [showHouseholds, setShowHouseholds] = useState(false);
     const [showHouseholdModal, setShowHouseholdModal] = useState(false);
@@ -194,7 +197,8 @@ export default function SettingScreen() {
     );
 
     return (
-        <ThemedView style={styles.container}>
+
+        <ThemedView style={[styles.container,{ paddingBottom: insets.bottom }]}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 {/* Profil Karte */}
                 <View style={styles.profileCard}>
@@ -511,13 +515,14 @@ const styles = StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 65,
+        justifyContent: 'space-between',
     },
     userName: {
         fontSize: 20,
         fontWeight: 'bold',
         color: colors.text.main,
-        textAlign: 'left',
+        flex: 1,
+        marginRight: 10,
     },
     editButton: {
         backgroundColor: colors.background.background,
@@ -529,8 +534,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        marginTop: 8,
-        alignSelf: 'flex-start',
         elevation: 2,
         shadowColor: colors.green.success300,
         shadowOpacity: 0.1,

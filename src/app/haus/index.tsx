@@ -201,7 +201,7 @@ export default function HausScreen() {
     }
 
     return (
-        <View style={[styles.container, { paddingTop: insets.top + 10 }]}>
+        <View style={[styles.container, { paddingTop: insets.top}]}>
             <View style={styles.header}>
                 <ThemedText type="title" style={styles.greeting}>
                     Hallo {username}

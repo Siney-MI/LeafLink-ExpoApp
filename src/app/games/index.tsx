@@ -185,7 +185,7 @@ export default function GamesScreen() {
 
     return (
         <ThemedView
-            style={[styles.container, { marginBottom: insets.bottom + 5 }]}
+            style={[styles.container, { paddingBottom: insets.bottom + 10 }]}
         >
             <View style={styles.content}>
                 {/* Header */}
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     },
     amberContainer: {
         position: 'absolute',
-        bottom: 20,
+        bottom: 150,
         right: -60,
         width: 150,
         height: 150,
