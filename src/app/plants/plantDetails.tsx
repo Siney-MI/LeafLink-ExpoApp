@@ -1016,7 +1016,7 @@ export default function PlantScreen() {
                 </View>
             ) : (detailTab === 'disease' &&
                 <View style={styles.speciesInfoContainer}>
-                    <Heading>{plant.nickName} ist Gesund</Heading>
+                    <Heading style={styles.speciesHeading}>{plant.nickName} ist gesund!</Heading>
 
                     <Image
                         source={require('@/assets/images/ani/Flocke.gif')}
@@ -1190,7 +1190,7 @@ const styles = StyleSheet.create({
     // Tabs
     tabsContainer: {
         flexDirection: 'row',
-        backgroundColor: '#F2F4F5',
+        backgroundColor: colors.green.detailA,
         borderRadius: 14,
         padding: 4,
         marginVertical: 16,
@@ -1222,8 +1222,9 @@ const styles = StyleSheet.create({
     speciesInfoContainer: {
         backgroundColor: colors.background.white,
         borderRadius: 20,
-        padding: 16,
+        padding: 14,
         marginBottom: 14,
+        alignItems: 'center',
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.03,
@@ -1234,7 +1235,7 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         color: colors.text.main,
-        marginBottom: 8,
+        textAlign: 'center',
     },
     speciesDescription: {
         fontSize: 14,
@@ -1263,9 +1264,9 @@ const styles = StyleSheet.create({
     },
 
     tamagotchiImage: {
-        width: 150,
-        height: 150,
-        borderWidth: 2,
+        width: 180,
+        height: 180,
+        marginBottom: 5,
 
     },
 
@@ -1370,17 +1371,27 @@ const styles = StyleSheet.create({
     },
     scanBtn: {
         backgroundColor: colors.error.error100,
-        padding: 18,
-        borderRadius: 15,
+        padding: 16,
+        borderRadius: 14,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
+        width: '100%',
+        borderWidth: 1,
+        borderColor: colors.error.error50,
+        shadowColor: colors.black.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.02,
+        shadowRadius: 4,
+        elevation: 1,
+    
+     
     },
     scanBtnText: {
-        color: colors.text.secondary,
-        fontWeight: 'bold',
-        fontSize: 16,
+        color: colors.text.main,
+        fontWeight: '600',
+        fontSize: 15,
     },
     saveBtn: {
         backgroundColor: colors.green.success700,
