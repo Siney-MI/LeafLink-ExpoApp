@@ -923,12 +923,21 @@ export default function PlantScreen() {
                     <Text style={styles.speciesDescription}>
                         {knownPlant.common_species_information}
                     </Text>
+
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Pflege-Level</Text>
+                        <View style={styles.valueWithIconRow}>
+                        <Icons.star.Lib
+                            name={Icons.star.name}
+                            size={18}
+                            color={colors.orange.yellow}
+                        />
                         <Text style={styles.infoValue}>
-                            {knownPlant.care_level}
+                            {knownPlant.care_level} / 5
                         </Text>
                     </View>
+                    </View>
+
                     <View style={styles.infoRow}>
                         <Text style={styles.infoLabel}>Raumposition</Text>
                         <Text style={styles.infoValue}>
@@ -1068,7 +1077,7 @@ export default function PlantScreen() {
                     <Icons.droplet.Lib
                         name={Icons.droplet.name}
                         size={20}
-                        color={colors.text.main}
+                        color={colors.blue.blue}
                     />
                     <Text>Gegossen</Text>
                     <Text style={{ fontSize: 15 }}>
@@ -1079,7 +1088,7 @@ export default function PlantScreen() {
                     <Icons.apple.Lib
                         name={Icons.apple.name}
                         size={20}
-                        color={colors.text.main}
+                        color={colors.error.red}
                     />
                     <Text>Gedüngt</Text>
                     <Text style={{ fontSize: 15 }}>
@@ -1090,7 +1099,7 @@ export default function PlantScreen() {
                     <Icons.pot.Lib
                         name={Icons.pot.name}
                         size={20}
-                        color={colors.text.main}
+                        color={colors.error.brown}
                     />
                     <Text>Umgetopft</Text>
                     <Text style={{ fontSize: 15 }}>
@@ -1235,7 +1244,9 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: 'bold',
         color: colors.text.main,
-        textAlign: 'center',
+        textAlign: 'left',
+        alignSelf: 'flex-start',
+        marginBottom: 2,
     },
     speciesDescription: {
         fontSize: 14,
@@ -1249,6 +1260,7 @@ const styles = StyleSheet.create({
         paddingVertical: 8,
         borderTopWidth: 1,
         borderTopColor: '#F2F4F5',
+        width: '100%',
     },
     infoLabel: {
         fontSize: 12,
@@ -1276,6 +1288,8 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         padding: 16,
         marginBottom: 14,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
         shadowColor: colors.black.black,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.03,
@@ -1471,5 +1485,12 @@ const styles = StyleSheet.create({
         fontSize: 15,
         fontWeight: '600',
         color: colors.text.main,
+    },
+
+valueWithIconRow: {
+        flexDirection: 'row',
+        alignItems: 'center', 
+        gap: 6,
+        marginTop: 2, 
     },
 });
