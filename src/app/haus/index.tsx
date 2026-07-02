@@ -4,7 +4,7 @@ import {
     getDocs,
     getFirestore,
 } from '@react-native-firebase/firestore';
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
     Image,
@@ -112,62 +112,55 @@ export default function HausScreen() {
         checkHouseholdStatus();
     }, [user]);
 
-    useEffect(() => {
-        let unsubscribe: () => void;
+    useFocusEffect(
+        React.useCallback(() => {
+            let unsubscribe: () => void;
 
-        const loadPlants = async () => {
-            const currentHouseholdId =
-                await HouseholdService.getCurrentHouseholdId();
+            const loadPlants = async () => {
+                const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
 
-            if (currentHouseholdId) {
-                unsubscribe = PlantService.observePlantsForHousehold(
-                    currentHouseholdId,
+                if (currentHouseholdId) {
+                    unsubscribe = PlantService.observePlantsForHousehold(
+                        currentHouseholdId,
+                        (fetchedPlants) => {
+                            setPlants(fetchedPlants);
 
-                    (fetchedPlants) => {
-                        setPlants(fetchedPlants);
+                            const urgent = fetchedPlants.filter((p) => {
+                                const daysSinceWatered = calculateLastWatered(p);
+                                const daysSinceFertilised = calculateLastFertilised(p);
+                                const daysSinceRepotted = calculateLastRepotted(p);
 
-                        const urgent = fetchedPlants.filter((p) => {
-                            // Vergangene Tage
-                            const daysSinceWatered = calculateLastWatered(p);
-                            const daysSinceFertilised =
-                                calculateLastFertilised(p);
-                            const daysSinceRepotted = calculateLastRepotted(p);
+                                const needsWater = p.Days_until_watering - daysSinceWatered <= 0;
+                                const needsFertilizer = p.Days_until_fertilising - daysSinceFertilised <= 0;
+                                const needsRepotting = p.Days_until_repotting - daysSinceRepotted <= 0;
 
-                            // Braucht sie Pflege?
-                            //z.b. 7 - 14 = -7, -7 < 9 also needswater ist true :)
-                            const needsWater =
-                                p.Days_until_watering - daysSinceWatered <= 0;
-                            const needsFertilizer =
-                                p.Days_until_fertilising -
-                                daysSinceFertilised <=
-                                0;
-                            const needsRepotting =
-                                p.Days_until_repotting - daysSinceRepotted <= 0;
+                                return needsWater || needsFertilizer || needsRepotting;
+                            });
 
-                            return (
-                                needsWater || needsFertilizer || needsRepotting
-                            );
-                        });
+                            const sickPlants = fetchedPlants.filter((p) => p.disease);
 
-                        const sickPlants = fetchedPlants.filter((p) => {
-                            return p.disease
-                        })
+                            setUrgentPlants(urgent);
+                            setSickPlants(sickPlants);
+                        },
+                    );
+                } else {
+                    // Falls gar kein Haushalt gesetzt ist, States zurücksetzen
+                    setPlants([]);
+                    setUrgentPlants([]);
+                    setSickPlants([]);
+                }
+            };
 
-                        setUrgentPlants(urgent);
-                        setSickPlants(sickPlants)
-                    },
-                );
-            }
-        };
+            loadPlants();
 
-        loadPlants();
-
-        return () => {
-            if (unsubscribe) {
-                unsubscribe();
-            }
-        };
-    }, []);
+            // Wird automatisch ausgeführt, sobald der User den Tab verlässt
+            return () => {
+                if (unsubscribe) {
+                    unsubscribe();
+                }
+            };
+        }, [])
+    );
 
     const getOverdueText = (days: number) => {
         return days === 0 ? 'Heute fällig' : `${days} Tage überfällig`;
