@@ -206,7 +206,7 @@ export default function SettingScreen() {
                         <View style={styles.avatarCircle}>
                             <Icons.leaf.Lib
                                 name={Icons.leaf.name}
-                                size={40}
+                                size={30}
                                 color={colors.green.success700}
                             />
                         </View>
@@ -501,9 +501,9 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     avatarCircle: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
+        width: 60,
+        height: 60,
+        borderRadius: 30,
         backgroundColor: colors.background.background,
         justifyContent: 'center',
         alignItems: 'center',
@@ -526,8 +526,7 @@ const styles = StyleSheet.create({
     },
     editButton: {
         backgroundColor: colors.background.background,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
+        padding: 10,
         borderRadius: 15,
         borderColor: colors.green.detailA,
         borderWidth: 1,
@@ -678,8 +677,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        padding: 15,
+        padding: 16,
     },
+   
     householdActions: {
         flexDirection: 'row',
         alignItems: 'center',

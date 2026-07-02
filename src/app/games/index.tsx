@@ -414,12 +414,13 @@ const styles = StyleSheet.create({
     },
     // --- Warnungen ---
     warningContainer: {
-        alignItems: 'center',
+        alignItems: 'flex-start',
         marginBottom: 16,
+        width: '100%',
     },
     warningText: {
-        color: colors.text.blueGray || 'red',
-        textAlign: 'center',
+        color: colors.text.secondary || 'red',
+        textAlign: 'left',
     },
     amberContainer: {
         position: 'absolute',
