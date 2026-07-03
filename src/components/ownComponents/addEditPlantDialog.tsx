@@ -812,7 +812,7 @@ export default function AddEditPlantDialog({
                                 onPress={handleSave}
                             >
                                 <Text style={styles.saveBtnText}>
-                                    Leafling bearbeiten ➔
+                                    {inputNickName ? inputNickName : "Deine Pflanze"} bearbeiten ➔
                                 </Text>
                             </Pressable>
                         </Link>
