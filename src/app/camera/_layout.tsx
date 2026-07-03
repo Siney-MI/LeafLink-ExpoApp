@@ -31,7 +31,7 @@ export default function CameraLayout() {
                         headerBackButtonDisplayMode: 'minimal',
                     }}
 
-                //für jeden screen seperaten titel
+                    //für jeden screen seperaten titel
                 >
                     <Stack.Screen
                         name="index"

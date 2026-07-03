@@ -26,10 +26,22 @@ import { Icons } from '../../constants/icons';
 import { HouseholdService } from '../../services/households/householdService';
 import { Amber } from '../../utils/renderTamagotchi';
 
-// Spiele-Buttons 
+// Spiele-Buttons
 const games = [
-    { id: 'quiz', name: 'Quiz-Duell', desc: 'Teste dein Pflanzenwissen', icon: 'book', disabled: false },
-    { id: 'spaceInvaders', name: 'Ant Invaders', desc: 'Beschütze die Pflanzen', icon: 'gamepad', disabled: false },
+    {
+        id: 'quiz',
+        name: 'Quiz-Duell',
+        desc: 'Teste dein Pflanzenwissen',
+        icon: 'book',
+        disabled: false,
+    },
+    {
+        id: 'spaceInvaders',
+        name: 'Ant Invaders',
+        desc: 'Beschütze die Pflanzen',
+        icon: 'gamepad',
+        disabled: false,
+    },
 ];
 
 export default function GamesScreen() {
@@ -154,8 +166,7 @@ export default function GamesScreen() {
                         ...doc.data(),
                     }));
                     setPlants(loadedPlants);
-                    
-                
+
                     if (loadedPlants.length > 0 && !selectedPlant) {
                         setSelectedPlant(loadedPlants[0]);
                     }
@@ -190,12 +201,21 @@ export default function GamesScreen() {
 
     return (
         <ThemedView style={[styles.container]}>
-            <View style={[styles.content, { paddingTop: Math.max(insets.top, 16), paddingBottom: Math.max(insets.bottom, 16) }]}>
-
+            <View
+                style={[
+                    styles.content,
+                    {
+                        paddingTop: Math.max(insets.top, 16),
+                        paddingBottom: Math.max(insets.bottom, 16),
+                    },
+                ]}
+            >
                 {/* Haushalts-Anzeige*/}
                 <View style={styles.headerDashboard}>
                     <View>
-                        <Text style={styles.headerSubTitle}>Aktueller Haushalt</Text>
+                        <Text style={styles.headerSubTitle}>
+                            Aktueller Haushalt
+                        </Text>
                         {activeHousehold ? (
                             <Text style={styles.headerTitle} numberOfLines={1}>
                                 {activeHousehold.name}
@@ -203,13 +223,13 @@ export default function GamesScreen() {
                         ) : (
                             <View style={styles.warningContainer}>
                                 <ThemedText style={styles.warningText}>
-                                    Kein Haushalt ausgewählt. Bitte wähle einen Haushalt
-                                    in der Pflanzen-Seite aus!
+                                    Kein Haushalt ausgewählt. Bitte wähle einen
+                                    Haushalt in der Pflanzen-Seite aus!
                                 </ThemedText>
                             </View>
                         )}
                     </View>
-                    
+
                     {/* Bernstein-Zähler */}
                     <View style={[styles.amberBadge, { gap: 8 }]}>
                         <Text style={styles.amberText}>{bernstein}</Text>
@@ -232,33 +252,54 @@ export default function GamesScreen() {
                             keyExtractor={(item) => item.id}
                             contentContainerStyle={styles.horizontalListContent}
                             renderItem={({ item }) => {
-                                const isSelected = selectedPlant?.id === item.id;
+                                const isSelected =
+                                    selectedPlant?.id === item.id;
                                 return (
                                     <TouchableOpacity
                                         onPress={() => setSelectedPlant(item)}
                                         style={[
                                             styles.plantCard,
-                                            isSelected && styles.selectedPlantCard,
+                                            isSelected &&
+                                                styles.selectedPlantCard,
                                         ]}
                                     >
                                         <View>
                                             {item.tamagotchi ? (
-                                                <View style={styles.tamagotchiWrapper}>
+                                                <View
+                                                    style={
+                                                        styles.tamagotchiWrapper
+                                                    }
+                                                >
                                                     <Tamagotchi plant={item} />
                                                 </View>
                                             ) : (
                                                 // Fallback
-                                                <View style={styles.fallbackIconContainer}>
-                                                    <Icons.leaf.Lib 
-                                                        name="leaf" 
-                                                        size={22} 
-                                                        color={isSelected ? 'white' : colors.green.success300} 
+                                                <View
+                                                    style={
+                                                        styles.fallbackIconContainer
+                                                    }
+                                                >
+                                                    <Icons.leaf.Lib
+                                                        name="leaf"
+                                                        size={22}
+                                                        color={
+                                                            isSelected
+                                                                ? 'white'
+                                                                : colors.green
+                                                                      .success300
+                                                        }
                                                     />
                                                 </View>
                                             )}
                                         </View>
                                         <View style={styles.plantRow}>
-                                            <ThemedText style={[styles.plantName, isSelected && styles.selectedPlantName]}>
+                                            <ThemedText
+                                                style={[
+                                                    styles.plantName,
+                                                    isSelected &&
+                                                        styles.selectedPlantName,
+                                                ]}
+                                            >
                                                 {item.nickName || item.Name}
                                             </ThemedText>
                                             {selectedPlant?.id === item.id}
@@ -269,7 +310,9 @@ export default function GamesScreen() {
                         />
                     ) : (
                         <View style={styles.emptyContainer}>
-                            <ThemedText>Keine Pflanze in diesem Haushalt gefunden</ThemedText>
+                            <ThemedText>
+                                Keine Pflanze in diesem Haushalt gefunden
+                            </ThemedText>
                             <Icons.sad.Lib
                                 name={Icons.sad.name}
                                 size={40}
@@ -281,10 +324,13 @@ export default function GamesScreen() {
 
                 {/* Spiele-Buttons */}
                 <View style={styles.gamesContainer}>
-                    <ThemedText style={styles.sectionTitle}>Verfügbare Spiele:</ThemedText>
+                    <ThemedText style={styles.sectionTitle}>
+                        Verfügbare Spiele:
+                    </ThemedText>
                     <View style={styles.gamesColumn}>
                         {games.map((game) => {
-                            const isBtnDisabled = !selectedPlant || game.disabled;
+                            const isBtnDisabled =
+                                !selectedPlant || game.disabled;
                             return (
                                 <TouchableOpacity
                                     key={game.id}
@@ -309,18 +355,39 @@ export default function GamesScreen() {
                                     disabled={game.disabled}
                                     style={[
                                         styles.gameCard,
-                                        isBtnDisabled && styles.gameCardDisabled,
+                                        isBtnDisabled &&
+                                            styles.gameCardDisabled,
                                     ]}
                                 >
                                     <View style={styles.gameCardBody}>
-                                        <View style={[styles.gameIconContainer, isBtnDisabled && { backgroundColor: colors.blue.greyBlue }]}>
-                                            <Icons.leaf.Lib name={game.icon as any} size={24} color="white" />
+                                        <View
+                                            style={[
+                                                styles.gameIconContainer,
+                                                isBtnDisabled && {
+                                                    backgroundColor:
+                                                        colors.blue.greyBlue,
+                                                },
+                                            ]}
+                                        >
+                                            <Icons.leaf.Lib
+                                                name={game.icon as any}
+                                                size={24}
+                                                color="white"
+                                            />
                                         </View>
                                         <View style={styles.gameMeta}>
-                                            <Text style={styles.gameButtonText}>{game.name}</Text>
-                                            <Text style={styles.gameDescText}>{game.desc}</Text>
+                                            <Text style={styles.gameButtonText}>
+                                                {game.name}
+                                            </Text>
+                                            <Text style={styles.gameDescText}>
+                                                {game.desc}
+                                            </Text>
                                         </View>
-                                        <Icons.leaf.Lib name="chevron-right" size={16} color={colors.text.secondary} />
+                                        <Icons.leaf.Lib
+                                            name="chevron-right"
+                                            size={16}
+                                            color={colors.text.secondary}
+                                        />
                                     </View>
                                 </TouchableOpacity>
                             );
@@ -365,7 +432,7 @@ const styles = StyleSheet.create({
     headerSubTitle: {
         fontSize: 12,
         fontWeight: '600',
-        color: colors.text.secondary ,
+        color: colors.text.secondary,
         textTransform: 'uppercase',
         letterSpacing: 1,
     },
@@ -375,7 +442,7 @@ const styles = StyleSheet.create({
         color: colors.text.main,
         marginTop: 2,
     },
-  amberBadge: {
+    amberBadge: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.background.white,
@@ -392,13 +459,13 @@ const styles = StyleSheet.create({
         minWidth: 70,
     },
     amberText: {
-       fontSize: 16,
+        fontSize: 16,
         fontWeight: '700',
         color: colors.text.main,
         includeFontPadding: false,
     },
     amberIconWrapper: {
-        width: 24,      
+        width: 24,
         height: 24,
         justifyContent: 'center',
         alignItems: 'center',
@@ -433,16 +500,12 @@ const styles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 2,
     },
-    
 
     tamagotchiWrapper: {
         width: 140,
-        height: 55, 
-        transform: [
-            { scale: 0.35 },
-            { translateY: -25 } 
-        ],
-        marginBottom: 14, 
+        height: 55,
+        transform: [{ scale: 0.35 }, { translateY: -25 }],
+        marginBottom: 14,
         justifyContent: 'center',
         alignItems: 'center',
         alignSelf: 'center',
@@ -457,7 +520,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.green.success300,
         borderColor: colors.green.success300,
     },
-  
+
     plantRow: {
         flexDirection: 'row',
         alignItems: 'center',

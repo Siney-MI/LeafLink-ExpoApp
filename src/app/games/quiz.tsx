@@ -166,6 +166,7 @@ export default function MillionaireScreen() {
     };
 
     const handleExit = () => {
+        saveAmber(baerenstein);
         router.back();
     };
 
@@ -181,17 +182,19 @@ export default function MillionaireScreen() {
     };
 
     return (
-        <ThemedView style={[
-            styles.container, 
-            { 
-                paddingTop: Math.max(insets.top, 16),
-                paddingBottom: Math.max(insets.bottom + 65, 90) 
-            }
-        ]}>
+        <ThemedView
+            style={[
+                styles.container,
+                {
+                    paddingTop: Math.max(insets.top, 16),
+                    paddingBottom: Math.max(insets.bottom + 65, 90),
+                },
+            ]}
+        >
             <View style={styles.headerRow}>
-            <Text style={styles.title}>Quiz-Duell</Text>
+                <Text style={styles.title}>Quiz-Duell</Text>
 
-            <View style={[styles.amberBadge, { gap: 8 }]}>
+                <View style={[styles.amberBadge, { gap: 8 }]}>
                     <Text style={styles.amberCountText}>{baerenstein}</Text>
                     <View style={styles.amberIconWrapper}>
                         <Amber />
@@ -299,11 +302,10 @@ export default function MillionaireScreen() {
                             {allQuestions.length} Fragen richtig beantwortet.
                         </Text>
 
-                        {!gameOver && (
-                            <Text style={styles.modalText}>
-                                Du hast {baerenstein} Bernstein gesammelt!
-                            </Text>
-                        )}
+                        <Text style={styles.modalText}>
+                            Du hast {baerenstein} Bernstein gesammelt!
+                        </Text>
+
                         <Pressable
                             style={styles.modalButton}
                             onPress={gameOver ? handleExit : handleFinish}
@@ -315,7 +317,6 @@ export default function MillionaireScreen() {
                     </View>
                 </View>
             </Modal>
-
         </ThemedView>
     );
 }
@@ -380,7 +381,6 @@ const styles = StyleSheet.create({
         marginTop: 'auto',
         zIndex: 2,
         alignItems: 'stretch',
-       
     },
     questionCounter: {
         color: colors.text.secondary,
@@ -432,6 +432,7 @@ const styles = StyleSheet.create({
     },
     optionTextSelected: {
         color: colors.background.white,
+        textAlign: 'center',
     },
     feedbackRow: {
         marginTop: 12,
@@ -544,5 +545,4 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
     },
-  
 });

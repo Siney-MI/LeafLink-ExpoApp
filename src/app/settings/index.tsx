@@ -26,7 +26,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const db = getFirestore();
 
 export default function SettingScreen() {
-
     const insets = useSafeAreaInsets();
     const { user, logout } = useAuth();
     const [showHouseholds, setShowHouseholds] = useState(false);
@@ -197,12 +196,13 @@ export default function SettingScreen() {
     );
 
     return (
-
         <ThemedView style={[styles.container]}>
-            <ScrollView contentContainerStyle={[
-                styles.scrollContent, 
-                { paddingBottom: Math.max(insets.bottom, 20) } // Nutzt iOS Insets oder einen Standard-Abstand
-            ]}>
+            <ScrollView
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    { paddingBottom: Math.max(insets.bottom, 20) }, // Nutzt iOS Insets oder einen Standard-Abstand
+                ]}
+            >
                 {/* Profil Karte */}
                 <View style={styles.profileCard}>
                     <View style={styles.profileHeader}>
@@ -356,11 +356,16 @@ export default function SettingScreen() {
                                         </ThemedText>
                                     </View>
                                     <View style={styles.householdActions}>
-                                 <ThemedText style={styles.householdMembersText}>
-                                {household.members?.length || 0}{' '}
-                                {(household.members?.length || 0) === 1 ? 'Mitglied' : 'Mitglieder'}
-                                </ThemedText>
-                                    <Icons.droplet.Lib
+                                        <ThemedText
+                                            style={styles.householdMembersText}
+                                        >
+                                            {household.members?.length || 0}{' '}
+                                            {(household.members?.length ||
+                                                0) === 1
+                                                ? 'Mitglied'
+                                                : 'Mitglieder'}
+                                        </ThemedText>
+                                        <Icons.droplet.Lib
                                             name={
                                                 expandedHouseholdId ===
                                                 household.household_id
@@ -682,7 +687,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 16,
     },
-   
+
     householdActions: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -692,17 +697,17 @@ const styles = StyleSheet.create({
         fontSize: 14,
         color: colors.text.secondary,
     },
-   membersList: {
+    membersList: {
         paddingHorizontal: 15,
         paddingBottom: 15,
         paddingTop: 12,
         backgroundColor: colors.background.white,
         flexDirection: 'row',
         flexWrap: 'wrap',
-        alignItems: 'center',       
+        alignItems: 'center',
         justifyContent: 'flex-start',
         gap: 8,
-        width: '100%', 
+        width: '100%',
     },
     memberItem: {
         backgroundColor: colors.background.white,

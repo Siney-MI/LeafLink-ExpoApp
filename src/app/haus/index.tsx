@@ -117,7 +117,8 @@ export default function HausScreen() {
             let unsubscribe: () => void;
 
             const loadPlants = async () => {
-                const currentHouseholdId = await HouseholdService.getCurrentHouseholdId();
+                const currentHouseholdId =
+                    await HouseholdService.getCurrentHouseholdId();
 
                 if (currentHouseholdId) {
                     unsubscribe = PlantService.observePlantsForHousehold(
@@ -126,18 +127,35 @@ export default function HausScreen() {
                             setPlants(fetchedPlants);
 
                             const urgent = fetchedPlants.filter((p) => {
-                                const daysSinceWatered = calculateLastWatered(p);
-                                const daysSinceFertilised = calculateLastFertilised(p);
-                                const daysSinceRepotted = calculateLastRepotted(p);
+                                const daysSinceWatered =
+                                    calculateLastWatered(p);
+                                const daysSinceFertilised =
+                                    calculateLastFertilised(p);
+                                const daysSinceRepotted =
+                                    calculateLastRepotted(p);
 
-                                const needsWater = p.Days_until_watering - daysSinceWatered <= 0;
-                                const needsFertilizer = p.Days_until_fertilising - daysSinceFertilised <= 0;
-                                const needsRepotting = p.Days_until_repotting - daysSinceRepotted <= 0;
+                                const needsWater =
+                                    p.Days_until_watering - daysSinceWatered <=
+                                    0;
+                                const needsFertilizer =
+                                    p.Days_until_fertilising -
+                                        daysSinceFertilised <=
+                                    0;
+                                const needsRepotting =
+                                    p.Days_until_repotting -
+                                        daysSinceRepotted <=
+                                    0;
 
-                                return needsWater || needsFertilizer || needsRepotting;
+                                return (
+                                    needsWater ||
+                                    needsFertilizer ||
+                                    needsRepotting
+                                );
                             });
 
-                            const sickPlants = fetchedPlants.filter((p) => p.disease);
+                            const sickPlants = fetchedPlants.filter(
+                                (p) => p.disease,
+                            );
 
                             setUrgentPlants(urgent);
                             setSickPlants(sickPlants);
@@ -159,7 +177,7 @@ export default function HausScreen() {
                     unsubscribe();
                 }
             };
-        }, [])
+        }, []),
     );
 
     const getOverdueText = (days: number) => {
@@ -194,7 +212,7 @@ export default function HausScreen() {
     }
 
     return (
-        <View style={[styles.container, { paddingTop: insets.top}]}>
+        <View style={[styles.container, { paddingTop: insets.top }]}>
             <View style={styles.header}>
                 <ThemedText type="title" style={styles.greeting}>
                     Hallo {username}
@@ -375,8 +393,8 @@ export default function HausScreen() {
                                             source={
                                                 plant.cloudinaryLeafURL
                                                     ? {
-                                                        uri: plant.cloudinaryLeafURL,
-                                                    }
+                                                          uri: plant.cloudinaryLeafURL,
+                                                      }
                                                     : require('../../../assets/images/userImages/plants/monstera.jpg')
                                             }
                                             style={styles.plantThumb}

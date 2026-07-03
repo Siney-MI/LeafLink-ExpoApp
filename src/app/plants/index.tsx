@@ -288,9 +288,7 @@ export default function PlantsScreen() {
             }}
         >
             {/* Header*/}
-            <View
-                style={[styles.headerWrapper, { paddingTop: 8 }]}
-            >
+            <View style={[styles.headerWrapper, { paddingTop: 8 }]}>
                 <View style={styles.searchRow}>
                     <View style={styles.searchbar}>
                         <SearchBarPlants onSearchTextChange={setSearchText} />

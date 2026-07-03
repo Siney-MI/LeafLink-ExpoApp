@@ -812,7 +812,10 @@ export default function AddEditPlantDialog({
                                 onPress={handleSave}
                             >
                                 <Text style={styles.saveBtnText}>
-                                    {inputNickName ? inputNickName : "Deine Pflanze"} bearbeiten ➔
+                                    {inputNickName
+                                        ? inputNickName
+                                        : 'Deine Pflanze'}{' '}
+                                    bearbeiten ➔
                                 </Text>
                             </Pressable>
                         </Link>
