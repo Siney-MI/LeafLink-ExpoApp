@@ -80,7 +80,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                             {/* <View style={styles.tamagotchiWrapper}>
                                 <Image
                                     source={getTamagotchiHealth(plant.Health)}
-                                    alt="Tamagotchi"
+                                    alt="Leafling"
                                     style={styles.tamagotchiImage}
                                     contentFit="contain"
                                 ></Image>

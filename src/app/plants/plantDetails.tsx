@@ -1029,7 +1029,7 @@ export default function PlantScreen() {
 
                     <Image
                         source={require('@/assets/images/ani/Flocke.gif')}
-                        alt="Tamagotchi"
+                        alt="Leafling"
                         style={styles.tamagotchiImage}
                         contentFit="contain"
                     />

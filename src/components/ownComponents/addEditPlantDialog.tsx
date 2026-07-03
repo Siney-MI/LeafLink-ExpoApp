@@ -812,7 +812,7 @@ export default function AddEditPlantDialog({
                                 onPress={handleSave}
                             >
                                 <Text style={styles.saveBtnText}>
-                                    Tamagotchi bearbeiten ➔
+                                    Leafling bearbeiten ➔
                                 </Text>
                             </Pressable>
                         </Link>
@@ -843,7 +843,7 @@ export default function AddEditPlantDialog({
                             >
                                 <Text style={styles.saveBtnText}>
                                     {plantId
-                                        ? 'Tamagotchi bearbeiten ➔'
+                                        ? 'Leafling bearbeiten ➔'
                                         : 'Weiter zur Gestaltung ➔'}
                                 </Text>
                             </Pressable>
