@@ -31,7 +31,7 @@ export default function CameraLayout() {
                         headerBackButtonDisplayMode: 'minimal',
                     }}
 
-                    //für jeden screen seperaten titel
+                //für jeden screen seperaten titel
                 >
                     <Stack.Screen
                         name="index"
@@ -43,11 +43,19 @@ export default function CameraLayout() {
                     />
                     <Stack.Screen
                         name="diagnosisCameraScreen"
+                        options={{ headerTitle: 'Krankheit scannen' }}
+                    />
+                    <Stack.Screen
+                        name="diagnosisScreen"
                         options={{ headerTitle: 'Krankheit diagnostizieren' }}
                     />
                     <Stack.Screen
                         name="addPlant"
-                        options={{ headerTitle: 'Daten manuell einpflegen' }}
+                        options={{ headerTitle: 'Daten einpflegen' }}
+                    />
+                    <Stack.Screen
+                        name="customizeTamagotchi"
+                        options={{ headerTitle: 'Pflanze gestalten' }}
                     />
                 </Stack>
             </ThemeProvider>

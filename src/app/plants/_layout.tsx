@@ -6,8 +6,8 @@ import { useColorScheme } from 'react-native';
 import { AnimatedSplashOverlay } from '../../components/animated-icon';
 
 import { GluestackUIProvider } from '../../components/ui/gluestack-ui-provider';
-import '../../global.css';
 import { colors } from '../../constants/colors';
+import '../../global.css';
 
 export default function PlantsLayout() {
     const colorScheme = useColorScheme();
@@ -31,7 +31,24 @@ export default function PlantsLayout() {
                         headerTitleAlign: 'center',
                         headerBackButtonDisplayMode: 'minimal',
                     }}
-                />
+                >
+                    <Stack.Screen
+                        name="index"
+                        options={{ headerTitle: 'Mein garten' }}
+                    />
+                    <Stack.Screen
+                        name="plantDetails"
+                        options={{ headerTitle: 'Mein garten' }}
+                    />
+                    <Stack.Screen
+                        name="editPlant"
+                        options={{ headerTitle: 'Pflanze bearbeiten' }}
+                    />
+                    <Stack.Screen
+                        name="editTamagotchi"
+                        options={{ headerTitle: 'Pflanze bearbeiten' }}
+                    />
+                </Stack>
             </ThemeProvider>
         </GluestackUIProvider>
     );
