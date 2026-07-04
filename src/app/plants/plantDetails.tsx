@@ -616,9 +616,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceWatering !== undefined
                                     ? ((plant.Days_until_watering -
-                                          daysSinceWatering) /
-                                          plant.Days_until_watering) *
-                                      100
+                                        daysSinceWatering) /
+                                        plant.Days_until_watering) *
+                                    100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-blue-100"
@@ -647,9 +647,9 @@ export default function PlantScreen() {
                             value={
                                 daysSinceFertilising !== undefined
                                     ? ((plant.Days_until_fertilising -
-                                          daysSinceFertilising) /
-                                          plant.Days_until_fertilising) *
-                                      100
+                                        daysSinceFertilising) /
+                                        plant.Days_until_fertilising) *
+                                    100
                                     : 0
                             }
                             className="h-2 w-full rounded-full bg-green-100"
@@ -752,9 +752,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceWatering !== undefined
                                         ? ((plant.Days_until_watering -
-                                              daysSinceWatering) /
-                                              plant.Days_until_watering) *
-                                          100
+                                            daysSinceWatering) /
+                                            plant.Days_until_watering) *
+                                        100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -765,13 +765,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceWatering !== undefined &&
-                            plant.Days_until_watering - daysSinceWatering >
+                                plant.Days_until_watering - daysSinceWatering >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceWatering !== undefined
                                         ? plant.Days_until_watering -
-                                          daysSinceWatering
+                                        daysSinceWatering
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -780,7 +780,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceWatering !== undefined
                                         ? daysSinceWatering -
-                                          plant.Days_until_watering
+                                        plant.Days_until_watering
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -815,9 +815,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceFertilising !== undefined
                                         ? ((plant.Days_until_fertilising -
-                                              daysSinceFertilising) /
-                                              plant.Days_until_fertilising) *
-                                          100
+                                            daysSinceFertilising) /
+                                            plant.Days_until_fertilising) *
+                                        100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -828,14 +828,14 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceFertilising !== undefined &&
-                            plant.Days_until_fertilising -
+                                plant.Days_until_fertilising -
                                 daysSinceFertilising >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceFertilising !== undefined
                                         ? plant.Days_until_fertilising -
-                                          daysSinceFertilising
+                                        daysSinceFertilising
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -844,7 +844,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceFertilising !== undefined
                                         ? daysSinceFertilising -
-                                          plant.Days_until_fertilising
+                                        plant.Days_until_fertilising
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
@@ -879,9 +879,9 @@ export default function PlantScreen() {
                                 value={
                                     daysSinceRepotting !== undefined
                                         ? ((plant.Days_until_repotting -
-                                              daysSinceRepotting) /
-                                              plant.Days_until_repotting) *
-                                          100
+                                            daysSinceRepotting) /
+                                            plant.Days_until_repotting) *
+                                        100
                                         : 0
                                 }
                                 className="h-2 w-full rounded-full bg-gray-100"
@@ -892,13 +892,13 @@ export default function PlantScreen() {
                                 />
                             </Progress>
                             {daysSinceRepotting !== undefined &&
-                            plant.Days_until_repotting - daysSinceRepotting >
+                                plant.Days_until_repotting - daysSinceRepotting >
                                 0 ? (
                                 <Text style={styles.countdownText}>
                                     In{' '}
                                     {daysSinceRepotting !== undefined
                                         ? plant.Days_until_repotting -
-                                          daysSinceRepotting
+                                        daysSinceRepotting
                                         : '--'}{' '}
                                     Tagen fällig
                                 </Text>
@@ -907,7 +907,7 @@ export default function PlantScreen() {
                                     Seit{' '}
                                     {daysSinceRepotting !== undefined
                                         ? daysSinceRepotting -
-                                          plant.Days_until_repotting
+                                        plant.Days_until_repotting
                                         : '--'}{' '}
                                     Tagen überfällig
                                 </Text>
