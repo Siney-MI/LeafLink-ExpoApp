@@ -310,9 +310,10 @@ export default function GamesScreen() {
                         />
                     ) : (
                         <View style={styles.emptyContainer}>
-                            <ThemedText>
+                            <ThemedText style={{ textAlign: 'center' }}>
                                 Keine Pflanze in diesem Haushalt gefunden
                             </ThemedText>
+                            
                             <Icons.sad.Lib
                                 name={Icons.sad.name}
                                 size={40}
@@ -598,9 +599,10 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
     emptyContainer: {
-        flexDirection: 'row',
+        flexDirection: 'column',
         alignItems: 'center',
-        gap: 10,
+        justifyContent: 'center',
+        gap: 12,
         backgroundColor: colors.background.white,
         padding: 16,
         borderRadius: 14,

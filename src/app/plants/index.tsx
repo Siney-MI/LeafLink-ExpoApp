@@ -319,6 +319,11 @@ export default function PlantsScreen() {
                                     size="lg"
                                     style={styles.selectTrigger}
                                 >
+                                    <Icons.home.Lib
+                                        name="home" 
+                                        size={16}
+                                        color={colors.green.success700}
+                                    />
                                     <SelectInput
                                         placeholder="Auswählen"
                                         value={currentHousehold?.name}
@@ -349,13 +354,20 @@ export default function PlantsScreen() {
                         </View>
                     ) : (
                         <View style={styles.singleHouseholdWrapper}>
-                            <ThemedText
-                                style={styles.householdName}
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                            >
-                                {currentHousehold?.name || 'Kein Haushalt'}
-                            </ThemedText>
+                            <View style={styles.singleHouseholdBadge}>
+                                <Icons.home.Lib
+                                    name="home"
+                                    size={16}
+                                    color={colors.green.success700}
+                                />
+                                <ThemedText
+                                    style={styles.singleHouseholdText}
+                                    numberOfLines={1}
+                                    ellipsizeMode="tail"
+                                >
+                                    {currentHousehold?.name || 'Kein Haushalt'}
+                                </ThemedText>
+                            </View>
                         </View>
                     )}
 
@@ -485,12 +497,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        gap: 8,
     },
     selectInputText: {
+        flex: 1,
         fontSize: 13,
         fontWeight: '600',
         color: colors.green.success700,
+        textAlign: 'left',
     },
 
     householdName: {
@@ -526,5 +540,24 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: 40,
         gap: 10,
-    },
+    },  
+    singleHouseholdBadge: {
+        height: 36,
+        backgroundColor: colors.background.white,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: colors.green.detailA,
+        paddingHorizontal: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        gap: 8,
+},
+    singleHouseholdText: {
+        flex: 1,
+        fontSize: 13,
+        fontWeight: '600',
+        color: colors.green.success700,
+        textAlign: 'left',
+},
 });

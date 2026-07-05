@@ -151,15 +151,14 @@ const styles = StyleSheet.create({
         paddingHorizontal: 25,
     },
     title: {
-        fontSize: 26,
+        fontSize: 24,
         fontWeight: '700',
         color: colors.text.main,
         marginBottom: 5,
     },
     subtitle: {
-        fontSize: 16,
+        fontSize: 15,
         color: colors.text.secondary,
-        textAlign: 'center',
         marginBottom: 30,
     },
 
@@ -198,12 +197,12 @@ const styles = StyleSheet.create({
     },
 
     buttonTitle: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '700',
         color: colors.text.main,
     },
     buttonSub: {
-        fontSize: 13,
+        fontSize: 12,
         color: colors.text.secondary,
         marginTop: 2,
     },
