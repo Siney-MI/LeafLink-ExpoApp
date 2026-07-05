@@ -570,9 +570,9 @@ export default function PlantScreen() {
                     />{' '}
                     {plant.Name}
                 </Text>
-                <View style={styles.levelBadge}>
+                {/* <View style={styles.levelBadge}>
                     <Text style={styles.levelText}>LVL {plant.Level}</Text>
-                </View>
+                </View> */}
             </View>
 
             {/* Status-Leiste */}
