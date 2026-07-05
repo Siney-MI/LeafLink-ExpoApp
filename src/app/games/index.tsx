@@ -436,6 +436,7 @@ const styles = StyleSheet.create({
         color: colors.text.secondary,
         textTransform: 'uppercase',
         letterSpacing: 1,
+        paddingBottom: 5,
     },
     headerTitle: {
         fontSize: 24,

@@ -431,7 +431,7 @@ export default function AddEditPlantDialog({
         return {
             fontStyle: isEmpty ? 'italic' : ('normal' as 'italic' | 'normal'),
             color: isEmpty ? colors.text.secondary : colors.text.main,
-            fontSize: isEmpty ? 15 : 16,
+            fontSize: isEmpty ? 13 : 14,
         };
     }
 
@@ -934,36 +934,38 @@ const styles = StyleSheet.create({
         padding: 25,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 16,
         fontWeight: 'bold',
         color: colors.green.success700,
-        marginBottom: 15,
+        marginBottom: 10,
     },
     inputWrapper: {
         marginBottom: 15,
         flex: 1,
     },
     label: {
-        fontSize: 13,
+        fontSize: 11,
         fontWeight: '600',
         color: colors.text.main,
-        marginBottom: 6,
+        marginBottom: 4,
         marginLeft: 4,
+        textTransform: 'uppercase',
     },
     labelItalic: {
-        fontSize: 13,
+        fontSize: 11,
         color: colors.error.red,
-        marginTop: 4,
+        marginTop: 0,
         marginBottom: 15,
         fontStyle: 'italic',
-        lineHeight: 25,
+        lineHeight: 18,
     },
     textInput: {
         backgroundColor: colors.background.white,
         borderWidth: 1,
         borderColor: colors.green.detailA,
-        borderRadius: 12,
-        padding: 12,
+        borderRadius: 10,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
     },
     textInputError: {
         borderColor: colors.error.red,
