@@ -313,7 +313,7 @@ export default function GamesScreen() {
                             <ThemedText style={{ textAlign: 'center' }}>
                                 Keine Pflanze in diesem Haushalt gefunden
                             </ThemedText>
-                            
+
                             <Icons.sad.Lib
                                 name={Icons.sad.name}
                                 size={40}

@@ -34,11 +34,11 @@ export default function PlantsLayout() {
                 >
                     <Stack.Screen
                         name="index"
-                        options={{ headerTitle: 'Mein garten' }}
+                        options={{ headerTitle: 'Mein Garten' }}
                     />
                     <Stack.Screen
                         name="plantDetails"
-                        options={{ headerTitle: 'Mein garten' }}
+                        options={{ headerTitle: 'Mein Garten' }}
                     />
                     <Stack.Screen
                         name="editPlant"

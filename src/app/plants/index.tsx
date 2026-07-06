@@ -320,7 +320,7 @@ export default function PlantsScreen() {
                                     style={styles.selectTrigger}
                                 >
                                     <Icons.home.Lib
-                                        name="home" 
+                                        name="home"
                                         size={16}
                                         color={colors.green.success700}
                                     />
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: 40,
         gap: 10,
-    },  
+    },
     singleHouseholdBadge: {
         height: 36,
         backgroundColor: colors.background.white,
@@ -552,12 +552,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'flex-start',
         gap: 8,
-},
+    },
     singleHouseholdText: {
         flex: 1,
         fontSize: 13,
         fontWeight: '600',
         color: colors.green.success700,
         textAlign: 'left',
-},
+    },
 });
