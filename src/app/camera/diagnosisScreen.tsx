@@ -158,7 +158,7 @@ export default function DiagnosisScreen() {
                     size={22}
                     color={colors.background.white}
                 />
-                <Text style={styles.identifyBtnText}>Identify Disease</Text>
+                <Text style={styles.identifyBtnText}>Krankheit bestimmen</Text>
             </Pressable>
 
             {/* Liste an Pflanzen im Haushalt */}
