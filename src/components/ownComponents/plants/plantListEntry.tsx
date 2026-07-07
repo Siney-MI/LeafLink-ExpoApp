@@ -20,6 +20,10 @@ interface PlantListEntryProp {
 
 export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
     const isDead = plant.Alive === false;
+
+    const daysSinceWatering = calculateLastWatered(plant);
+    const remainingWateringDays = plant.Days_until_watering - daysSinceWatering;
+
     const isThirsty = calculateLastWatered(plant) > plant.Days_until_watering;
     const isHungry =
         calculateLastFertilised(plant) > plant.Days_until_fertilising;
@@ -127,7 +131,7 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                             >
                                 {isDead
                                     ? 'Rest in Peace'
-                                    : `In ${plant.Days_until_watering} Tagen gießen`}
+                                    : `In ${remainingWateringDays} Tagen gießen`}
                             </Text>
                             <Text style={styles.rightText} size="sm">
                                 {plant.Health}/10 Hp
