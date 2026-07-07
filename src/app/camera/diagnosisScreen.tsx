@@ -5,12 +5,12 @@ import {
     FlatList,
     Modal,
     Pressable,
-    ScrollView,
     StyleSheet,
     Text,
     TouchableOpacity,
-    View,
+    View
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
 import { Heading } from '../../components/ui/heading';
 import { colors } from '../../constants/colors';
@@ -20,9 +20,8 @@ import { Plant } from '../../database/types/Plants';
 import { KnownDiseaseService } from '../../services/disease/knownDiseaseService';
 import { HouseholdService } from '../../services/households/householdService';
 import { PlantService } from '../../services/plants/plantService';
-import { identifyDisease } from '../../utils/identify-disease';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { updateHealth } from '../../utils/health';
+import { identifyDisease } from '../../utils/identify-disease';
 
 export default function DiagnosisScreen() {
     const params = useLocalSearchParams<{
@@ -240,7 +239,7 @@ export default function DiagnosisScreen() {
                             style={[
                                 styles.listEntry,
                                 selectedPlant?.id === item.id &&
-                                    styles.selectedPlantCard,
+                                styles.selectedPlantCard,
                             ]}
                         >
                             <View style={styles.plantRow}>
@@ -275,8 +274,8 @@ export default function DiagnosisScreen() {
                 <Text style={styles.saveBtnText}>
                     {selectedPlant
                         ? selectedPlant.nickName ||
-                          selectedPlant.Name ||
-                          'Pflanze'
+                        selectedPlant.Name ||
+                        'Pflanze'
                         : 'Pflanze'}{' '}
                     speichern
                 </Text>
