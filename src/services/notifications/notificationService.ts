@@ -76,8 +76,8 @@ export const NotificationService = {
 
             // --- TEST MODUS ---
             // True -> Test-Benachrichtigungen 5 Sekunden nach dem Start
-            const triggerTestNotificationsNow = true;
-            let testDelaySeconds = 60;
+            const triggerTestNotificationsNow = false;
+            let testDelaySeconds = 30;
             // ------------------
 
             // 7 Tage im Voraus (iOS-Limit 64 Benachrichtigungen)

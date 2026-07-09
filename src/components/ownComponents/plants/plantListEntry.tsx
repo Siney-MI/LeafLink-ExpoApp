@@ -132,11 +132,10 @@ export default function PlantListEntry({ plant, onPress }: PlantListEntryProp) {
                                 {isDead
                                     ? 'Rest in Peace'
                                     : remainingWateringDays > 0
-                                    ? `In ${remainingWateringDays} Tagen gießen`
-                                    : remainingWateringDays === 0
-                                    ? 'Heute gießen'
-                                    : `Seit ${Math.abs(remainingWateringDays)} Tagen überfällig`
-                                    }
+                                      ? `In ${remainingWateringDays} Tagen gießen`
+                                      : remainingWateringDays === 0
+                                        ? 'Heute gießen'
+                                        : `Seit ${Math.abs(remainingWateringDays)} Tagen überfällig`}
                             </Text>
                             <Text style={styles.rightText} size="sm">
                                 {plant.Health}/10 Hp

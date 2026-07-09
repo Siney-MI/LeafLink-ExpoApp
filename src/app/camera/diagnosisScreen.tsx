@@ -8,7 +8,7 @@ import {
     StyleSheet,
     Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { APILoadingIndicator } from '../../components/ownComponents/camera/apiLoadingIndicator';
@@ -239,7 +239,7 @@ export default function DiagnosisScreen() {
                             style={[
                                 styles.listEntry,
                                 selectedPlant?.id === item.id &&
-                                styles.selectedPlantCard,
+                                    styles.selectedPlantCard,
                             ]}
                         >
                             <View style={styles.plantRow}>
@@ -274,8 +274,8 @@ export default function DiagnosisScreen() {
                 <Text style={styles.saveBtnText}>
                     {selectedPlant
                         ? selectedPlant.nickName ||
-                        selectedPlant.Name ||
-                        'Pflanze'
+                          selectedPlant.Name ||
+                          'Pflanze'
                         : 'Pflanze'}{' '}
                     speichern
                 </Text>

@@ -361,7 +361,7 @@ export default function CustomizeTamagotchi({
 
             Alert.alert(
                 'Pflanze hinzugefügt',
-                'Yay! Deine Pflanze wurde dem Haushallt hinzugefügt :)',
+                'Yay! Deine Pflanze wurde dem Haushalt hinzugefügt :)',
                 [
                     {
                         text: 'Super!',
