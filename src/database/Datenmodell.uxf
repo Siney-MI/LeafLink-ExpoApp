@@ -1,4 +1,4 @@
-<diagram program="umletino" version="15.1"><zoom_level>7</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>418</x><y>217</y><w>147</w><h>245</h></coordinates><panel_attributes>Plants
+<diagram program="umletino" version="15.1"><zoom_level>8</zoom_level><help_text>Space for diagram notes</help_text><element><id>UMLClass</id><coordinates><x>344</x><y>8</y><w>168</w><h>280</h></coordinates><panel_attributes>Plants
 --
 - id: string
 - Alive: boolean
@@ -21,8 +21,7 @@
 - householdId: string
 - nickName: string
 - tamagotchi: enum tamagotchi
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>418</x><y>483</y><w>147</w><h>112</h></coordinates><panel_attributes>&lt;&lt;enum&gt;&gt;
-tamagotchi
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>344</x><y>392</y><w>168</w><h>112</h></coordinates><panel_attributes>tamagotchi
 --
 - bodyUrl: string
 - eyesUrl: string
@@ -31,7 +30,7 @@ tamagotchi
 - hueAngle: double
 - mouthUrl: string
 - vaseUrl: string
-</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>705</x><y>217</y><w>147</w><h>112</h></coordinates><panel_attributes>houses
+</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>672</x><y>8</y><w>168</w><h>128</h></coordinates><panel_attributes>houses
 --
 - id: string
 - amber: int64
@@ -40,10 +39,10 @@ tamagotchi
 - household_password: string
 - members: string[]
 - owner: string
-- rooms: string[]</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>558</x><y>294</y><w>161</w><h>35</h></coordinates><panel_attributes>lt=-
+- rooms: string[]</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>504</x><y>96</y><w>184</w><h>40</h></coordinates><panel_attributes>lt=-
 m1=0..n
 m2=1
-&lt; besitzt</panel_attributes><additional_attributes>10;20;210;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>117</x><y>385</y><w>168</w><h>126</h></coordinates><panel_attributes>knownDisease
+&lt; besitzt</panel_attributes><additional_attributes>10;20;210;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>0</x><y>200</y><w>192</w><h>144</h></coordinates><panel_attributes>knownDisease
 --
 - id: string
 - cause: string
@@ -54,10 +53,10 @@ m2=1
 - organic_treatment: string
 - prevention: string
 - spread_risk: int64
-- symptoms: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>278</x><y>413</y><w>154</w><h>35</h></coordinates><panel_attributes>lt=-
+- symptoms: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>184</x><y>232</y><w>176</w><h>40</h></coordinates><panel_attributes>lt=-
 m1=1
 m2=0
-&lt; erkankt an</panel_attributes><additional_attributes>10;20;200;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>117</x><y>210</y><w>168</w><h>147</h></coordinates><panel_attributes>knownPlants
+&lt; erkankt an</panel_attributes><additional_attributes>10;20;200;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>0</x><y>0</y><w>192</w><h>168</h></coordinates><panel_attributes>knownPlants
 --
 - id: string
 - care_level: int64
@@ -70,32 +69,33 @@ m2=0
 - light_required: int64
 - room_position: string
 - soil_type: string
-- species: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>278</x><y>238</y><w>154</w><h>35</h></coordinates><panel_attributes>lt=-
+- species: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>184</x><y>32</y><w>176</w><h>40</h></coordinates><panel_attributes>lt=-
 m1=1
 m2=0
-&lt; ist</panel_attributes><additional_attributes>10;20;200;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>978</x><y>217</y><w>147</w><h>77</h></coordinates><panel_attributes>users
+&lt; ist</panel_attributes><additional_attributes>10;20;200;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>984</x><y>8</y><w>168</w><h>88</h></coordinates><panel_attributes>users
 --
 - id: string
 - currentHousehold: string
 - email: string
 - households: string[]
-- username: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>845</x><y>245</y><w>147</w><h>35</h></coordinates><panel_attributes>lt=-
+- username: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>832</x><y>40</y><w>168</w><h>40</h></coordinates><panel_attributes>lt=-
 m1=1..n
 m2=1..n
-besitzt &gt;</panel_attributes><additional_attributes>10;20;190;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>705</x><y>413</y><w>147</w><h>77</h></coordinates><panel_attributes>householdAchievements
+besitzt &gt;</panel_attributes><additional_attributes>10;20;190;20</additional_attributes></element><element><id>UMLClass</id><coordinates><x>672</x><y>232</y><w>168</w><h>88</h></coordinates><panel_attributes>householdAchievements
 --
 - id: string
 - householdId: string
 - type: string
 - unlocked: boolean
-- unlockedAt: Timestamp</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>768</x><y>322</y><w>56</w><h>105</h></coordinates><panel_attributes>lt=-
+- unlockedAt: Timestamp</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>744</x><y>128</y><w>64</w><h>120</h></coordinates><panel_attributes>lt=-
 m1=1
 m2=0..n
-besitzt v</panel_attributes><additional_attributes>10;10;10;130</additional_attributes></element><element><id>UMLNote</id><coordinates><x>838</x><y>434</y><w>210</w><h>35</h></coordinates><panel_attributes>Könnte das nicht eigentlich 
-ein Array in houses sein, wie tamagotchi?
-bg=blue</panel_attributes><additional_attributes></additional_attributes></element><element><id>UMLClass</id><coordinates><x>712</x><y>595</y><w>147</w><h>63</h></coordinates><panel_attributes>question
+besitzt v</panel_attributes><additional_attributes>10;10;10;130</additional_attributes></element><element><id>UMLClass</id><coordinates><x>680</x><y>424</y><w>168</w><h>72</h></coordinates><panel_attributes>question
 --
 - id: string
 - correct_answer: string
 - false_answers: string[]
-- question: string</panel_attributes><additional_attributes></additional_attributes></element></diagram>
+- question: string</panel_attributes><additional_attributes></additional_attributes></element><element><id>Relation</id><coordinates><x>416</x><y>280</y><w>64</w><h>128</h></coordinates><panel_attributes>lt=-
+m1=1
+m2=1
+besitzt v</panel_attributes><additional_attributes>10;140;10;10</additional_attributes></element></diagram>
